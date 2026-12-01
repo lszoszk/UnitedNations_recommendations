@@ -15,6 +15,10 @@ Live: <https://lszoszk.github.io/UnitedNations_recommendations/nhrap-compiler/>
 
 The compilation uses no AI model: the tool counts and groups the labels that UHRI already gives the recommendations, and every recommendation links to its source document.
 
+## Simple and advanced view
+
+The page opens in a simple view for people who prepare national plans but have not used AI tools: three numbered steps (choose a State, areas of the plan, download), one "Suggest activities (AI)" button per recommendation, and filters folded away. "Advanced view" (top right, remembered in the browser) adds the mechanisms comparison, the mapping editor, the AI settings (model, sources, side-by-side comparison), the UHRI theme labels on each recommendation and the file upload.
+
 ## Mapping
 
 `DRAFT` in `index.html` assigns each UHRI theme to one Handbook area or leaves it unassigned. It is a draft by the authors (1 December 2026) and involves judgement; users can change it in the "Mapping" tab (saved in their browser only). A recommendation is listed under every area its themes point to. Three themes are left unassigned on purpose:
@@ -27,8 +31,23 @@ The compilation uses no AI model: the tool counts and groups the labels that UHR
 For one recommendation at a time, a Claude model (Sonnet 5.5 or Haiku 5.5, or both side by side) proposes two or three implementing activities, each with a lead body named by its function and an output indicator. Suggestions are marked as AI-generated; only what a person accepts goes into the export, tagged "[AI-suggested]".
 
 - The call goes from the browser to `api.anthropic.com` with the user's own API key (`@anthropic-ai/sdk` 1.9.0, `dangerouslyAllowBrowser`). The key is kept in memory, or in `sessionStorage` if the user asks.
+- The first click asks for a workshop code or an API key. A workshop code works only if `workshop-key.json` (an API key encrypted with the code: PBKDF2-SHA256, 600,000 iterations, AES-GCM) sits next to the page; the browser decrypts it locally. Anyone with the code can read the key in the browser, so use a key with a low spend limit and revoke it after the workshop.
+- In the simple view one call is made with Claude Sonnet 5.5 and the sources; the advanced view lets the user change both.
 - Sent: the recommendation text, the State, the mechanism, the document symbol and the Handbook area. Nothing else.
 - Use a key from a separate Console workspace with a spend limit.
+
+### With sources
+
+With "Use additional sources", the model first searches:
+
+- UN human rights texts, above all General Comments, through the UN Human Rights Database MCP server (`/unhrdb-mcp-rpc/mcp`);
+- views of the UN treaty bodies on individual communications concerning the State, through the same server (scope `jur`);
+- the State's constitution in force, through the Constitute Project API (searched by the browser; CC BY-NC);
+- for Council of Europe States, the case law of the European Court of Human Rights (HUDOC Researcher, `/echr-api/mcp`); for African Union States, the African human rights system (Banjul Researcher, `/banjul-mcp/mcp`).
+
+The MCP servers are called by Anthropic's API (MCP connector, beta `mcp-client-2025-11-20`). Each activity lists one to three grounds with a citation and a quote of at most 30 words. If the search fails, the tool offers to try again without sources. The tool checks every quote against the texts the searches returned and marks it ✓ (found) or ✗ (not found). Unverified citations are marked "(unverified)" in the export.
+
+The side-by-side comparison runs either the two models or the same model with and without sources.
 
 ## Limitations
 
