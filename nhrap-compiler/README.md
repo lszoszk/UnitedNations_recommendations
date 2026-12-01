@@ -15,6 +15,10 @@ Live: <https://lszoszk.github.io/UnitedNations_recommendations/nhrap-compiler/>
 
 The compilation uses no AI model: the tool counts and groups the labels that UHRI already gives the recommendations, and every recommendation links to its source document.
 
+## The axis from the talk
+
+Above the areas, a strip shows the five ways of dividing work between AI and people from the talk in Valencia (slide 3) and where each appears in the tool: generating a draft (not offered), supporting judgement ("Suggest activities (AI)"), sorting ("Sort into your plan"), building tools (the areas and the download, without a model reading the recommendations) and human only (the empty columns of the download and the choice of priorities). Its buttons lead to those parts. It starts folded on phones and remembers whether it was open.
+
 ## Simple and advanced view
 
 The page opens in a simple view for people who prepare national plans but have not used AI tools: three numbered steps (choose a State, areas of the plan, download), one "Suggest activities (AI)" button per recommendation, and filters folded away. "Advanced view" (top right, remembered in the browser) adds the mechanisms comparison, the mapping editor, the AI settings (model, sources, side-by-side comparison), the UHRI theme labels on each recommendation and the file upload.

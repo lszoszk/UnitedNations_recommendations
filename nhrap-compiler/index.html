@@ -137,6 +137,25 @@ button.ghost.sm{padding:3px 10px;font-size:12px}
 button.back{background:transparent;cursor:pointer}
 body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .filters-box{margin-bottom:14px}
+.axis-strip{margin:0 0 14px}
+.axis-strip summary{cursor:pointer;font:500 12.5px var(--mono);color:var(--dim);padding:4px 0}
+.axis-strip summary a{color:var(--accent)}
+.axis-line{display:flex;align-items:center;gap:10px;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:8px 0 8px}
+.axis-line .line{flex:1;height:2px;background:linear-gradient(90deg,var(--accent),var(--ink));position:relative}
+.axis-line .line:after{content:"";position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:10px solid var(--ink)}
+.axis-cells{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.axis-cells{grid-template-columns:minmax(0,1fr)}}
+.axis-cell{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4;display:flex;flex-direction:column;gap:4px}
+.axis-cell p{margin:0}
+.axis-cell h4{font:400 19px/1.15 var(--serif);margin:0}
+.axis-cell .role{font-style:italic;color:var(--accent)}
+.axis-cell .crit{color:var(--dim);font-size:12.5px}
+.axis-cell button,.axis-cell .you{align-self:flex-start;margin-top:auto}
+.axis-cell .you{font:500 11.5px var(--mono);color:var(--ink);background:var(--accent-soft);border-radius:10px;padding:3px 8px}
+.axis-cell.here{border:1.5px solid var(--ink)}
+.axis-cell.off{background:transparent;border-style:dashed}
+.axis-cell.off h4,.axis-cell.off .role{color:var(--dim)}
+.ai-btn.pulse{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--accent)}
 .filters-box summary{cursor:pointer;font:500 12.5px var(--mono);color:var(--dim);padding:4px 0}
 .filters-box[open] summary{margin-bottom:10px}
 .grounds{list-style:none;margin:4px 0 2px;padding:0}
@@ -200,6 +219,17 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
 <!-- 2 · Areas -->
 <section class="tab" id="tab-areas" role="tabpanel">
   <h2 id="areas-title">Areas</h2>
+  <details class="axis-strip" id="axis-strip" open>
+    <summary>Ways of dividing work between AI and people in this tool (from the talk, <a href="https://lszoszk.github.io/talks/nhrap-valencia-2026/#3" target="_blank" rel="noopener">slide 3</a>)</summary>
+    <div class="axis-line" aria-hidden="true"><span>AI does more</span><span class="line"></span><span>people do more</span></div>
+    <ol class="axis-cells">
+      <li class="axis-cell off"><h4>Generating a draft</h4><p class="role">AI writes, a person edits</p><p>Not offered: the process of developing a plan is as important as the document (OHCHR Handbook, sec. 7.1).</p></li>
+      <li class="axis-cell"><h4>Supporting judgement</h4><p class="role">AI suggests, a person decides</p><p>Here: “Suggest activities (AI)” under each recommendation, with sources and checked quotes.</p><p class="crit">Check: can you explain why you accept it?</p><button class="ghost sm" data-axis="judgement">Show me</button></li>
+      <li class="axis-cell"><h4>Sorting</h4><p class="role">AI assigns, a person checks</p><p>Here: “Sort into your plan”, your themes through UHRI labels (A) or by a model (B), side by side.</p><p class="crit">Check: a sample or every recommendation.</p><button class="ghost sm" data-axis="sort">Open</button></li>
+      <li class="axis-cell here"><h4>Building tools</h4><p class="role">AI wrote the code, the data stay as they are</p><p>Here: the ten Handbook areas below, counted from the UHRI labels.</p><p class="crit">Check: once; the result is the same every time.</p><span class="you">You are here</span></li>
+      <li class="axis-cell off"><h4>Human only</h4><p class="role">People decide without AI</p><p>Here: the empty columns of the download (accepted, timeframe, resources) and the choice of priorities.</p><button class="ghost sm" data-axis="download">Open the download</button></li>
+    </ol>
+  </details>
   <details class="filters-box"><summary id="filters-summary">Filters</summary><div class="filters" id="filters-areas"></div></details>
   <div class="summary" id="summary"></div>
   <div class="areas" id="areas"></div>
@@ -317,6 +347,8 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
     <div class="card">
       <h3>What it does</h3>
       <p class="note">The compiler takes a State’s recommendations from UHRI+ and groups them by the ten areas that the OHCHR Handbook on National Human Rights Plans of Action (2002, sec. 9.7) suggests for a plan’s content. It shows which areas are empty (Chalabi’s criterion of comprehensiveness), how the picture changes with the choice of mechanisms, and it exports a compilation with empty columns for the decisions and details that a plan needs.</p>
+      <h3>Ways of working with AI</h3>
+      <p class="note">The strip above the areas follows the axis of the talk “Assistance Without Surrender”: the areas and the download are built without an AI model reading the recommendations (building tools); “Sort into your plan” compares sorting through the UHRI labels with sorting by a model (sorting); “Suggest activities (AI)” proposes activities for a person to accept or reject (supporting judgement). The tool does not draft a plan, and the choice of priorities stays with people.</p>
       <h3>What it does not do</h3>
       <p class="note">The compilation does not read, classify or summarise recommendations with an AI model, and it does not create new labels; only the optional “Suggest activities (AI)” step uses a model, for one recommendation at a time, with a workshop code or the user’s own Anthropic API key. The tool does not set priorities or decide which recommendations enter a plan. The UHRI labels are OHCHR’s and they are not exhaustive, so the compilation inherits their gaps. National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.</p>
       <h3>What the AI step sends</h3>
@@ -1098,6 +1130,27 @@ const AI = (function(){
 let REC_BY_ID = {};
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__nhrapTest = AI._test;   // local checks only
 $('#detail').addEventListener('click', AI.onClick);
+
+// ---------- the axis from the talk: each way of working leads to the part of the tool that uses it ----------
+{ const ax = $('#axis-strip');
+  let saved = null; try{ saved = localStorage.getItem('nhrap-compiler-axis'); }catch(e){}
+  if(saved === 'closed' || (!saved && matchMedia('(max-width: 900px)').matches)) ax.removeAttribute('open');   // on phones it starts folded: one line above the areas
+  ax.addEventListener('toggle', ()=>{ try{ localStorage.setItem('nhrap-compiler-axis', ax.open ? 'open' : 'closed'); }catch(e){} });
+  ax.addEventListener('click', e=>{
+    const b = e.target.closest('[data-axis]'); if(!b) return;
+    const k = b.dataset.axis;
+    if(k === 'sort') show('sort');
+    else if(k === 'download') show('export');
+    else if(k === 'judgement'){
+      const g = byArea(selected()), best = AREAS.filter(a=>a.id!=='X').sort((x,y)=>g[y.id].length-g[x.id].length)[0];
+      if(!best || !g[best.id].length) return;
+      openArea = best.id; renderAreas();
+      const btn = document.querySelector('#detail .ai-btn'); if(!btn) return;
+      btn.scrollIntoView({block:'center'}); btn.focus({preventScroll:true});
+      btn.classList.add('pulse'); setTimeout(()=>btn.classList.remove('pulse'), 2600);
+    }
+  });
+}
 
 // ---------- sorting under the plan's own themes: A without a model (UHRI labels), B with a model, compared; a person decides ----------
 const SORT_MAX = 60;
