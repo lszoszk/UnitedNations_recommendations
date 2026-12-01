@@ -17,7 +17,7 @@ The compilation uses no AI model: the tool counts and groups the labels that UHR
 
 ## The axis from the talk
 
-Above the areas, a strip shows the five ways of dividing work between AI and people from the talk in Valencia (slide 3) and where each appears in the tool: generating a draft (not offered), supporting judgement ("Suggest activities (AI)"), sorting ("Sort into your plan"), building tools (the areas and the download, without a model reading the recommendations) and human only (the empty columns of the download and the choice of priorities). Its buttons lead to those parts. It starts folded on phones and remembers whether it was open.
+Above the areas, a strip shows the five ways of dividing work between AI and people from the talk in Valencia (slide 3) and where each appears in the tool: generating a draft (not offered), supporting judgement ("Suggest activities (AI)"), sorting ("Sort into your plan"), building tools (the areas and the download, without a model reading the recommendations) and human only (the empty columns of the download and the choice of priorities). Its buttons lead to those parts. It is shown open the first time a State is loaded on a computer and folded to one line afterwards and on phones; a person's own choice to open or fold it is remembered.
 
 ## Simple and advanced view
 
@@ -68,7 +68,7 @@ The side-by-side comparison runs either the two models or the same model with an
 
 ### Ratings
 
-Under each suggested activity, people can click "Good" or "Not good" and, after "Not good", add a short comment. The page explains why it asks (research on where AI suggestions help in preparing action plans and where they fail) and the About tab lists what is stored. Each rating is a GET request to the UHRI+ API (`/api/data/health?nhrap_fb=1&...`) with the recommendation's identifier and symbol, the State, the area, the model, whether sources were used, the rated activity, the number of grounds (and of grounds found) and the comment, so it is recorded in the server's access log. No name is asked for; the log also holds the IP address, which the extraction script does not copy. Nothing is sent from a local copy (`localhost`). In the comparison views each column has its own suggestion id, so ratings of the two columns for the same recommendation can be paired.
+Under each suggested activity, people click "Good" (keeps it for the download) or "Not good" (drops it) and, after "Not good", may add a short comment; "Add the good ones to the download" takes the activities rated Good. One decision per activity, so every accepted activity is also a rating. The page explains why it asks (research on where AI suggestions help in preparing action plans and where they fail) and the About tab lists what is stored. Each rating is a GET request to the UHRI+ API (`/api/data/health?nhrap_fb=1&...`) with the recommendation's identifier and symbol, the State, the area, the model, whether sources were used, the rated activity, the number of grounds (and of grounds found) and the comment, so it is recorded in the server's access log. No name is asked for; the log also holds the IP address, which the extraction script does not copy. Nothing is sent from a local copy (`localhost`). In the comparison views each column has its own suggestion id, so ratings of the two columns for the same recommendation can be paired.
 
 ## Limitations
 
