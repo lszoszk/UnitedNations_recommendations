@@ -97,6 +97,22 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 .sugg .err{color:var(--accent);font-size:13.5px}
 .sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 body:not(.advanced) .adv{display:none !important}
+.sugg .legend{margin:2px 0 8px;font-size:12.5px;color:var(--dim)}
+.rate-why{font-size:13px;line-height:1.4;margin:0 0 8px;padding:8px 10px;background:var(--accent-soft);border-radius:8px}
+.rate{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0 2px}
+button.ghost.sm{padding:3px 10px;font-size:12px}
+.rate [data-rate="good"][aria-pressed="true"]{background:#2e6b3a;color:#fff;border-color:#2e6b3a}
+.rate [data-rate="bad"][aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rate .thanks{font-size:12px;color:var(--dim)}
+.rate .why{display:inline-flex;gap:6px}
+.rate .why input{font:13px var(--ui);padding:3px 8px;border:1px solid var(--line);border-radius:6px;min-width:220px;background:#fff}
+#tour-hl{position:fixed;z-index:60;border-radius:10px;box-shadow:0 0 0 9999px rgba(15,15,16,.45);pointer-events:none}
+#tour-pop{position:fixed;z-index:61;width:min(380px,calc(100vw - 16px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
+#tour-pop h3{font:400 23px/1.15 var(--serif);margin:2px 0 8px}
+#tour-pop p{font-size:14.5px;line-height:1.45;margin:0 0 12px}
+#tour-pop .tour-n{font:500 11.5px var(--mono);color:var(--accent);letter-spacing:.06em}
+#tour-pop .row{justify-content:flex-end;gap:8px}
+#tour-pop a{color:var(--accent)}
 .hdr-r{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
 button.back{background:transparent;cursor:pointer}
 body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -121,7 +137,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
     <h1>NHRAP Evidence Compiler</h1>
     <p class="lede">Lists the UN human rights recommendations made to a State, grouped by the areas that the OHCHR Handbook suggests for a national human rights action plan, and turns them into a document your team can fill in. Every recommendation links to its source. <strong>AI is used only when you click “Suggest activities (AI)”.</strong></p>
   </div>
-  <div class="hdr-r"><button class="back" id="mode-toggle" aria-pressed="false">Advanced view: off</button><a class="back" href="../">← UHRI+ dashboard</a></div>
+  <div class="hdr-r"><button class="back" id="tour-btn">How it works</button><button class="back" id="mode-toggle" aria-pressed="false">Advanced view: off</button><a class="back" href="../">← UHRI+ dashboard</a></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Steps">
@@ -256,7 +272,11 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
       <h3>What it does</h3>
       <p class="note">The compiler takes a State’s recommendations from UHRI+ and groups them by the ten areas that the OHCHR Handbook on National Human Rights Plans of Action (2002, sec. 9.7) suggests for a plan’s content. It shows which areas are empty (Chalabi’s criterion of comprehensiveness), how the picture changes with the choice of mechanisms, and it exports a compilation with empty columns for the decisions and details that a plan needs.</p>
       <h3>What it does not do</h3>
-      <p class="note">The compilation does not read, classify or summarise recommendations with an AI model, and it does not create new labels; only the optional “AI suggests” step uses a model, for one recommendation at a time and with the user’s key. The tool does not set priorities or decide which recommendations enter a plan. The UHRI labels are OHCHR’s and they are not exhaustive, so the compilation inherits their gaps. National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.</p>
+      <p class="note">The compilation does not read, classify or summarise recommendations with an AI model, and it does not create new labels; only the optional “Suggest activities (AI)” step uses a model, for one recommendation at a time, with a workshop code or the user’s own Anthropic API key. The tool does not set priorities or decide which recommendations enter a plan. The UHRI labels are OHCHR’s and they are not exhaustive, so the compilation inherits their gaps. National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.</p>
+      <h3>What the AI step sends</h3>
+      <p class="note">The text of one recommendation, the State, the mechanism, the document symbol and the Handbook area go to Anthropic’s API. With sources, the model also searches public texts: General Comments and views of the treaty bodies (UN Human Rights Database), the State’s constitution (Constitute Project, searched by this browser) and the case law of the European Court of Human Rights (HUDOC Researcher) or of the African human rights system (Banjul Researcher). The tool checks every quote against the texts the searches returned: ✓ found, ✗ not found; the paragraph number is not checked. Nothing else is sent.</p>
+      <h3>Ratings of AI suggestions</h3>
+      <p class="note">When you rate a suggested activity as good or not good, the tool sends the rating to the UHRI+ server with the recommendation’s identifier and symbol, the State, the area, the model, whether sources were used, the text of the rated activity and your optional comment. We do not ask for your name; like every request, the server log also records the IP address. The ratings serve the research of Magdalena Marynowska and Łukasz Szoszkiewicz on where AI suggestions help in preparing national human rights action plans and where they fail, and they may be used to improve the instructions given to the model. Rating is optional.</p>
     </div>
     <div class="card">
       <h3>Sources</h3>
@@ -267,7 +287,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
         <li>Data: <a href="https://uhri.ohchr.org/en" target="_blank" rel="noopener">Universal Human Rights Index</a> (OHCHR), cleaned in <a href="../">UHRI+</a> (<a href="https://doi.org/10.5281/zenodo.21319464" target="_blank" rel="noopener">Zenodo</a>).</li>
       </ul>
       <h3>Status</h3>
-      <p class="note">Prototype prepared for the workshop on National Human Rights Action Planning (Valencia, 3–4 December 2026), as part of a chapter by Magdalena Marynowska and Łukasz Szoszkiewicz. The code was written with an AI coding assistant. The compilation uses no AI model; the optional “AI suggests” step calls Anthropic’s Claude models with the user’s own key.</p>
+      <p class="note">Prototype prepared for the workshop on National Human Rights Action Planning (Valencia, 3–4 December 2026), as part of a chapter by Magdalena Marynowska and Łukasz Szoszkiewicz. The code was written with an AI coding assistant. The compilation uses no AI model; the optional “Suggest activities (AI)” step calls Anthropic’s Claude models. Slides of the talk: <a href="https://lszoszk.github.io/talks/nhrap-valencia-2026/" target="_blank" rel="noopener">Assistance Without Surrender</a>. <a href="#" id="tour-again">Take the tour again</a>.</p>
       <p class="note" id="data-asof"></p>
     </div>
   </div>
@@ -401,6 +421,51 @@ function setAdvanced(on){
 $('#mode-toggle').addEventListener('click', ()=>setAdvanced(!document.body.classList.contains('advanced')));
 { let on = false; try{ on = localStorage.getItem('nhrap-compiler-advanced') === '1'; }catch(e){} setAdvanced(on); }
 
+// tour for first-time visitors: the three steps, linked to the slides of the talk in Valencia
+const SLIDES = 'https://lszoszk.github.io/talks/nhrap-valencia-2026/';
+const slideLink = n => `<a href="${SLIDES}#${n}" target="_blank" rel="noopener">slide ${n}</a>`;
+const TOUR = [
+  {el:'header h1', title:'Welcome', html:`This is the prototype from the talk “Assistance Without Surrender” (Valencia, December 2026; <a href="${SLIDES}" target="_blank" rel="noopener">slides</a>). It prepares the UN part of the evidence for a national human rights action plan in three steps, and it uses AI only when you ask for it.`},
+  {el:'#country', title:'1 · Choose a State', html:'The tool loads the State’s recommendations of the Universal Periodic Review, the treaty bodies and the Special Procedures from UHRI+.'},
+  {el:'nav.tabs [data-tab="areas"]', title:'2 · Areas of the plan', html:`The recommendations are grouped by the ten areas that the OHCHR Handbook suggests for a plan; an empty area shows a gap (Chalabi’s comprehensive scope). This is “building tools” from the talk (${slideLink(3)}): no AI model reads the recommendations, the tool only counts the labels that OHCHR already gave them, and every recommendation links to its source.`},
+  {el:'.lede strong', title:'Suggest activities (AI)', html:`Under each recommendation, a model can suggest two or three activities, each with a lead body and an indicator, and the sources it rests on. This is “supporting judgement” (${slideLink(4)}): AI suggests, a person decides. ✓ means the quote was found in the source, ✗ that it was not. Only what you accept goes into the download, and your rating of each activity (Good / Not good) helps our research.`},
+  {el:'nav.tabs [data-tab="export"]', title:'3 · Download', html:`A Word or CSV file with empty columns for the decisions people make: activities, timeframe, lead bodies, resources and indicators, after Chalabi’s criteria (${slideLink(6)}).`},
+  {el:'#mode-toggle', title:'Advanced view', html:'Shows more: the mechanisms side by side, the mapping of UHRI themes to the Handbook areas (which you can change) and the AI settings, e.g., two models side by side. “How it works” opens this tour again.'}
+];
+let tourI = -1;
+const tourHL = document.createElement('div'); tourHL.id = 'tour-hl';
+const tourPop = document.createElement('div'); tourPop.id = 'tour-pop'; tourPop.setAttribute('role','dialog'); tourPop.setAttribute('aria-labelledby','tour-t');
+function tourPlace(){
+  if(tourI < 0) return;
+  const el = document.querySelector(TOUR[tourI].el); if(!el) return;
+  const r = el.getBoundingClientRect(), pad = 6, pw = tourPop.offsetWidth, ph = tourPop.offsetHeight;
+  Object.assign(tourHL.style, {top:(r.top-pad)+'px', left:(r.left-pad)+'px', width:(r.width+2*pad)+'px', height:(r.height+2*pad)+'px'});
+  let top = r.bottom + 14; if(top + ph > innerHeight - 8) top = Math.max(8, r.top - ph - 14);
+  tourPop.style.top = top + 'px'; tourPop.style.left = Math.min(Math.max(8, r.left), innerWidth - pw - 8) + 'px';
+}
+function tourShow(i){
+  tourI = i; const s = TOUR[i], last = i === TOUR.length - 1;
+  const el = document.querySelector(s.el); if(el) el.scrollIntoView({block:'center'});
+  tourPop.innerHTML = `<div class="tour-n">${i+1} / ${TOUR.length}</div><h3 id="tour-t">${s.title}</h3><p>${s.html}</p><div class="row">`
+    + (last ? '' : '<button class="ghost" data-tour="end">Skip</button>') + (i ? '<button class="ghost" data-tour="back">Back</button>' : '')
+    + `<button class="primary" data-tour="${last ? 'end' : 'next'}">${last ? 'Start' : 'Next'}</button></div>`;
+  if(!tourPop.isConnected) document.body.append(tourHL, tourPop);
+  tourPlace(); tourPop.querySelector('.primary').focus({preventScroll:true}); requestAnimationFrame(tourPlace);
+}
+function tourEnd(){
+  tourI = -1; tourHL.remove(); tourPop.remove();
+  try{ localStorage.setItem('nhrap-compiler-tour', 'done'); }catch(e){}
+  if(!state.recs.length) $('#country').focus();
+}
+tourPop.addEventListener('click', e=>{ const b = e.target.closest('[data-tour]'); if(!b) return;
+  ({next:()=>tourShow(tourI+1), back:()=>tourShow(tourI-1), end:tourEnd})[b.dataset.tour](); });
+addEventListener('keydown', e=>{ if(tourI >= 0 && e.key === 'Escape') tourEnd(); });
+addEventListener('resize', tourPlace); addEventListener('scroll', tourPlace, {passive:true});
+$('#tour-btn').addEventListener('click', ()=>tourShow(0));
+$('#tour-again').addEventListener('click', e=>{ e.preventDefault(); show(state.recs.length ? 'areas' : 'state'); tourShow(0); });
+{ let seen = false; try{ seen = localStorage.getItem('nhrap-compiler-tour') === 'done'; }catch(e){}
+  if(!seen && !/[?&]notour\b/.test(location.search)) setTimeout(()=>tourShow(0), 400); }
+
 // ---------- data ----------
 function setStatus(msg, err){ const s=$('#status'); s.textContent=msg; s.classList.toggle('err',!!err); }
 
@@ -415,7 +480,7 @@ async function initCountries(){
     const f = await getJSON('/api/data/facets');
     COUNTRIES = f.countries || [];
     $('#countries').innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}"></option>`).join('');
-    $('#country').placeholder = 'Type a State, e.g. Kenya';
+    $('#country').placeholder = 'Type a State, e.g. Spain';
   }catch(e){
     $('#country').placeholder = 'UHRI+ is not reachable';
     setStatus('The list of States could not be loaded from UHRI+ ('+e.message+'). You can still load a file.', true);
@@ -819,8 +884,8 @@ const AI = (function(){
     const m = MODELS.find(x=>x.id===s.model);
     const cost = m ? (s.usage.inp*m.inp + s.usage.out*m.out)/1e6 : 0;
     const src = s.sources ? ` · ${s.tools} search(es) in ${['UN', ...(s.servers||[]).filter(x=>x!=='unhrdb').map(x=>x==='hudoc'?'ECtHR':'African system'), ...(s.cons?['constitution']:[])].join(', ')}` : '';
-    return `<div class="sugg"><div class="lab">AI suggestion · <span class="adv">${runLabel(s)} · </span>check before use</div><p class="note adv" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}</li>`).join('')}</ol>
-      ${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}">Accept selected</button></div></div>`;
+    return `<div class="sugg"><div class="lab">AI suggestion · <span class="adv">${runLabel(s)} · </span>check before use</div><p class="rate-why"><b>Is it good? Please rate each activity.</b> Your ratings, without your name, show us where AI helps people who prepare action plans and where it fails (research by Magdalena Marynowska and Łukasz Szoszkiewicz). <a href="#" data-about>What we store</a></p><p class="note adv" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}<div class="rate" data-id="${esc(id)}" data-slot="${k}" data-i="${i}"><button class="ghost sm" data-rate="good" aria-pressed="false">Good</button><button class="ghost sm" data-rate="bad" aria-pressed="false">Not good</button><span class="thanks" aria-live="polite"></span></div></li>`).join('')}</ol>
+      ${s.sources?'<p class="note legend">✓ the quote was found in the text the search returned (the paragraph number is not checked) · ✗ not found: check the source before using it</p>':''}${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}">Accept selected</button></div></div>`;
   }
   function errorHTML(label, err){
     const st = err && err.status;
@@ -860,6 +925,7 @@ const AI = (function(){
     if(!runs.some(x=>x.sources)) box.innerHTML = '<p class="note">Asking the model…</p>'; else box.innerHTML = '<p class="note">Searching the sources and preparing suggestions; this can take up to a minute…</p>';
     const res = await Promise.allSettled(runs.map(run=>call(r, area, run)));
     pending[id] = res.map(x=>x.status==='fulfilled' ? x.value : null);
+    pending[id].forEach(v=>{ if(v){ v.sid = Math.random().toString(36).slice(2,10); v.area = area; } });
     res.forEach(x=>{ if(x.status!=='fulfilled') return; const v = x.value, m = MODELS.find(y=>y.id===v.model) || model();
       spent.calls++; spent.inp += v.usage.inp; spent.out += v.usage.out; spent.usd += (v.usage.inp*m.inp + v.usage.out*m.out)/1e6; });
     usage();
@@ -868,7 +934,7 @@ const AI = (function(){
     if(t){ t.disabled = false; t.textContent = label; }
   }
   async function onClick(e){
-    const t = e.target.closest('[data-ai],[data-code],[data-plain],[data-accept],[data-discard],[data-unaccept]'); if(!t) return;
+    const t = e.target.closest('[data-ai],[data-code],[data-plain],[data-accept],[data-discard],[data-unaccept],[data-rate],[data-why-send],[data-about]'); if(!t) return;
     if(t.dataset.ai){
       const id = t.dataset.ai;
       if(!key && typeof window.__nhrapAiMock !== 'function'){ document.getElementById('sugg-'+id).innerHTML = accessHTML(id, t.dataset.area); const f = document.querySelector(`#sugg-${CSS.escape(id)} .ai-code`); if(f) f.focus(); return; }
@@ -892,9 +958,32 @@ const AI = (function(){
       document.getElementById('sugg-'+id).innerHTML = acceptedHTML(id);
     }else if(t.dataset.discard){
       delete pending[t.dataset.discard]; document.getElementById('sugg-'+t.dataset.discard).innerHTML = acceptedHTML(t.dataset.discard);
+    }else if(t.dataset.rate){
+      const box = t.closest('.rate'), id = box.dataset.id, p = pending[id] && pending[id][+box.dataset.slot]; if(!p) return;
+      box.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed', String(b === t)));
+      sendRating(id, p, +box.dataset.i, t.dataset.rate, '');
+      const w = box.querySelector('.why');
+      if(t.dataset.rate === 'bad' && !w) box.querySelector('.thanks').insertAdjacentHTML('beforebegin', '<span class="why"><input type="text" maxlength="300" placeholder="What is wrong? (optional)" aria-label="What is wrong? (optional)"><button class="ghost sm" data-why-send="1">Send</button></span>');
+      if(t.dataset.rate === 'good' && w) w.remove();
+      box.querySelector('.thanks').textContent = 'Thank you';
+    }else if(t.dataset.whySend){
+      const box = t.closest('.rate'), id = box.dataset.id, p = pending[id] && pending[id][+box.dataset.slot], v = box.querySelector('.why input').value.trim(); if(!p || !v) return;
+      sendRating(id, p, +box.dataset.i, 'bad', v); box.querySelector('.why').remove(); box.querySelector('.thanks').textContent = 'Thank you, noted';
+    }else if(t.hasAttribute('data-about')){
+      e.preventDefault(); show('about');
     }else if(t.dataset.unaccept){
       delete accepted[t.dataset.unaccept]; saveAcc(); document.getElementById('sugg-'+t.dataset.unaccept).innerHTML = '';
     }
+  }
+  // ratings of AI-suggested activities: a GET request to the UHRI+ API, recorded in the server log (research data; see About)
+  function sendRating(id, p, i, rating, why){
+    const r = REC_BY_ID[id] || {}, a = (p.out.activities || [])[i] || {}, gs = a.grounds || [], cut = (s, n)=>String(s || '').slice(0, n);
+    const q = new URLSearchParams({nhrap_fb:'1', v:'1', sid:p.sid || '', rid:id, sym:r.symbol || '', state:state.country || '', area:p.area || '', model:p.model || '',
+      src:p.sources ? '1' : '0', i:String(i), r:rating, act:cut(a.activity, 400), lead:cut(a.lead_body, 200), ind:cut(a.indicator, 300),
+      g:String(gs.length), ok:String(gs.filter(g=>g.found).length), why:cut(why, 300)});
+    if(typeof window.__nhrapFbLog === 'function'){ window.__nhrapFbLog(Object.fromEntries(q)); return; }   // local testing
+    if(typeof window.__nhrapAiMock === 'function' || /^http:\/\/(localhost|127\.0\.0\.1)/.test(API)) return;   // nothing is sent from a local copy
+    fetch(API + '/api/data/health?' + q, {mode:'no-cors', keepalive:true, cache:'no-store'}).catch(()=>{});
   }
   // columns for the export: [activities, lead bodies, indicators, provenance]
   function exportCols(id){
