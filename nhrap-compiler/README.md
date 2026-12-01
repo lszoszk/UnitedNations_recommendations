@@ -23,6 +23,17 @@ Above the areas, a strip shows the five ways of dividing work between AI and peo
 
 The page opens in a simple view for people who prepare national plans but have not used AI tools: three numbered steps (choose a State, areas of the plan, download), one "Suggest activities (AI)" button per recommendation, and filters folded away. "Advanced view" (top right, remembered in the browser) adds the mechanisms comparison, the mapping editor, the AI settings (model, sources, side-by-side comparison), the UHRI theme labels on each recommendation and the file upload.
 
+## Recurring recommendations
+
+Above the areas, a box lists what the UN has asked the State for again and again, counted from the text without a model:
+
+- **Ratifications asked for:** recommendations that ask to ratify or accede to a treaty, found by the treaty's name (20 treaties and protocols, e.g. OP-ICESCR, ICPPED, ICRMW, OP-CAT, ILO Conventions 169, 189 and 190).
+- **The same demand, repeated:** recommendations in near-identical words (TF-IDF cosine of at least 0.5, every pair in a group that close, compared only within one UHRI theme), at least three of them, from at least two mechanisms or over at least three years. Ratification requests and procedural requests (reports, follow-up within a year) are left out.
+
+Each group shows the number of recommendations and mechanisms, the years and a timeline, and lists the recommendations with links. Groups are ordered by years × mechanisms. The CSV export has a column "Recurring (counted without a model)". A recommendation that returns may show an unresolved issue, but also partial progress or a mechanism's follow-up; the tool says "recurring", not "unimplemented".
+
+Checked on 1 December 2026 against a Python prototype on Poland (11 treaties, 6 groups), Spain and Kenya; of 333 ratification hits in the three States, one was a request to withdraw a reservation (since excluded).
+
 ## Mapping
 
 `DRAFT` in `index.html` assigns each UHRI theme to one Handbook area or leaves it unassigned. It is a draft by the authors (1 December 2026) and involves judgement; users can change it in the "Mapping" tab (saved in their browser only). A recommendation is listed under every area its themes point to. Three themes are left unassigned on purpose:

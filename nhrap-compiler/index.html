@@ -52,6 +52,19 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 .chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-right:10px;cursor:pointer}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:2px}
 .summary{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 16px}
+.recur-box{margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.recur-box>summary{cursor:pointer;font:400 20px/1.2 var(--serif)}
+.recur-box h4{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:12px 0 4px}
+.recur-list{list-style:none;padding:0;margin:0}
+.recur-list>li{border-top:1px solid var(--line);padding:6px 0}
+.recur-list summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.recur-list .rt{flex:1 1 320px;font-size:14px}
+.recur-list .rn{font:500 12px var(--mono);color:var(--dim)}
+.recur-list .tl{display:inline-flex;gap:2px}
+.recur-list .tl i{width:6px;height:12px;border-radius:2px;background:var(--line)}
+.recur-list .tl i.on{background:var(--accent)}
+.recur-list .rlist{font-size:13px;margin:6px 0 4px;padding-left:18px}
+.recur-list .rlist li{margin-bottom:6px}
 .summary .big{font:400 38px/1 var(--serif)}
 .summary .lab{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
 .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -235,6 +248,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
   </details>
   <details class="filters-box"><summary id="filters-summary">Filters</summary><div class="filters" id="filters-areas"></div></details>
   <div class="summary" id="summary"></div>
+  <div id="recur"></div>
   <div class="areas" id="areas"></div>
   <div class="detail" id="detail"></div>
 </section>
@@ -352,6 +366,8 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
       <p class="note">The compiler takes a State’s recommendations from UHRI+ and groups them by the ten areas that the OHCHR Handbook on National Human Rights Plans of Action (2002, sec. 9.7) suggests for a plan’s content. It shows which areas are empty (Chalabi’s criterion of comprehensiveness), how the picture changes with the choice of mechanisms, and it exports a compilation with empty columns for the decisions and details that a plan needs.</p>
       <h3>Ways of working with AI</h3>
       <p class="note">The strip above the areas follows the axis of the talk “Assistance Without Surrender”: the areas and the download are built without an AI model reading the recommendations (building tools); “Sort into your plan” compares sorting through the UHRI labels with sorting by a model (sorting); “Suggest activities (AI)” proposes activities for a person to accept or reject (supporting judgement). The tool does not draft a plan, and the choice of priorities stays with people.</p>
+      <h3>Recurring recommendations</h3>
+      <p class="note">Above the areas, the tool lists what the UN has asked a State for again and again, counted from the text without a model: requests to ratify a treaty, found by the treaty’s name, and the same demand in near-identical words (compared only within one UHRI theme) from several mechanisms or over several years. Procedural requests (reports, follow-up within a year) are left out. A recommendation that returns may show an unresolved issue, but also partial progress or a mechanism’s follow-up. The CSV has a column with these groups.</p>
       <h3>What it does not do</h3>
       <p class="note">The compilation does not read, classify or summarise recommendations with an AI model, and it does not create new labels; only the optional “Suggest activities (AI)” step uses a model, for one recommendation at a time, with a workshop code or the user’s own Anthropic API key. The tool does not set priorities or decide which recommendations enter a plan. The UHRI labels are OHCHR’s (since 2019–20 assigned with machine-learning support) and they are not exhaustive, so the compilation inherits their gaps and any errors. National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.</p>
       <h3>What the AI step sends</h3>
@@ -642,7 +658,7 @@ function useData(country, recs, source){
   const years = recs.map(r=>r.year).filter(Boolean);
   const y0 = Math.min(...years), y1 = Math.max(...years);
   setStatus(`${fmt(recs.length)} records for ${country} (${y0}–${y1}) from ${source}.`);
-  openArea = null; sortS = null; $('#sort-work').innerHTML = ''; enableTabs(); renderFilters(); renderAreas(); show('areas');
+  openArea = null; sortS = null; recurAll = {rat:false, rep:false}; $('#sort-work').innerHTML = ''; enableTabs(); renderFilters(); renderAreas(); renderRecur(); show('areas');
   try{ localStorage.setItem('nhrap-compiler-axis-seen', '1'); }catch(e){}
 }
 
@@ -684,7 +700,7 @@ function renderFilters(){
   if(fs) fs.textContent = 'Filters: ' + (MECH.every(m=>filt.mech[m.id]) ? 'all mechanisms' : (MECH.filter(m=>filt.mech[m.id]).map(m=>m.name).join(', ') || 'no mechanism'))
     + ' · ' + (filt.recOnly ? 'recommendations only' : 'recommendations and concerns') + ' · ' + (filt.since ? 'since '+filt.since : 'all years');
 }
-function refresh(){ renderFilters(); renderAreas(); if(document.querySelector('#tab-mech.on')) renderMatrix(); }
+function refresh(){ renderFilters(); renderAreas(); renderRecur(); if(document.querySelector('#tab-mech.on')) renderMatrix(); }
 
 // ---------- areas ----------
 function mechBar(recs){
@@ -1150,6 +1166,88 @@ let REC_BY_ID = {};
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__nhrapTest = AI._test;   // local checks only
 $('#detail').addEventListener('click', AI.onClick);
 
+// ---------- recurring recommendations, counted without a model ----------
+// 1) requests to ratify a treaty, found by its name; 2) the same demand in near-identical words, compared only within a UHRI theme
+// (TF-IDF cosine >= 0.5, groups where every pair is that close). Tuned on Poland, checked on Spain and Kenya (1 December 2026).
+const TREATIES = [
+  ['OP-ICESCR (complaints, economic, social and cultural rights)', '(optional )?protocol to the (international )?covenant on economic,? social and cultural rights|\\bop-?icescr\\b'],
+  ['Convention on Enforced Disappearance (ICPPED)', 'convention for the protection of all persons from enforced disappearance|\\bicpped\\b'],
+  ['Migrant Workers Convention (ICRMW)', 'rights of all migrant workers|\\bicrmw\\b|\\bicmw\\b'],
+  ['OP-CAT (prevention of torture)', 'optional protocol to the convention against torture|\\bop-?cat\\b'],
+  ['Second OP-ICCPR (death penalty)', 'second optional protocol to the (international )?covenant on civil and political rights'],
+  ['First OP-ICCPR (individual complaints)', '(?<!second )(?<!first )optional protocol to the (international )?covenant on civil and political rights(?!,? aiming)'],
+  ['OP-CEDAW', 'optional protocol to the convention on the elimination of all forms of discrimination against women'],
+  ['OP-CRPD', 'optional protocol to the convention on the rights of persons with disabilities'],
+  ['CRPD', '(?<!optional protocol to the )convention on the rights of persons with disabilities'],
+  ['OP-CRC on a communications procedure', 'optional protocol to the convention on the rights of the child on a communications procedure'],
+  ['OP-CRC on children in armed conflict', 'optional protocol to the convention on the rights of the child on the involvement of children in armed conflict'],
+  ['OP-CRC on the sale of children', 'optional protocol to the convention on the rights of the child on the sale of children'],
+  ['Rome Statute', 'rome statute'],
+  ['ILO Convention No. 189 (domestic workers)', '(ilo|international labour organization)[^.]{0,60}(no\\.? ?|convention )189|domestic workers convention'],
+  ['ILO Convention No. 169 (indigenous peoples)', '(ilo|international labour organization)[^.]{0,60}(no\\.? ?|convention )169'],
+  ['ILO Convention No. 190 (violence and harassment)', '(ilo|international labour organization)[^.]{0,60}(no\\.? ?|convention )190'],
+  ['Statelessness conventions (1954, 1961)', 'reduction of statelessness|status of stateless persons'],
+  ['Istanbul Convention', 'istanbul convention|preventing and combating violence against women and domestic violence'],
+  ['UNESCO Convention against Discrimination in Education', 'convention against discrimination in education'],
+  ['Arms Trade Treaty', 'arms trade treaty'],
+].map(([n, p])=>[n, new RegExp(p, 'i')]);
+const RATIFY = /\b(ratif\w*|accede|accession|become (a )?party)\b/i;
+const PROC = /periodic report|core document|word limit|follow-up procedure|dissemina|next report|reporting cycle|simplified reporting|technical assistance from|within one year|rules? of procedure|rule 6[05]|rule 71/i;
+const RSTOP = new Set('the a an of to and or in on for by with its at as be is are that this which from into all any other state party parties committee recommends recommend urges calls upon encourages continue ensure take measures necessary including such particular also further effective adopt strengthen implement order well should within their there these those has have been was were it they them provide'.split(' '));
+const rtoks = t=>(t.toLowerCase().replace(/^\s*((\d+[.)]\s*)|(\(\w\)\s*))*/, '').replace(/^.{0,160}?(recommends|urges|calls upon|encourages) (that )?(the state party )?(to )?/, '').match(/[a-z][a-z\-]{2,}/g) || []).filter(w=>!RSTOP.has(w));
+let recurCache = {key:'', val:null}, recurAll = {rat:false, rep:false};
+function recurring(recs){
+  const key = state.country + '|' + recs.length + '|' + JSON.stringify(filt);
+  if(recurCache.key === key) return recurCache.val;
+  const R = recs.filter(r=>r.type === 'Recommendations');
+  const rat = TREATIES.map(([name, rx])=>({title:'Ratify: ' + name, recs:R.filter(r=>RATIFY.test(r.text) && rx.test(r.text))})).filter(g=>g.recs.length >= 2);
+  const P = R.filter(r=>!RATIFY.test(r.text) && !PROC.test(r.text));
+  const docs = P.map(r=>rtoks(r.text)), df = {}, N = docs.length;
+  docs.forEach(d=>new Set(d).forEach(w=>df[w] = (df[w] || 0) + 1));
+  const vec = docs.map(d=>{ const tf = {}; d.forEach(w=>tf[w] = (tf[w] || 0) + 1); const v = {}; let n = 0;
+    for(const w in tf){ const x = (1 + Math.log(tf[w])) * Math.log(N / df[w]); v[w] = x; n += x * x; } n = Math.sqrt(n) || 1; for(const w in v) v[w] /= n; return v; });
+  const by = {}; P.forEach((r, i)=>r.themes.forEach(th=>(by[th] = by[th] || []).push(i)));
+  const K = (i, j)=>i < j ? i * 100000 + j : j * 100000 + i, sim = new Map();
+  Object.values(by).forEach(ids=>{ for(let a = 0; a < ids.length; a++) for(let b = a + 1; b < ids.length; b++){
+    const k = K(ids[a], ids[b]); if(sim.has(k)) continue; const va = vec[ids[a]], vb = vec[ids[b]]; let s = 0; for(const w in va){ const y = vb[w]; if(y) s += va[w] * y; } sim.set(k, s); } });
+  const THR = 0.5, S = (i, j)=>sim.get(K(i, j)) || 0, of = new Map(), clusters = [];
+  [...sim.entries()].filter(e=>e[1] >= THR).sort((x, y)=>y[1] - x[1]).forEach(([k])=>{
+    const i = Math.floor(k / 100000), j = k % 100000, ci = of.get(i), cj = of.get(j); if(ci && ci === cj) return;
+    const cand = [...new Set([...(ci || [i]), ...(cj || [j])])];
+    for(let a = 0; a < cand.length; a++) for(let b = a + 1; b < cand.length; b++) if(S(cand[a], cand[b]) < THR) return;
+    [ci, cj].forEach(o=>{ const x = clusters.indexOf(o); if(o && x >= 0) clusters.splice(x, 1); });
+    const c = new Set(cand); clusters.push(c); c.forEach(x=>of.set(x, c));
+  });
+  const label = rs=>{ const r = rs.slice().sort((a, b)=>a.text.length - b.text.length)[0];
+    const s = r.text.replace(/^\s*((\d+(\.\d+)*[.)]?\s*)|(\(\w+\)\s*))*/, '').replace(/\s*\([^()]*\)\s*;?\s*$/, '').replace(/[;.]\s*$/, '');
+    return s.length > 150 ? s.slice(0, 147).replace(/\s+\S*$/, '') + '…' : s; };
+  const rep = clusters.map(c=>[...c].map(i=>P[i])).filter(rs=>rs.length >= 3 && (new Set(rs.map(r=>r.body)).size >= 2 || new Set(rs.map(r=>r.year)).size >= 3))
+    .map(rs=>({title:label(rs), recs:rs}));
+  const score = g=>new Set(g.recs.map(r=>r.year)).size * new Set(g.recs.map(r=>r.body)).size * 1000 + g.recs.length;
+  rat.sort((a, b)=>score(b) - score(a)); rep.sort((a, b)=>score(b) - score(a));
+  const index = {}; rat.concat(rep).forEach(g=>{ const ys = g.recs.map(r=>r.year).filter(Boolean);
+    const note = `${g.title} (${g.recs.length} recommendations, ${new Set(g.recs.map(r=>r.body)).size} mechanisms, ${Math.min(...ys)}–${Math.max(...ys)})`;
+    g.recs.forEach(r=>(index[r.id] = index[r.id] || []).push(note)); });
+  return recurCache = {key, val:{rat, rep, index}}, recurCache.val;
+}
+function recurRow(g){
+  const ms = [...new Set(g.recs.map(r=>r.body))], ys = g.recs.map(r=>r.year).filter(Boolean), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const per = {}; ys.forEach(y=>per[y] = (per[y] || 0) + 1);
+  const dots = Array.from({length:y1 - y0 + 1}, (_, k)=>y0 + k).map(y=>`<i class="${per[y] ? 'on' : ''}" title="${y}: ${per[y] || 0}"></i>`).join('');
+  return `<li><details><summary><span class="rt">${esc(g.title)}</span><span class="rn">${g.recs.length} recommendations · ${ms.length} mechanism${ms.length > 1 ? 's' : ''} · ${y0 === y1 ? y0 : y0 + '–' + y1}</span><span class="tl" aria-hidden="true">${dots}</span></summary>
+    <p class="note">${esc(ms.join(', '))}</p><ul class="rlist">${g.recs.slice().sort((a, b)=>b.date.localeCompare(a.date)).map(r=>`<li><a href="https://docs.un.org/en/${esc(r.symbol)}" target="_blank" rel="noopener">${esc(r.symbol)}</a> · ${esc(r.body)} · ${esc(r.date)}<br>${esc(r.text)}</li>`).join('')}</ul></details></li>`;
+}
+function renderRecur(){
+  const el = $('#recur'); if(!state.recs.length){ el.innerHTML = ''; return; }
+  const {rat, rep} = recurring(selected());
+  if(!rat.length && !rep.length){ el.innerHTML = ''; return; }
+  const list = (gs, k)=>`<ol class="recur-list">${(recurAll[k] ? gs : gs.slice(0, 5)).map(recurRow).join('')}</ol>${gs.length > 5 && !recurAll[k] ? `<button class="ghost sm" data-recur-more="${k}">Show all ${gs.length}</button>` : ''}`;
+  el.innerHTML = `<details class="recur-box" open><summary>Recurring recommendations: what the UN has asked ${esc(state.country)} for again and again</summary>
+    <p class="note">Counted from the text, without a model: requests to ratify a treaty, found by its name, and the same demand in near-identical words from several mechanisms or over several years. A recommendation that returns may show an unresolved issue, but also partial progress or a mechanism’s follow-up.</p>
+    ${rat.length ? `<h4>Ratifications asked for</h4>${list(rat, 'rat')}` : ''}${rep.length ? `<h4>The same demand, repeated</h4>${list(rep, 'rep')}` : ''}</details>`;
+}
+$('#recur').addEventListener('click', e=>{ const b = e.target.closest('[data-recur-more]'); if(!b) return; recurAll[b.dataset.recurMore] = true; renderRecur(); });
+
 // ---------- the axis from the talk: each way of working leads to the part of the tool that uses it ----------
 { const ax = $('#axis-strip');
   let saved = null, seen = null; try{ saved = localStorage.getItem('nhrap-compiler-axis'); seen = localStorage.getItem('nhrap-compiler-axis-seen'); }catch(e){}
@@ -1334,12 +1432,12 @@ function download(name, content, type){
 const slug = s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 $('#dl-csv').addEventListener('click',()=>{
   const g = byArea(selected());
-  const head = ['Area','Area name','Mechanism','Source','Date','Symbol','Recommendation','Also under','UHRI themes','Groups','Accepted','Implementing activities','Lead body and partners','Timeframe','Resources','Indicator','AI suggestion'];
+  const head = ['Area','Area name','Mechanism','Source','Date','Symbol','Recommendation','Also under','UHRI themes','Groups','Accepted','Implementing activities','Lead body and partners','Timeframe','Resources','Indicator','AI suggestion','Recurring (counted without a model)'];
   const q = v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
-  const rows = [head.map(q).join(',')];
+  const rows = [head.map(q).join(',')], rx = recurring(selected()).index;
   AREAS.forEach(a=>g[a.id].forEach(r=>{
     const others = areasOf(r).filter(x=>x!==a.id && x!=='X').map(x=>AREA[x].num).join('; ');
-    rows.push([a.num,a.name,MECH.find(m=>m.id===r.mech).name,r.body,r.date,r.symbol,r.text,others,r.themes.join('; '),r.groups.join('; '),'',...(c=>[c[0],c[1],'','',c[2],c[3]])(AI.exportCols(r.id))].map(q).join(','));
+    rows.push([a.num,a.name,MECH.find(m=>m.id===r.mech).name,r.body,r.date,r.symbol,r.text,others,r.themes.join('; '),r.groups.join('; '),'',...(c=>[c[0],c[1],'','',c[2],c[3]])(AI.exportCols(r.id)),(rx[r.id]||[]).join('; ')].map(q).join(','));
   }));
   download(`nhrap-compilation-${slug(state.country)}.csv`, '﻿'+rows.join('\r\n'), 'text/csv;charset=utf-8');
 });
