@@ -96,6 +96,13 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 .sugg li small{display:block;color:var(--dim);font-size:12.5px}
 .sugg .err{color:var(--accent);font-size:13.5px}
 .sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body:not(.advanced) .adv{display:none !important}
+.hdr-r{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+button.back{background:transparent;cursor:pointer}
+body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filters-box{margin-bottom:14px}
+.filters-box summary{cursor:pointer;font:500 12.5px var(--mono);color:var(--dim);padding:4px 0}
+.filters-box[open] summary{margin-bottom:10px}
 .grounds{list-style:none;margin:4px 0 2px;padding:0}
 .grounds li{font-size:12.5px;line-height:1.4;margin:2px 0;color:var(--dim)}
 .grounds li .mark{font-weight:700}
@@ -110,20 +117,20 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 <div class="wrap">
 <header class="top">
   <div>
-    <div class="kicker">UHRI+ · prototype · <span class="badge">draft mapping</span></div>
+    <div class="kicker">UHRI+ · prototype<span class="adv"> · <span class="badge">draft mapping</span></span></div>
     <h1>NHRAP Evidence Compiler</h1>
-    <p class="lede">A preparatory compilation of UN human rights recommendations for a national human rights action plan, grouped by the areas that the OHCHR Handbook suggests for a plan’s content. <strong>The compilation uses no AI model</strong>: the tool counts and groups the labels that the Universal Human Rights Index (UHRI) already gives the recommendations, and every recommendation links to its source. An optional, separately marked step lets an AI model suggest implementing activities for one recommendation at a time; nothing enters the export until a person accepts it.</p>
+    <p class="lede">Lists the UN human rights recommendations made to a State, grouped by the areas that the OHCHR Handbook suggests for a national human rights action plan, and turns them into a document your team can fill in. Every recommendation links to its source. <strong>AI is used only when you click “Suggest activities (AI)”.</strong></p>
   </div>
-  <a class="back" href="../">← UHRI+ dashboard</a>
+  <div class="hdr-r"><button class="back" id="mode-toggle" aria-pressed="false">Advanced view: off</button><a class="back" href="../">← UHRI+ dashboard</a></div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Steps">
-  <button role="tab" aria-selected="true" data-tab="state"><span class="n">1</span>State</button>
-  <button role="tab" aria-selected="false" data-tab="areas" disabled><span class="n">2</span>Areas</button>
-  <button role="tab" aria-selected="false" data-tab="mech" disabled><span class="n">3</span>Mechanisms</button>
-  <button role="tab" aria-selected="false" data-tab="export" disabled><span class="n">4</span>Export</button>
-  <button role="tab" aria-selected="false" data-tab="mapping"><span class="n">·</span>Mapping</button>
-  <button role="tab" aria-selected="false" data-tab="ai"><span class="n">·</span>AI suggests (optional)</button>
+  <button role="tab" aria-selected="true" data-tab="state"><span class="n">1</span>Choose a State</button>
+  <button role="tab" aria-selected="false" data-tab="areas" disabled><span class="n">2</span>Areas of the plan</button>
+  <button role="tab" aria-selected="false" data-tab="export" disabled><span class="n">3</span>Download</button>
+  <button role="tab" aria-selected="false" data-tab="mech" class="adv" disabled><span class="n">·</span>Mechanisms</button>
+  <button role="tab" aria-selected="false" data-tab="mapping" class="adv"><span class="n">·</span>Mapping</button>
+  <button role="tab" aria-selected="false" data-tab="ai" class="adv"><span class="n">·</span>AI settings</button>
   <button role="tab" aria-selected="false" data-tab="about"><span class="n">·</span>About</button>
 </nav>
 
@@ -132,16 +139,15 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
   <h2>Choose a State</h2>
   <div class="grid2">
     <div class="card">
-      <h3>From UHRI+ (live)</h3>
-      <label class="f" for="country">State</label>
+      <label class="f" for="country">Type or pick a State</label>
       <div class="row">
         <input id="country" list="countries" placeholder="Loading the list of States…" autocomplete="off" spellcheck="false" style="font:15px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:260px">
         <datalist id="countries"></datalist>
-        <button class="primary" id="load">Compile</button>
+        <button class="primary" id="load">Show recommendations</button>
       </div>
       <p class="note">Recommendations and concerns of the Universal Periodic Review, the treaty bodies and the Special Procedures, as indexed in UHRI and cleaned in UHRI+.</p>
     </div>
-    <div class="card">
+    <div class="card adv">
       <h3>Or from a file</h3>
       <label class="f" for="file">UHRI+ export (JSON)</label>
       <input type="file" id="file" accept=".json,application/json">
@@ -154,7 +160,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 <!-- 2 · Areas -->
 <section class="tab" id="tab-areas" role="tabpanel">
   <h2 id="areas-title">Areas</h2>
-  <div class="filters" id="filters-areas"></div>
+  <details class="filters-box"><summary id="filters-summary">Filters</summary><div class="filters" id="filters-areas"></div></details>
   <div class="summary" id="summary"></div>
   <div class="areas" id="areas"></div>
   <div class="detail" id="detail"></div>
@@ -170,7 +176,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 
 <!-- 4 · Export -->
 <section class="tab" id="tab-export" role="tabpanel">
-  <h2>Export a preparatory compilation</h2>
+  <h2>Download a preparatory compilation</h2>
   <div class="grid2">
     <div class="card">
       <h3>What the file contains</h3>
@@ -212,14 +218,14 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 <!-- About -->
 <!-- AI suggests (optional) -->
 <section class="tab" id="tab-ai" role="tabpanel">
-  <h2>AI suggests, a person decides (optional)</h2>
+  <h2>AI settings: AI suggests, a person decides</h2>
   <div class="grid2">
     <div class="card">
       <h3>What this step does</h3>
       <p class="note">For one recommendation at a time, an AI model proposes two or three implementing activities, each with a lead body (named by its function) and an output indicator. The suggestion appears under the recommendation, marked as AI-generated. A person selects what to keep and accepts it; only accepted suggestions go into the export, marked “[AI-suggested]”. The decision whether to accept a recommendation and how to implement it stays with the people preparing the plan.</p>
       <p class="note">The text of the recommendation, the name of the State and the area are sent to Anthropic’s API with your key. Nothing else is sent, and the compilation itself still uses no AI model.</p>
       <h3>With sources</h3>
-      <p class="note">With “Use additional sources”, the model first searches General Comments and other UN texts (UN Human Rights Database), the constitution of the State in force (Constitute Project, searched by this browser) and, where it applies, the case law of the European Court of Human Rights (HUDOC Researcher) or of the African human rights system (Banjul Researcher). Each activity then lists its grounds with a short quote. The tool checks every quote against the texts the searches returned and marks it ✓ (found) or ✗ (not found); a ✗ means the citation must not be used without checking the source. A suggestion with sources takes longer and costs a few times more.</p>
+      <p class="note">With “Use additional sources”, the model first searches General Comments and other UN texts, as well as views of the UN treaty bodies on communications concerning the State (UN Human Rights Database), the constitution of the State in force (Constitute Project, searched by this browser) and, where it applies, the case law of the European Court of Human Rights (HUDOC Researcher) or of the African human rights system (Banjul Researcher). Each activity then lists its grounds with a short quote. The tool checks every quote against the texts the searches returned and marks it ✓ (found) or ✗ (not found); a ✗ means the citation must not be used without checking the source. A suggestion with sources takes longer and costs a few times more.</p>
     </div>
     <div class="card">
       <h3>Your Anthropic API key</h3>
@@ -231,7 +237,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="ai-remember">Remember the key in this browser tab until it is closed</label>
       <label class="f" for="ai-model" style="margin-top:12px">Model</label>
       <select id="ai-model"></select>
-      <label class="chk" style="margin-top:10px"><input type="checkbox" id="ai-sources">Use additional sources: UN treaty body General Comments, the State’s constitution and, for Council of Europe and African Union States, regional case law</label>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="ai-sources" checked>Use additional sources: UN treaty body General Comments and views concerning the State, the State’s constitution and, for Council of Europe and African Union States, regional case law</label>
       <label class="f" for="ai-compare-mode" style="margin-top:12px">Side-by-side comparison</label>
       <select id="ai-compare-mode">
         <option value="off">Off: one suggestion</option>
@@ -384,6 +390,17 @@ function show(t){
 }
 function enableTabs(){ document.querySelectorAll('nav.tabs button[disabled]').forEach(b=>b.disabled=false); }
 
+// simple view by default (three steps, one AI button); the advanced view shows mechanisms, mapping, AI settings and details
+function setAdvanced(on){
+  document.body.classList.toggle('advanced', on);
+  const b = $('#mode-toggle'); b.textContent = 'Advanced view: ' + (on ? 'on' : 'off'); b.setAttribute('aria-pressed', String(on));
+  try{ localStorage.setItem('nhrap-compiler-advanced', on ? '1' : '0'); }catch(e){}
+  const cur = document.querySelector('nav.tabs button[aria-selected="true"]');
+  if(!on && cur && cur.classList.contains('adv')) show(state.recs.length ? 'areas' : 'state');
+}
+$('#mode-toggle').addEventListener('click', ()=>setAdvanced(!document.body.classList.contains('advanced')));
+{ let on = false; try{ on = localStorage.getItem('nhrap-compiler-advanced') === '1'; }catch(e){} setAdvanced(on); }
+
 // ---------- data ----------
 function setStatus(msg, err){ const s=$('#status'); s.textContent=msg; s.classList.toggle('err',!!err); }
 
@@ -499,6 +516,9 @@ function renderFilters(){
     el.querySelector('[data-rec]').addEventListener('change',e=>{filt.recOnly=e.target.checked; refresh();});
     el.querySelector('[data-since]').addEventListener('change',e=>{filt.since=parseInt(e.target.value,10)||0; refresh();});
   });
+  const fs = $('#filters-summary');
+  if(fs) fs.textContent = 'Filters: ' + (MECH.every(m=>filt.mech[m.id]) ? 'all mechanisms' : (MECH.filter(m=>filt.mech[m.id]).map(m=>m.name).join(', ') || 'no mechanism'))
+    + ' · ' + (filt.recOnly ? 'recommendations only' : 'recommendations and concerns') + ' · ' + (filt.since ? 'since '+filt.since : 'all years');
 }
 function refresh(){ renderFilters(); renderAreas(); if(document.querySelector('#tab-mech.on')) renderMatrix(); }
 
@@ -536,8 +556,8 @@ function recHTML(r, areaId){
   const m = MECH.find(x=>x.id===r.mech);
   return `<div class="rec"><div class="meta"><span class="mech" style="background:${m.color}">${esc(r.body)}</span><span>${esc(r.date)}</span>
     <a href="https://docs.un.org/en/${esc(r.symbol)}" target="_blank" rel="noopener">${esc(r.symbol)}</a>${r.type!=='Recommendations'?'<span>'+esc(r.type)+'</span>':''}${others.length?'<span>also under '+esc(others.join(', '))+'</span>':''}</div>
-    <p class="txt">${esc(r.text)}</p><div class="chips">${r.themes.map(t=>`<span class="chip ${(map[t]||'X')===areaId?'hit':''}">${esc(t)}</span>`).join('')}${r.groups.map(gp=>`<span class="chip">group: ${esc(gp)}</span>`).join('')}</div>
-    <div class="ai-row"><button class="ghost ai-btn" data-ai="${esc(r.id)}" data-area="${areaId}">AI: suggest activities</button></div>
+    <p class="txt">${esc(r.text)}</p><div class="chips adv">${r.themes.map(t=>`<span class="chip ${(map[t]||'X')===areaId?'hit':''}">${esc(t)}</span>`).join('')}${r.groups.map(gp=>`<span class="chip">group: ${esc(gp)}</span>`).join('')}</div>
+    <div class="ai-row"><button class="ghost ai-btn" data-ai="${esc(r.id)}" data-area="${areaId}">Suggest activities (AI)</button></div>
     <div id="sugg-${esc(r.id)}">${AI.acceptedHTML(r.id)}</div></div>`;
 }
 function renderDetail(g){
@@ -573,8 +593,9 @@ const AI = (function(){
   ].join('\n');
   const SYSTEM_SOURCES = [
     'You help officials who prepare a national human rights action plan. You receive one recommendation that a UN human rights mechanism addressed to a State. Propose two or three implementing activities that the government could put in the plan\'s implementation table, grounded in the sources you can search.',
-    'Before you answer, search the sources (at most six searches in total):',
+    'Before you answer, search the sources (at most seven searches in total):',
     '- UN human rights sources (unhrdb): General Comments or Recommendations of the treaty body concerned, or of the treaty body closest to the subject, on the topic of the recommendation (search_paragraphs, scope "gc").',
+    '- Views of UN treaty bodies on individual communications concerning the State (search_paragraphs, scope "jur", with the State\'s name among the search words).',
     '- The constitution of the State in force (constitution_search), for the provisions the activities would rely on or would have to respect.',
     '- Regional case law concerning the State, only if a regional tool is available: the European Court of Human Rights (echr_search with the respondent State) or the African human rights system (banjul_search with the State).',
     'Rules:',
@@ -599,7 +620,7 @@ const AI = (function(){
     properties:{
       activities:{type:'array', minItems:1, items:{type:'object',
         properties:Object.assign({}, ACT, {grounds:{type:'array', items:{type:'object',
-          properties:{source_type:{type:'string', enum:['un','echr','african','constitution']}, citation:{type:'string'}, quote:{type:'string'}},
+          properties:{source_type:{type:'string', enum:['un','un_views','echr','african','constitution']}, citation:{type:'string'}, quote:{type:'string'}},
           required:['source_type','citation','quote'], additionalProperties:false}}}),
         required:['activity','lead_body','indicator','grounds'], additionalProperties:false}},
       note:{type:'string'}
@@ -696,7 +717,7 @@ const AI = (function(){
     if(g.url) return g.url;
     const c = g.citation || '';
     const echr = c.match(/\b001-\d{5,7}\b/); if(echr) return 'https://hudoc.echr.coe.int/eng?i='+echr[0];
-    const sym = c.match(/\b(?:[A-Z]{1,6}\/)+[A-Za-z0-9.\-]+(?:\/[A-Za-z0-9.\-]+)*/); if(g.source_type==='un' && sym) return 'https://docs.un.org/en/'+sym[0];
+    const sym = c.match(/\b(?:[A-Z]{1,6}\/)+[A-Za-z0-9.\-]+(?:\/[A-Za-z0-9.\-]+)*/); if((g.source_type==='un' || g.source_type==='un_views') && sym) return 'https://docs.un.org/en/'+sym[0];
     const url = c.match(/https?:\/\/\S+/); if(url) return url[0];
     return '';
   }
@@ -779,7 +800,7 @@ const AI = (function(){
   }
 
   // ---------- rendering ----------
-  const TYPE = {un:'UN', echr:'ECtHR', african:'African system', constitution:'Constitution'};
+  const TYPE = {un:'UN', un_views:'UN treaty body views', echr:'ECtHR', african:'African system', constitution:'Constitution'};
   function groundsHTML(gs){
     if(!gs) return '';
     if(!gs.length) return '<small class="gr none">No source found for this activity.</small>';
@@ -794,7 +815,7 @@ const AI = (function(){
     const m = MODELS.find(x=>x.id===s.model);
     const cost = m ? (s.usage.inp*m.inp + s.usage.out*m.out)/1e6 : 0;
     const src = s.sources ? ` · ${s.tools} search(es) in ${['UN', ...(s.servers||[]).filter(x=>x!=='unhrdb').map(x=>x==='hudoc'?'ECtHR':'African system'), ...(s.cons?['constitution']:[])].join(', ')}` : '';
-    return `<div class="sugg"><div class="lab">AI suggestion · ${runLabel(s)} · not checked</div><p class="note" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}</li>`).join('')}</ol>
+    return `<div class="sugg"><div class="lab">AI suggestion · <span class="adv">${runLabel(s)} · </span>check before use</div><p class="note adv" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}</li>`).join('')}</ol>
       ${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}">Accept selected</button></div></div>`;
   }
   function errorHTML(label, err){
@@ -808,24 +829,57 @@ const AI = (function(){
   }
   function plannedRuns(){
     const mode = $('#ai-compare-mode').value, src = $('#ai-sources').checked;
+    if(!document.body.classList.contains('advanced')) return [{model:model(), sources:src}];   // simple view: one suggestion, settings as they are
     if(mode==='models') return MODELS.map(m=>({model:m, sources:src}));
     if(mode==='sources') return [{model:model(), sources:false}, {model:model(), sources:true}];
     return [{model:model(), sources:src}];
   }
+  // workshop code: an API key encrypted with the code (workshop-key.json next to this page), decrypted only in the browser
+  async function unlockWorkshop(code){
+    const r = await fetch('workshop-key.json', {cache:'no-store'});
+    if(!r.ok) throw new Error('No workshop code is set up for this page. Use your own Anthropic API key instead.');
+    const j = await r.json(); const b = s=>Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code.trim()), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b(j.salt), iterations:j.iter, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    try{ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:b(j.iv)}, k, b(j.ct))); }
+    catch(e){ throw new Error('This code is not correct.'); }
+  }
+  function accessHTML(id, area, msg){
+    return `<div class="sugg"><div class="lab">AI suggestions</div><p class="note" style="margin:0 0 6px">An AI model can suggest two or three implementing activities for this recommendation, with the sources they rest on. To start, enter the workshop code you received, or your own Anthropic API key.</p>
+      <div class="row"><input type="password" class="ai-code" autocomplete="off" spellcheck="false" placeholder="Workshop code or API key" aria-label="Workshop code or API key" style="font:14px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:220px">
+      <button class="primary" data-code="${esc(id)}" data-area="${area}">Continue</button></div>${msg?`<p class="err">${esc(msg)}</p>`:''}</div>`;
+  }
+  async function runFor(id, area, runs, t){
+    const box = document.getElementById('sugg-'+id), r = REC_BY_ID[id];
+    const label = t ? t.textContent : '';
+    if(t){ t.disabled = true; t.textContent = runs.some(x=>x.sources) ? 'Searching the sources…' : (runs.length>1 ? 'Asking twice…' : 'Asking the model…'); }
+    if(!runs.some(x=>x.sources)) box.innerHTML = '<p class="note">Asking the model…</p>'; else box.innerHTML = '<p class="note">Searching the sources and preparing suggestions; this can take up to a minute…</p>';
+    const res = await Promise.allSettled(runs.map(run=>call(r, area, run)));
+    pending[id] = res.map(x=>x.status==='fulfilled' ? x.value : null);
+    res.forEach(x=>{ if(x.status!=='fulfilled') return; const v = x.value, m = MODELS.find(y=>y.id===v.model) || model();
+      spent.calls++; spent.inp += v.usage.inp; spent.out += v.usage.out; spent.usd += (v.usage.inp*m.inp + v.usage.out*m.out)/1e6; });
+    usage();
+    box.innerHTML = `<div class="${runs.length>1?'sugg-grid':''}">${res.map((x,k)=>x.status==='fulfilled' ? suggestionHTML(id, x.value, k)
+      : errorHTML(`${esc(runs[k].model.name)} · ${runs[k].sources?'with sources':'recommendation only'}`, x.reason) + (runs[k].sources ? `<div class="row"><button class="ghost" data-plain="${esc(id)}" data-area="${area}">Try without sources</button></div>` : '')).join('')}</div><div class="row" style="margin-top:6px"><button class="ghost" data-discard="${esc(id)}">Discard</button></div>`;
+    if(t){ t.disabled = false; t.textContent = label; }
+  }
   async function onClick(e){
-    const t = e.target.closest('[data-ai],[data-accept],[data-discard],[data-unaccept]'); if(!t) return;
+    const t = e.target.closest('[data-ai],[data-code],[data-plain],[data-accept],[data-discard],[data-unaccept]'); if(!t) return;
     if(t.dataset.ai){
-      const id = t.dataset.ai, box = document.getElementById('sugg-'+id), r = REC_BY_ID[id];
-      if(!key && typeof window.__nhrapAiMock !== 'function'){ box.innerHTML = '<div class="sugg"><p class="err">Add an Anthropic API key under “AI suggests (optional)” first.</p></div>'; return; }
-      const runs = plannedRuns();
-      t.disabled = true; const label = t.textContent; t.textContent = runs.some(x=>x.sources) ? 'Searching the sources…' : (runs.length>1 ? 'Asking twice…' : 'Asking the model…');
-      const res = await Promise.allSettled(runs.map(run=>call(r, t.dataset.area, run)));
-      pending[id] = res.map(x=>x.status==='fulfilled' ? x.value : null);
-      res.forEach(x=>{ if(x.status!=='fulfilled') return; const v = x.value, m = MODELS.find(y=>y.id===v.model) || model();
-        spent.calls++; spent.inp += v.usage.inp; spent.out += v.usage.out; spent.usd += (v.usage.inp*m.inp + v.usage.out*m.out)/1e6; });
-      usage();
-      box.innerHTML = `<div class="${runs.length>1?'sugg-grid':''}">${res.map((x,k)=>x.status==='fulfilled' ? suggestionHTML(id, x.value, k) : errorHTML(`${esc(runs[k].model.name)} · ${runs[k].sources?'with sources':'recommendation only'}`, x.reason)).join('')}</div><div class="row" style="margin-top:6px"><button class="ghost" data-discard="${esc(id)}">Discard</button></div>`;
-      t.disabled = false; t.textContent = label;
+      const id = t.dataset.ai;
+      if(!key && typeof window.__nhrapAiMock !== 'function'){ document.getElementById('sugg-'+id).innerHTML = accessHTML(id, t.dataset.area); const f = document.querySelector(`#sugg-${CSS.escape(id)} .ai-code`); if(f) f.focus(); return; }
+      await runFor(id, t.dataset.area, plannedRuns(), t);
+    }else if(t.dataset.code){
+      const id = t.dataset.code, box = document.getElementById('sugg-'+id), v = (box.querySelector('.ai-code')||{}).value || '';
+      if(!v.trim()) return;
+      t.disabled = true;
+      try{
+        key = /^sk-ant-/.test(v.trim()) ? v.trim() : await unlockWorkshop(v);
+        $('#ai-key').value = key;
+        await runFor(id, t.dataset.area, plannedRuns(), document.querySelector(`[data-ai="${CSS.escape(id)}"]`));
+      }catch(err){ box.innerHTML = accessHTML(id, t.dataset.area, err.message || String(err)); }
+    }else if(t.dataset.plain){
+      await runFor(t.dataset.plain, t.dataset.area, [{model:model(), sources:false}], null);
     }else if(t.dataset.accept){
       const id = t.dataset.accept, k = t.dataset.slot, p = pending[id] && pending[id][+k]; if(!p) return;
       const picks = [...document.querySelectorAll(`[data-pick="${CSS.escape(id)}"][data-slot="${k}"]:checked`)].map(c=>p.out.activities[+c.value]);
