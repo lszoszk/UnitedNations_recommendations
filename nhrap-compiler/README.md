@@ -1,0 +1,50 @@
+# NHRAP Evidence Compiler (prototype)
+
+A preparatory compilation of UN human rights recommendations for a national human rights action plan (NHRAP), built on the [UHRI+](../) data.
+
+Authors: Magdalena Marynowska (University of Warsaw) and Łukasz Szoszkiewicz (Adam Mickiewicz University in Poznań).
+
+Live: <https://lszoszk.github.io/UnitedNations_recommendations/nhrap-compiler/>
+
+## What it does
+
+1. Takes a State's recommendations and concerns from the UHRI+ API (Universal Periodic Review, treaty bodies, Special Procedures).
+2. Groups them by the ten areas that the OHCHR Handbook on National Human Rights Plans of Action (2002, sec. 9.7) suggests for a plan's content, through a mapping of the 100 UHRI themes to these areas. Empty areas are shown (Chalabi's criterion of comprehensive scope).
+3. Shows how the picture changes with the choice of mechanisms (UPR, treaty bodies, Special Procedures).
+4. Exports a compilation to Word (.docx) or CSV, with empty columns for the people preparing the plan: accepted, implementing activities, lead body and partners, timeframe, resources, indicator (Chalabi 2025, criteria 4, 5, 6, 9 and 10; Handbook secs 9.5 and 9.6).
+
+The compilation uses no AI model: the tool counts and groups the labels that UHRI already gives the recommendations, and every recommendation links to its source document.
+
+## Mapping
+
+`DRAFT` in `index.html` assigns each UHRI theme to one Handbook area or leaves it unassigned. It is a draft by the authors (1 December 2026) and involves judgement; users can change it in the "Mapping" tab (saved in their browser only). A recommendation is listed under every area its themes point to. Three themes are left unassigned on purpose:
+
+- "Constitutional & legislative framework" and "Legal & institutional reform", which UHRI attaches to almost any recommendation to legislate or reform;
+- "Reservations", which in the current UHRI+ export also appears on many recommendations that do not concern reservations to treaties (under review).
+
+## Optional "AI suggests" step
+
+For one recommendation at a time, a Claude model (Sonnet 5.5 or Haiku 5.5, or both side by side) proposes two or three implementing activities, each with a lead body named by its function and an output indicator. Suggestions are marked as AI-generated; only what a person accepts goes into the export, tagged "[AI-suggested]".
+
+- The call goes from the browser to `api.anthropic.com` with the user's own API key (`@anthropic-ai/sdk` 1.9.0, `dangerouslyAllowBrowser`). The key is kept in memory, or in `sessionStorage` if the user asks.
+- Sent: the recommendation text, the State, the mechanism, the document symbol and the Handbook area. Nothing else.
+- Use a key from a separate Console workspace with a spend limit.
+
+## Limitations
+
+- The UHRI labels are OHCHR's and are not exhaustive; the compilation inherits their gaps.
+- National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.
+- The tool does not set priorities or decide which recommendations enter a plan.
+
+## Local testing
+
+The UHRI+ API accepts requests only from `https://lszoszk.github.io`. For a local server, run a proxy that adds CORS headers and open `index.html?api=http://localhost:PORT/uhri-api` (only `localhost` and `127.0.0.1` addresses are accepted).
+
+## Sources
+
+- OHCHR, *Handbook on National Human Rights Plans of Action* (Professional Training Series No 10, 2002).
+- Azadeh Chalabi, 'Developments and Challenges of Designing National Human Rights Action Plans: 1994–2024' (2025) 17(2) *Journal of Human Rights Practice* huaf002, <https://doi.org/10.1093/jhuman/huaf002>.
+- OHCHR, UN Doc A/HRC/41/25 (2019), para 18(d).
+- Data: OHCHR [Universal Human Rights Index](https://uhri.ohchr.org/en), cleaned in UHRI+ (<https://doi.org/10.5281/zenodo.21319464>).
+
+Prepared for the workshop on National Human Rights Action Planning (Valencia, 3–4 December 2026), as part of a chapter by Magdalena Marynowska and Łukasz Szoszkiewicz. The code was written with an AI coding assistant.
