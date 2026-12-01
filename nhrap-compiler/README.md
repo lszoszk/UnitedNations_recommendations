@@ -74,7 +74,7 @@ Under each suggested activity, people can click "Good" or "Not good" and, after 
 
 ## Local testing
 
-The UHRI+ API accepts requests only from `https://lszoszk.github.io`. For a local server, run a proxy that adds CORS headers and open `index.html?api=http://localhost:PORT/uhri-api` (only `localhost` and `127.0.0.1` addresses are accepted).
+The UHRI+ API accepts requests only from `https://lszoszk.github.io`. For a local copy, run `python3 nhrap-compiler/dev_server.py` from the repository folder: it serves the repository and passes `/uhri-api/` on to the API, so the page and the data come from one address. Then open <http://localhost:8786/nhrap-compiler/?api=http://localhost:8786/uhri-api> (the `api` parameter accepts only `localhost` and `127.0.0.1`). Ratings are not sent from a local copy.
 
 ## Sources
 
