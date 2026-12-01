@@ -148,6 +148,9 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
 .gr.none{color:var(--dim);font-style:italic}
 @media (max-width:820px){.sugg-grid{grid-template-columns:1fr}}
 </style>
+<!-- GoatCounter: cookieless page counter, production host only, Do-Not-Track respected. Fixed paths only, one per tab
+     (/UnitedNations_recommendations/nhrap-compiler/<tab>); the State, the address and the hash are never sent. See ../analytics-goatcounter.js. -->
+<script src="../analytics-goatcounter.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -452,6 +455,8 @@ function show(t){
   if(t==='mech') renderMatrix();
   if(t==='export') renderExportScope();
   if(t==='sort') renderSortSetup();
+  const tb = document.querySelector(`nav.tabs [data-tab="${t}"]`);
+  window.uhriCount('/nhrap-compiler/'+t, 'NHRAP Evidence Compiler · '+(tb ? tb.textContent.replace(/^[\d·]\s*/,'') : t));
   window.scrollTo({top:0});
 }
 function enableTabs(){ document.querySelectorAll('nav.tabs button[disabled]').forEach(b=>b.disabled=false); }
@@ -1371,6 +1376,7 @@ $('#map-dl').addEventListener('click',()=>download('nhrap-compiler-mapping.json'
 
 AI.initUI();
 initCountries();
+window.uhriCount('/nhrap-compiler/state', 'NHRAP Evidence Compiler · Choose a State');
 })();
 </script>
 </body>
