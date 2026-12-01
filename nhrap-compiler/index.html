@@ -99,9 +99,12 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 body:not(.advanced) .adv{display:none !important}
 .sugg .legend{margin:2px 0 8px;font-size:12.5px;color:var(--dim)}
 #sort-themes{width:100%;font:14px/1.45 var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;resize:vertical}
-#sort-doc{font:14px var(--ui);padding:6px 8px;max-width:100%;margin-bottom:6px}
-.sortgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-@media (max-width:760px){.sortgrid{grid-template-columns:1fr}}
+#sort-doc{font:14px var(--ui);padding:7px 8px;width:100%;margin-bottom:6px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.sortsetup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media (max-width:820px){.sortsetup{grid-template-columns:minmax(0,1fr)}}
+.sortthemes-row{justify-content:space-between;margin-top:6px}
+.sortgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin-top:16px}
+@media (max-width:820px){.sortgrid{grid-template-columns:minmax(0,1fr)}}
 .sortmap{max-height:380px;overflow:auto}
 .sortmap select{max-width:230px;font:13px var(--ui)}
 .sortres td{vertical-align:top;font-size:13px}
@@ -145,6 +148,9 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
 .gr.none{color:var(--dim);font-style:italic}
 @media (max-width:820px){.sugg-grid{grid-template-columns:1fr}}
 </style>
+<!-- GoatCounter: cookieless page counter, production host only, Do-Not-Track respected. Fixed paths only, one per tab
+     (/UnitedNations_recommendations/nhrap-compiler/<tab>); the State, the address and the hash are never sent. See ../analytics-goatcounter.js. -->
+<script src="../analytics-goatcounter.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -240,18 +246,19 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
 <section class="tab" id="tab-sort" role="tabpanel">
   <h2>Sort recommendations under your plan’s themes</h2>
   <p class="note">The same sorting done in two ways, side by side, as in our pilot study: <b>A</b> without a model, by linking the UN’s own labels (UHRI themes) to your themes, and <b>B</b> with a model, which places each recommendation under your themes. Where they differ, a person decides.</p>
-  <div class="grid2">
-    <div class="card">
+  <div class="card sortsetup">
+    <div>
       <h3>1 · Your plan’s themes</h3>
       <label class="f" for="sort-themes">One theme per line</label>
-      <textarea id="sort-themes" rows="7" placeholder="For example:&#10;Access to justice&#10;Rights of persons with disabilities&#10;Gender equality"></textarea>
+      <textarea id="sort-themes" rows="9" placeholder="Access to justice&#10;Rights of persons with disabilities&#10;Gender equality&#10;…"></textarea>
+      <div class="row sortthemes-row"><span class="note" id="sort-themes-n" aria-live="polite">Enter at least two themes.</span><button class="ghost sm" id="sort-example">Fill in example themes</button></div>
     </div>
-    <div class="card">
+    <div>
       <h3>2 · Recommendations to sort</h3>
       <label class="f" for="sort-doc">One UN document of this State</label>
       <select id="sort-doc"></select>
       <p class="note" id="sort-doc-note"></p>
-      <button class="primary" id="sort-start">Start</button>
+      <button class="primary" id="sort-start" disabled>Start sorting</button>
     </div>
   </div>
   <div id="sort-work"></div>
@@ -448,6 +455,8 @@ function show(t){
   if(t==='mech') renderMatrix();
   if(t==='export') renderExportScope();
   if(t==='sort') renderSortSetup();
+  const tb = document.querySelector(`nav.tabs [data-tab="${t}"]`);
+  window.uhriCount('/nhrap-compiler/'+t, 'NHRAP Evidence Compiler · '+(tb ? tb.textContent.replace(/^[\d·]\s*/,'') : t));
   window.scrollTo({top:0});
 }
 function enableTabs(){ document.querySelectorAll('nav.tabs button[disabled]').forEach(b=>b.disabled=false); }
@@ -1096,22 +1105,26 @@ let sortS = null;   // {themes, doc, recs, link:{UHRI theme: index}, other, ai, 
 const DEC = {A:'UHRI labels (A)', B:'AI (B)', AB:'both', none:'neither'};
 function sortDocs(){
   const by = {};
-  state.recs.filter(r=>!filt.recOnly || r.type==='Recommendations').forEach(r=>{ (by[r.symbol] = by[r.symbol] || {symbol:r.symbol, body:r.body, date:r.date, n:0}).n++; });
+  state.recs.filter(r=>!filt.recOnly || r.type==='Recommendations').forEach(r=>{ (by[r.symbol] = by[r.symbol] || {symbol:r.symbol, body:r.body, mech:r.mech, date:r.date, n:0}).n++; });
   return Object.values(by).sort((a,b)=>b.date.localeCompare(a.date) || a.symbol.localeCompare(b.symbol));
 }
 function renderSortSetup(){
   const sel = $('#sort-doc'), cur = sel.value, docs = sortDocs();
-  sel.innerHTML = docs.map(d=>`<option value="${esc(d.symbol)}">${esc(d.symbol)} · ${esc(d.body)} · ${esc(d.date)} · ${d.n}</option>`).join('');
+  sel.innerHTML = ['TB','UPR','SP'].map(m=>{ const ds = docs.filter(d=>d.mech===m); return ds.length ? `<optgroup label="${esc(MECH.find(x=>x.id===m).name)}">${ds.map(d=>`<option value="${esc(d.symbol)}">${esc(d.body)} · ${esc(d.symbol)} · ${esc(d.date)} · ${d.n}</option>`).join('')}</optgroup>` : ''; }).join('');
   if(docs.some(d=>d.symbol===cur)) sel.value = cur;
   sortDocNote();
 }
 function sortDocNote(){
   const d = sortDocs().find(x=>x.symbol===$('#sort-doc').value);
-  $('#sort-doc-note').textContent = d ? `${d.n} ${filt.recOnly?'recommendations':'records'}${d.n>SORT_MAX?`; the first ${SORT_MAX} are sorted`:''}. Newest documents first.` : '';
+  $('#sort-doc-note').textContent = d ? `${d.n} ${filt.recOnly?'recommendations':'records'} in this document${d.n>SORT_MAX?`; the first ${SORT_MAX} are sorted`:''}. Newest documents first in each group.` : '';
 }
+const sortThemes = ()=>$('#sort-themes').value.split('\n').map(s=>s.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
+function sortThemesNote(){ const n = sortThemes().length; $('#sort-themes-n').textContent = n<2 ? 'Enter at least two themes.' : `${n} themes.`; $('#sort-start').disabled = n<2; }
+$('#sort-themes').addEventListener('input', sortThemesNote);
+$('#sort-example').addEventListener('click', ()=>{ $('#sort-themes').value = ['Equality and non-discrimination','Access to justice and fair trial','Rights of the child','Rights of persons with disabilities','Gender equality and violence against women','Education','Health','Work and social security'].join('\n'); sortThemesNote(); });
 $('#sort-doc').addEventListener('change', sortDocNote);
 $('#sort-start').addEventListener('click', ()=>{
-  const themes = $('#sort-themes').value.split('\n').map(s=>s.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
+  const themes = sortThemes();
   if(themes.length < 2){ $('#sort-work').innerHTML = '<p class="err">Enter at least two themes, one per line.</p>'; return; }
   const doc = $('#sort-doc').value;
   const recs = state.recs.filter(r=>r.symbol===doc && (!filt.recOnly || r.type==='Recommendations')).slice(0, SORT_MAX);
@@ -1363,6 +1376,7 @@ $('#map-dl').addEventListener('click',()=>download('nhrap-compiler-mapping.json'
 
 AI.initUI();
 initCountries();
+window.uhriCount('/nhrap-compiler/state', 'NHRAP Evidence Compiler · Choose a State');
 })();
 </script>
 </body>
