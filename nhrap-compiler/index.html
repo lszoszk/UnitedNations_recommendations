@@ -229,7 +229,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
       <li class="axis-cell off"><h4>Generating a draft</h4><p class="role">AI writes, a person edits</p><p>Not offered: the process of developing a plan is as important as the document (OHCHR Handbook, sec. 7.1).</p></li>
       <li class="axis-cell"><h4>Supporting judgement</h4><p class="role">AI suggests, a person decides</p><p>Here: “Suggest activities (AI)” under each recommendation, with sources and checked quotes.</p><p class="crit">Check: can you explain why you accept it?</p><button class="ghost sm" data-axis="judgement">Show me</button></li>
       <li class="axis-cell"><h4>Sorting</h4><p class="role">AI assigns, a person checks</p><p>Here: “Sort into your plan”, your themes through UHRI labels (A) or by a model (B), side by side.</p><p class="crit">Check: a sample or every recommendation.</p><button class="ghost sm" data-axis="sort">Open</button></li>
-      <li class="axis-cell here"><h4>Building tools</h4><p class="role">AI wrote the code, the data stay as they are</p><p>Here: the ten Handbook areas below, counted from the UHRI labels.</p><p class="crit">Check: once; the result is the same every time.</p><span class="you">You are here</span></li>
+      <li class="axis-cell here"><h4>Building tools</h4><p class="role">AI wrote the code, the data stay as they are</p><p>Here: the ten Handbook areas below, counted from OHCHR’s UHRI labels (assigned with machine-learning support).</p><p class="crit">Check: once; the result is the same every time.</p><span class="you">You are here</span></li>
       <li class="axis-cell off"><h4>Human only</h4><p class="role">People decide without AI</p><p>Here: the empty columns of the download (accepted, timeframe, resources) and the choice of priorities.</p><button class="ghost sm" data-axis="download">Open the download</button></li>
     </ol>
   </details>
@@ -278,7 +278,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
 <!-- Sort into your plan -->
 <section class="tab" id="tab-sort" role="tabpanel">
   <h2>Sort recommendations under your plan’s themes</h2>
-  <p class="note">The same sorting done in two ways, side by side, as in our pilot study: <b>A</b> without a model, by linking the UN’s own labels (UHRI themes) to your themes, and <b>B</b> with a model, which places each recommendation under your themes. Where they differ, a person decides.</p>
+  <p class="note">The same sorting done in two ways, side by side, as in our pilot study: <b>A</b> with no model in this step, by linking the UN’s own labels (UHRI themes) to your themes, and <b>B</b> with a model, which places each recommendation under your themes. Where they differ, a person decides.</p>
   <div class="card sortsetup">
     <div>
       <h3>1 · Your plan’s themes</h3>
@@ -353,13 +353,13 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
       <h3>Ways of working with AI</h3>
       <p class="note">The strip above the areas follows the axis of the talk “Assistance Without Surrender”: the areas and the download are built without an AI model reading the recommendations (building tools); “Sort into your plan” compares sorting through the UHRI labels with sorting by a model (sorting); “Suggest activities (AI)” proposes activities for a person to accept or reject (supporting judgement). The tool does not draft a plan, and the choice of priorities stays with people.</p>
       <h3>What it does not do</h3>
-      <p class="note">The compilation does not read, classify or summarise recommendations with an AI model, and it does not create new labels; only the optional “Suggest activities (AI)” step uses a model, for one recommendation at a time, with a workshop code or the user’s own Anthropic API key. The tool does not set priorities or decide which recommendations enter a plan. The UHRI labels are OHCHR’s and they are not exhaustive, so the compilation inherits their gaps. National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.</p>
+      <p class="note">The compilation does not read, classify or summarise recommendations with an AI model, and it does not create new labels; only the optional “Suggest activities (AI)” step uses a model, for one recommendation at a time, with a workshop code or the user’s own Anthropic API key. The tool does not set priorities or decide which recommendations enter a plan. The UHRI labels are OHCHR’s (since 2019–20 assigned with machine-learning support) and they are not exhaustive, so the compilation inherits their gaps and any errors. National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.</p>
       <h3>What the AI step sends</h3>
       <p class="note">The text of one recommendation, the State, the mechanism, the document symbol and the Handbook area go to Anthropic’s API. With sources, the model also searches public texts: General Comments and views of the treaty bodies (UN Human Rights Database), the State’s constitution (Constitute Project, searched by this browser) and the case law of the European Court of Human Rights (HUDOC Researcher) or of the African human rights system (Banjul Researcher). The tool checks every quote against the texts the searches returned: ✓ found, ✗ not found; the paragraph number is not checked. Nothing else is sent.</p>
       <h3>Ratings of AI suggestions</h3>
       <p class="note">When you rate a suggested activity as good or not good, the tool sends the rating to the UHRI+ server with the recommendation’s identifier and symbol, the State, the area, the model, whether sources were used, the text of the rated activity and your optional comment. We do not ask for your name; like every request, the server log also records the IP address. The ratings serve the research of Magdalena Marynowska and Łukasz Szoszkiewicz on where AI suggestions help in preparing national human rights action plans and where they fail, and they may be used to improve the instructions given to the model. Rating is optional.</p>
       <h3>Sorting under your plan’s themes</h3>
-      <p class="note">Way A uses no model: the recommendations of one document follow the UHRI themes that you link to your plan’s themes, so the result is the same every time. Way B sends your themes and the texts of the recommendations of that document (at most 60, in groups of 20) to Anthropic’s API, and the model places each recommendation under one or more themes. Where A and B differ, your choice (A, B, both or neither) is sent as a rating, with the recommendation’s identifier and symbol, the State, the model and the themes from A and B.</p>
+      <p class="note">Way A uses no model in this step: the recommendations of one document follow the UHRI themes that you link to your plan’s themes, so the result is the same every time. Way B sends your themes and the texts of the recommendations of that document (at most 60, in groups of 20) to Anthropic’s API, and the model places each recommendation under one or more themes. Where A and B differ, your choice (A, B, both or neither) is sent as a rating, with the recommendation’s identifier and symbol, the State, the model and the themes from A and B.</p>
     </div>
     <div class="card">
       <h3>Sources</h3>
@@ -513,7 +513,7 @@ const slideLink = n => `<a href="${SLIDES}#${n}" target="_blank" rel="noopener">
 const TOUR = [
   {el:'header h1', title:'Welcome', html:`This is the prototype from the talk “Assistance Without Surrender” (Valencia, December 2026; <a href="${SLIDES}" target="_blank" rel="noopener">slides</a>). It prepares the UN part of the evidence for a national human rights action plan in three steps, and it uses AI only when you ask for it.`},
   {el:'#country', title:'1 · Choose a State', html:'The tool loads the State’s recommendations of the Universal Periodic Review, the treaty bodies and the Special Procedures from UHRI+.'},
-  {el:'nav.tabs [data-tab="areas"]', title:'2 · Areas of the plan', html:`The recommendations are grouped by the ten areas that the OHCHR Handbook suggests for a plan; an empty area shows a gap (Chalabi’s comprehensive scope). This is “building tools” from the talk (${slideLink(3)}): no AI model reads the recommendations, the tool only counts the labels that OHCHR already gave them, and every recommendation links to its source.`},
+  {el:'nav.tabs [data-tab="areas"]', title:'2 · Areas of the plan', html:`The recommendations are grouped by the ten areas that the OHCHR Handbook suggests for a plan; an empty area shows a gap (Chalabi’s comprehensive scope). This is “building tools” from the talk (${slideLink(3)}): no model reads the recommendations in this step; the tool only counts the labels that OHCHR already gave them (since 2019–20 with machine-learning support), and every recommendation links to its source.`},
   {el:'.lede strong', title:'Suggest activities (AI)', html:`Under each recommendation, a model can suggest two or three activities, each with a lead body and an indicator, and the sources it rests on. This is “supporting judgement” (${slideLink(4)}): AI suggests, a person decides. ✓ means the quote was found in the source, ✗ that it was not. Rate each activity: Good keeps it for the download, Not good drops it; the ratings also help our research.`},
   {el:'nav.tabs [data-tab="export"]', title:'3 · Download', html:`A Word or CSV file with empty columns for the decisions people make: activities, timeframe, lead bodies, resources and indicators, after Chalabi’s criteria (${slideLink(6)}).`},
   {el:'nav.tabs [data-tab="sort"]', title:'Sort into your plan', html:`Sorting from the talk (${slideLink(3)} and ${slideLink(5)}): paste your plan’s themes and sort one UN document in two ways, A without a model, through the UHRI labels, and B with a model. Where they differ, a person decides.`},
@@ -556,21 +556,28 @@ $('#tour-again').addEventListener('click', e=>{ e.preventDefault(); show(state.r
 // ---------- data ----------
 function setStatus(msg, err){ const s=$('#status'); s.textContent=msg; s.classList.toggle('err',!!err); }
 
-async function getJSON(path){
-  const r = await fetch(API+path, {headers:{'Accept':'application/json'}});
+// saved copies (1 December 2026) for a conference network that blocks the UHRI+ server
+const FALLBACK = {'Spain':'spain', 'Poland':'poland', "Côte d'Ivoire":'cote-d-ivoire'};
+async function getJSON(path, ms){
+  const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), ms || 30000);
+  let r; try{ r = await fetch(API+path, {headers:{'Accept':'application/json'}, signal:ctl.signal}); }
+  catch(e){ throw new Error(e.name === 'AbortError' ? 'no answer from UHRI+' : e.message); }
+  finally{ clearTimeout(tm); }
   if(!r.ok){ let d=''; try{ d=(await r.json()).detail||''; }catch(e){} throw new Error('HTTP '+r.status+(d?': '+d:'')); }
   return r.json();
 }
 
 async function initCountries(){
   try{
-    const f = await getJSON('/api/data/facets');
+    const f = await getJSON('/api/data/facets', 12000);
     COUNTRIES = f.countries || [];
     $('#countries').innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}"></option>`).join('');
     $('#country').placeholder = 'Type a State, e.g. Spain';
   }catch(e){
-    $('#country').placeholder = 'UHRI+ is not reachable';
-    setStatus('The list of States could not be loaded from UHRI+ ('+e.message+'). You can still load a file.', true);
+    COUNTRIES = Object.keys(FALLBACK);
+    $('#countries').innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}"></option>`).join('');
+    $('#country').placeholder = 'Spain, Poland or Côte d’Ivoire (saved copies)';
+    setStatus('UHRI+ is not reachable from this network ('+e.message+'). Saved copies of Spain, Poland and Côte d’Ivoire (1 December 2026) can still be used.', true);
   }
   try{ const h = await getJSON('/api/data/health'); if(h && h.modified_at){ state.asof = h.modified_at.slice(0,10); $('#data-asof').textContent = 'UHRI+ data as of '+state.asof+'.'; } }catch(e){}
 }
@@ -610,9 +617,13 @@ $('#load').addEventListener('click', async ()=>{
   setStatus('Loading the recommendations for '+c+' from UHRI+…');
   $('#load').disabled = true;
   try{
-    const d = await getJSON('/api/data/export?countries='+encodeURIComponent(c));
+    const d = await getJSON('/api/data/export?countries='+encodeURIComponent(c), 45000);
     useData(c, normalise(d), 'UHRI+ API');
-  }catch(e){ setStatus('Loading failed ('+e.message+').', true); }
+  }catch(e){
+    if(!FALLBACK[c]){ setStatus('Loading failed ('+e.message+'). Saved copies are available for Spain, Poland and Côte d’Ivoire.', true); return; }
+    try{ const r = await fetch('fallback/'+FALLBACK[c]+'.json'); const d = await r.json(); useData(c, normalise(d), 'a saved copy of UHRI+ ('+d.saved+'), because UHRI+ did not answer'); }
+    catch(e2){ setStatus('Loading failed ('+e.message+').', true); }
+  }
   finally{ $('#load').disabled = false; }
 });
 
@@ -1212,7 +1223,7 @@ function renderSortA(){
   if(S.other){ const same = S.recs.filter(r=>agreement(themesA(r, S.link), themesA(r, S.other))==='same').length;
     cmp = `<p class="note"><b>Compared with the loaded mapping:</b> the same themes for ${same} of ${S.recs.length} recommendations (${Math.round(100*same/S.recs.length)}%).</p>`; }
   $('#sort-a').innerHTML = `<h3>A · Without a model</h3>
-    <p class="note">Link each UHRI theme found in these ${S.recs.length} recommendations to one of your themes, or leave it unlinked. The recommendations then follow their labels, and the result is the same every time. This is the reference in our pilot (people, no model).</p>
+    <p class="note">Link each UHRI theme found in these ${S.recs.length} recommendations to one of your themes, or leave it unlinked. The recommendations then follow their labels, and the result is the same every time. This is the reference in our pilot: people link the labels, with no model in this step (the labels themselves are assigned with machine-learning support).</p>
     <p class="note" id="sort-a-count">${linked} of ${labels.length} UHRI themes linked.</p>
     <div class="mapwrap sortmap"><table class="mx"><thead><tr><th>UHRI theme</th><th>Records</th><th>Your theme</th></tr></thead><tbody>${labels.map(([l,k])=>`<tr><td>${esc(l)}</td><td class="n">${k}</td><td><select data-link="${esc(l)}" aria-label="Your theme for ${esc(l)}">${opts(S.link[l])}</select></td></tr>`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:10px"><button class="ghost" id="sort-map-dl">Download this mapping (JSON)</button><label class="ghost filebtn">Compare with another person’s mapping<input type="file" id="sort-cmp" accept=".json,application/json"></label></div>${cmp}`;
