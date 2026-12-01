@@ -98,6 +98,23 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 .sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 body:not(.advanced) .adv{display:none !important}
 .sugg .legend{margin:2px 0 8px;font-size:12.5px;color:var(--dim)}
+#sort-themes{width:100%;font:14px/1.45 var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;resize:vertical}
+#sort-doc{font:14px var(--ui);padding:6px 8px;max-width:100%;margin-bottom:6px}
+.sortgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:760px){.sortgrid{grid-template-columns:1fr}}
+.sortmap{max-height:380px;overflow:auto}
+.sortmap select{max-width:230px;font:13px var(--ui)}
+.sortres td{vertical-align:top;font-size:13px}
+.sortres td.txt{min-width:280px;max-width:560px}
+.sortres select{font:13px var(--ui)}
+.sortsum{font-size:14.5px;margin:4px 0 8px}
+.st{font:500 11px var(--mono);padding:2px 7px;border-radius:10px;white-space:nowrap}
+.st.same{background:#e3efe5;color:#2e6b3a}
+.st.partly{background:#f6ecd5;color:#7a5a12}
+.st.different{background:var(--accent-soft);color:var(--accent)}
+.dim{color:var(--dim)}
+label.filebtn{font:500 13px var(--ui);border:1px solid var(--line);padding:8px 12px;border-radius:8px;cursor:pointer}
+label.filebtn input{display:none}
 .rate-why{font-size:13px;line-height:1.4;margin:0 0 8px;padding:8px 10px;background:var(--accent-soft);border-radius:8px}
 .rate{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0 2px}
 button.ghost.sm{padding:3px 10px;font-size:12px}
@@ -144,6 +161,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
   <button role="tab" aria-selected="true" data-tab="state"><span class="n">1</span>Choose a State</button>
   <button role="tab" aria-selected="false" data-tab="areas" disabled><span class="n">2</span>Areas of the plan</button>
   <button role="tab" aria-selected="false" data-tab="export" disabled><span class="n">3</span>Download</button>
+  <button role="tab" aria-selected="false" data-tab="sort" disabled><span class="n">·</span>Sort into your plan</button>
   <button role="tab" aria-selected="false" data-tab="mech" class="adv" disabled><span class="n">·</span>Mechanisms</button>
   <button role="tab" aria-selected="false" data-tab="mapping" class="adv"><span class="n">·</span>Mapping</button>
   <button role="tab" aria-selected="false" data-tab="ai" class="adv"><span class="n">·</span>AI settings</button>
@@ -218,6 +236,27 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
   </div>
 </section>
 
+<!-- Sort into your plan -->
+<section class="tab" id="tab-sort" role="tabpanel">
+  <h2>Sort recommendations under your plan’s themes</h2>
+  <p class="note">The same sorting done in two ways, side by side, as in our pilot study: <b>A</b> without a model, by linking the UN’s own labels (UHRI themes) to your themes, and <b>B</b> with a model, which places each recommendation under your themes. Where they differ, a person decides.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>1 · Your plan’s themes</h3>
+      <label class="f" for="sort-themes">One theme per line</label>
+      <textarea id="sort-themes" rows="7" placeholder="For example:&#10;Access to justice&#10;Rights of persons with disabilities&#10;Gender equality"></textarea>
+    </div>
+    <div class="card">
+      <h3>2 · Recommendations to sort</h3>
+      <label class="f" for="sort-doc">One UN document of this State</label>
+      <select id="sort-doc"></select>
+      <p class="note" id="sort-doc-note"></p>
+      <button class="primary" id="sort-start">Start</button>
+    </div>
+  </div>
+  <div id="sort-work"></div>
+</section>
+
 <!-- Mapping -->
 <section class="tab" id="tab-mapping" role="tabpanel">
   <h2>Mapping of UHRI themes to the areas of the OHCHR Handbook</h2>
@@ -277,6 +316,8 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
       <p class="note">The text of one recommendation, the State, the mechanism, the document symbol and the Handbook area go to Anthropic’s API. With sources, the model also searches public texts: General Comments and views of the treaty bodies (UN Human Rights Database), the State’s constitution (Constitute Project, searched by this browser) and the case law of the European Court of Human Rights (HUDOC Researcher) or of the African human rights system (Banjul Researcher). The tool checks every quote against the texts the searches returned: ✓ found, ✗ not found; the paragraph number is not checked. Nothing else is sent.</p>
       <h3>Ratings of AI suggestions</h3>
       <p class="note">When you rate a suggested activity as good or not good, the tool sends the rating to the UHRI+ server with the recommendation’s identifier and symbol, the State, the area, the model, whether sources were used, the text of the rated activity and your optional comment. We do not ask for your name; like every request, the server log also records the IP address. The ratings serve the research of Magdalena Marynowska and Łukasz Szoszkiewicz on where AI suggestions help in preparing national human rights action plans and where they fail, and they may be used to improve the instructions given to the model. Rating is optional.</p>
+      <h3>Sorting under your plan’s themes</h3>
+      <p class="note">Way A uses no model: the recommendations of one document follow the UHRI themes that you link to your plan’s themes, so the result is the same every time. Way B sends your themes and the texts of the recommendations of that document (at most 60, in groups of 20) to Anthropic’s API, and the model places each recommendation under one or more themes. Where A and B differ, your choice (A, B, both or neither) is sent as a rating, with the recommendation’s identifier and symbol, the State, the model and the themes from A and B.</p>
     </div>
     <div class="card">
       <h3>Sources</h3>
@@ -406,6 +447,7 @@ function show(t){
   if(t==='mapping') renderMapping();
   if(t==='mech') renderMatrix();
   if(t==='export') renderExportScope();
+  if(t==='sort') renderSortSetup();
   window.scrollTo({top:0});
 }
 function enableTabs(){ document.querySelectorAll('nav.tabs button[disabled]').forEach(b=>b.disabled=false); }
@@ -430,6 +472,7 @@ const TOUR = [
   {el:'nav.tabs [data-tab="areas"]', title:'2 · Areas of the plan', html:`The recommendations are grouped by the ten areas that the OHCHR Handbook suggests for a plan; an empty area shows a gap (Chalabi’s comprehensive scope). This is “building tools” from the talk (${slideLink(3)}): no AI model reads the recommendations, the tool only counts the labels that OHCHR already gave them, and every recommendation links to its source.`},
   {el:'.lede strong', title:'Suggest activities (AI)', html:`Under each recommendation, a model can suggest two or three activities, each with a lead body and an indicator, and the sources it rests on. This is “supporting judgement” (${slideLink(4)}): AI suggests, a person decides. ✓ means the quote was found in the source, ✗ that it was not. Only what you accept goes into the download, and your rating of each activity (Good / Not good) helps our research.`},
   {el:'nav.tabs [data-tab="export"]', title:'3 · Download', html:`A Word or CSV file with empty columns for the decisions people make: activities, timeframe, lead bodies, resources and indicators, after Chalabi’s criteria (${slideLink(6)}).`},
+  {el:'nav.tabs [data-tab="sort"]', title:'Sort into your plan', html:`Sorting from the talk (${slideLink(3)} and ${slideLink(5)}): paste your plan’s themes and sort one UN document in two ways, A without a model, through the UHRI labels, and B with a model. Where they differ, a person decides.`},
   {el:'#mode-toggle', title:'Advanced view', html:'Shows more: the mechanisms side by side, the mapping of UHRI themes to the Handbook areas (which you can change) and the AI settings, e.g., two models side by side. “How it works” opens this tour again.'}
 ];
 let tourI = -1;
@@ -544,7 +587,7 @@ function useData(country, recs, source){
   const years = recs.map(r=>r.year).filter(Boolean);
   const y0 = Math.min(...years), y1 = Math.max(...years);
   setStatus(`${fmt(recs.length)} records for ${country} (${y0}–${y1}) from ${source}.`);
-  openArea = null; enableTabs(); renderFilters(); renderAreas(); show('areas');
+  openArea = null; sortS = null; $('#sort-work').innerHTML = ''; enableTabs(); renderFilters(); renderAreas(); show('areas');
 }
 
 // ---------- selection ----------
@@ -639,6 +682,14 @@ function renderDetail(g){
 }
 
 // ---------- AI suggests (optional): one recommendation at a time, user's own key ----------
+// research data: a GET request to the UHRI+ API, recorded in the server log (see About); nothing is sent from a local copy
+function beacon(params){
+  const q = new URLSearchParams(Object.assign({nhrap_fb:'1', v:'1'}, params));
+  if(typeof window.__nhrapFbLog === 'function'){ window.__nhrapFbLog(Object.fromEntries(q)); return; }   // local testing
+  if(typeof window.__nhrapAiMock === 'function' || typeof window.__nhrapSortMock === 'function' || /^http:\/\/(localhost|127\.0\.0\.1)/.test(API)) return;
+  fetch(API + '/api/data/health?' + q, {mode:'no-cors', keepalive:true, cache:'no-store'}).catch(()=>{});
+}
+
 const AI = (function(){
   const SDK_URL = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.9.0/+esm';
   const ACC_KEY = 'nhrap-compiler-ai-accepted-v1', KEY_KEY = 'nhrap-compiler-key';
@@ -868,6 +919,44 @@ const AI = (function(){
     return {out, usage, model:resp.model||m.id, sources:true, ms:performance.now()-t0, tools, servers, cons:cons?cons.title:''};
   }
 
+  // ---------- sorting under the plan's own themes (B: with a model) ----------
+  const SYSTEM_SORT = [
+    'You help officials who prepare or review a national human rights action plan. You receive the numbered themes of the plan and recommendations that UN human rights mechanisms addressed to the State, each with a short id such as R1.',
+    '- Place each recommendation under the theme or themes of the plan that it concerns, by theme number. Choose every theme that clearly applies, usually one or two.',
+    '- If no theme fits, give an empty list.',
+    '- Decide from the text of the recommendation only.',
+    '- Return one entry for every recommendation, with its id.'
+  ].join('\n');
+  const SCHEMA_SORT = {type:'object', properties:{assignments:{type:'array', items:{type:'object',
+    properties:{id:{type:'string'}, themes:{type:'array', items:{type:'integer'}}}, required:['id','themes'], additionalProperties:false}}},
+    required:['assignments'], additionalProperties:false};
+  async function sortRecs(themes, recs){
+    if(typeof window.__nhrapSortMock === 'function') return window.__nhrapSortMock(themes, recs);   // local testing only
+    if(!key){ const e = new Error('No API key.'); e.code = 'NO_KEY'; throw e; }
+    const Anthropic = await loadSDK(), client = new Anthropic({apiKey:key, dangerouslyAllowBrowser:true}), m = model();
+    const list = themes.map((x,i)=>`${i+1}. ${x}`).join('\n'), batches = [];
+    for(let i=0; i<recs.length; i+=20) batches.push(recs.slice(i, i+20));
+    const one = async b=>{
+      const params = {model:m.id, max_tokens:16000, system:SYSTEM_SORT, output_config:{effort:'medium', format:{type:'json_schema', schema:SCHEMA_SORT}},
+        messages:[{role:'user', content:`State: ${state.country}\n\nThemes of the plan:\n${list}\n\nRecommendations:\n\n`+b.map((r,k)=>`[R${k+1}] (${r.body}, ${r.symbol})\n${r.text}`).join('\n\n')}]};
+      const resp = m.fallback
+        ? await client.beta.messages.create({...params, betas:['server-side-fallback-2026-07-01'], fallbacks:'default'})
+        : await client.messages.create(params);
+      if(resp.stop_reason === 'refusal') throw new Error('The model declined this request.');
+      if(resp.stop_reason === 'max_tokens') throw new Error('The answer was cut off; please try again.');
+      const block = (resp.content||[]).find(x=>x.type==='text'); if(!block) throw new Error('The model returned no text.');
+      const u = resp.usage || {}, assign = {};
+      (parseJSON(block.text).assignments || []).forEach(a=>{ const r = b[parseInt(String(a.id).replace(/\D/g,''),10)-1];
+        if(r) assign[r.id] = [...new Set((a.themes||[]).map(n=>n-1).filter(n=>n>=0 && n<themes.length))].sort((x,y)=>x-y); });
+      return {assign, inp:u.input_tokens||0, out:u.output_tokens||0, model:resp.model||m.id};
+    };
+    const res = await Promise.all(batches.map(one));
+    const assign = Object.assign({}, ...res.map(x=>x.assign)), inp = res.reduce((s,x)=>s+x.inp, 0), out = res.reduce((s,x)=>s+x.out, 0), usd = (inp*m.inp + out*m.out)/1e6;
+    spent.calls += batches.length; spent.inp += inp; spent.out += out; spent.usd += usd; usage();
+    return {assign, model:res[0].model, usd, calls:batches.length};
+  }
+  async function unlock(v){ key = /^sk-ant-/.test(v.trim()) ? v.trim() : await unlockWorkshop(v); $('#ai-key').value = key; }
+
   // ---------- rendering ----------
   const TYPE = {un:'UN', un_views:'UN treaty body views', echr:'ECtHR', african:'African system', constitution:'Constitution'};
   function groundsHTML(gs){
@@ -887,9 +976,12 @@ const AI = (function(){
     return `<div class="sugg"><div class="lab">AI suggestion · <span class="adv">${runLabel(s)} · </span>check before use</div><p class="rate-why"><b>Is it good? Please rate each activity.</b> Your ratings, without your name, show us where AI helps people who prepare action plans and where it fails (research by Magdalena Marynowska and Łukasz Szoszkiewicz). <a href="#" data-about>What we store</a></p><p class="note adv" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}<div class="rate" data-id="${esc(id)}" data-slot="${k}" data-i="${i}"><button class="ghost sm" data-rate="good" aria-pressed="false">Good</button><button class="ghost sm" data-rate="bad" aria-pressed="false">Not good</button><span class="thanks" aria-live="polite"></span></div></li>`).join('')}</ol>
       ${s.sources?'<p class="note legend">✓ the quote was found in the text the search returned (the paragraph number is not checked) · ✗ not found: check the source before using it</p>':''}${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}">Accept selected</button></div></div>`;
   }
-  function errorHTML(label, err){
+  function errMsg(err){
     const st = err && err.status;
-    const msg = st===401 ? 'The API key was not accepted.' : st===429 ? 'Too many requests or the spending limit is reached; try again later.' : (err && err.message) || String(err);
+    return st===401 ? 'The API key was not accepted.' : st===429 ? 'Too many requests or the spending limit is reached; try again later.' : (err && err.message) || String(err);
+  }
+  function errorHTML(label, err){
+    const msg = errMsg(err);
     return `<div class="sugg"><div class="lab">${label}</div><p class="err">No suggestion: ${esc(msg)}</p></div>`;
   }
   function acceptedHTML(id){
@@ -978,12 +1070,9 @@ const AI = (function(){
   // ratings of AI-suggested activities: a GET request to the UHRI+ API, recorded in the server log (research data; see About)
   function sendRating(id, p, i, rating, why){
     const r = REC_BY_ID[id] || {}, a = (p.out.activities || [])[i] || {}, gs = a.grounds || [], cut = (s, n)=>String(s || '').slice(0, n);
-    const q = new URLSearchParams({nhrap_fb:'1', v:'1', sid:p.sid || '', rid:id, sym:r.symbol || '', state:state.country || '', area:p.area || '', model:p.model || '',
+    beacon({sid:p.sid || '', rid:id, sym:r.symbol || '', state:state.country || '', area:p.area || '', model:p.model || '',
       src:p.sources ? '1' : '0', i:String(i), r:rating, act:cut(a.activity, 400), lead:cut(a.lead_body, 200), ind:cut(a.indicator, 300),
       g:String(gs.length), ok:String(gs.filter(g=>g.found).length), why:cut(why, 300)});
-    if(typeof window.__nhrapFbLog === 'function'){ window.__nhrapFbLog(Object.fromEntries(q)); return; }   // local testing
-    if(typeof window.__nhrapAiMock === 'function' || /^http:\/\/(localhost|127\.0\.0\.1)/.test(API)) return;   // nothing is sent from a local copy
-    fetch(API + '/api/data/health?' + q, {mode:'no-cors', keepalive:true, cache:'no-store'}).catch(()=>{});
   }
   // columns for the export: [activities, lead bodies, indicators, provenance]
   function exportCols(id){
@@ -995,11 +1084,142 @@ const AI = (function(){
   }
   const anyAccepted = ids=>ids.some(id=>accepted[id]);
   // _test: used only for local checks of the source helpers
-  return {initUI, onClick, acceptedHTML, exportCols, anyAccepted, _test:{constitutionFor, constitutionSearch, checkGrounds, linkFor, citeText}};
+  return {initUI, onClick, acceptedHTML, exportCols, anyAccepted, sortRecs, unlock, errMsg, _test:{constitutionFor, constitutionSearch, checkGrounds, linkFor, citeText}};
 })();
 let REC_BY_ID = {};
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__nhrapTest = AI._test;   // local checks only
 $('#detail').addEventListener('click', AI.onClick);
+
+// ---------- sorting under the plan's own themes: A without a model (UHRI labels), B with a model, compared; a person decides ----------
+const SORT_MAX = 60;
+let sortS = null;   // {themes, doc, recs, link:{UHRI theme: index}, other, ai, dec:{}, sid}
+const DEC = {A:'UHRI labels (A)', B:'AI (B)', AB:'both', none:'neither'};
+function sortDocs(){
+  const by = {};
+  state.recs.filter(r=>!filt.recOnly || r.type==='Recommendations').forEach(r=>{ (by[r.symbol] = by[r.symbol] || {symbol:r.symbol, body:r.body, date:r.date, n:0}).n++; });
+  return Object.values(by).sort((a,b)=>b.date.localeCompare(a.date) || a.symbol.localeCompare(b.symbol));
+}
+function renderSortSetup(){
+  const sel = $('#sort-doc'), cur = sel.value, docs = sortDocs();
+  sel.innerHTML = docs.map(d=>`<option value="${esc(d.symbol)}">${esc(d.symbol)} · ${esc(d.body)} · ${esc(d.date)} · ${d.n}</option>`).join('');
+  if(docs.some(d=>d.symbol===cur)) sel.value = cur;
+  sortDocNote();
+}
+function sortDocNote(){
+  const d = sortDocs().find(x=>x.symbol===$('#sort-doc').value);
+  $('#sort-doc-note').textContent = d ? `${d.n} ${filt.recOnly?'recommendations':'records'}${d.n>SORT_MAX?`; the first ${SORT_MAX} are sorted`:''}. Newest documents first.` : '';
+}
+$('#sort-doc').addEventListener('change', sortDocNote);
+$('#sort-start').addEventListener('click', ()=>{
+  const themes = $('#sort-themes').value.split('\n').map(s=>s.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean);
+  if(themes.length < 2){ $('#sort-work').innerHTML = '<p class="err">Enter at least two themes, one per line.</p>'; return; }
+  const doc = $('#sort-doc').value;
+  const recs = state.recs.filter(r=>r.symbol===doc && (!filt.recOnly || r.type==='Recommendations')).slice(0, SORT_MAX);
+  sortS = {themes, doc, recs, link:{}, other:null, ai:null, dec:{}, sid:Math.random().toString(36).slice(2,10)};
+  renderSort();
+  $('#sort-work').scrollIntoView({behavior:'smooth'});
+});
+const setKey = a=>a.join(',');
+function themesA(r, link){ const s = new Set(); r.themes.forEach(t=>{ if(link[t]!=null && link[t]!=='') s.add(+link[t]); }); return [...s].sort((a,b)=>a-b); }
+function agreement(a, b){ return setKey(a)===setKey(b) ? 'same' : (a.some(x=>b.includes(x)) ? 'partly' : 'different'); }
+const themeNames = arr=>arr.length ? arr.map(i=>sortS.themes[i]).join('; ') : '';
+function sortLabels(){ const c = {}; sortS.recs.forEach(r=>r.themes.forEach(t=>c[t]=(c[t]||0)+1)); return Object.entries(c).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0])); }
+function renderSort(){
+  $('#sort-work').innerHTML = `<div class="sortgrid"><div class="card" id="sort-a"></div><div class="card" id="sort-b"></div></div><div class="card" id="sort-c" style="margin-top:16px"></div>`;
+  renderSortA(); renderSortB(); renderSortC();
+}
+function renderSortA(){
+  const S = sortS, labels = sortLabels();
+  const opts = v=>'<option value="">— not linked —</option>'+S.themes.map((t,i)=>`<option value="${i}" ${String(v)===String(i)?'selected':''}>${i+1}. ${esc(t)}</option>`).join('');
+  const linked = labels.filter(([l])=>S.link[l]!=null && S.link[l]!=='').length;
+  let cmp = '';
+  if(S.other){ const same = S.recs.filter(r=>agreement(themesA(r, S.link), themesA(r, S.other))==='same').length;
+    cmp = `<p class="note"><b>Compared with the loaded mapping:</b> the same themes for ${same} of ${S.recs.length} recommendations (${Math.round(100*same/S.recs.length)}%).</p>`; }
+  $('#sort-a').innerHTML = `<h3>A · Without a model</h3>
+    <p class="note">Link each UHRI theme found in these ${S.recs.length} recommendations to one of your themes, or leave it unlinked. The recommendations then follow their labels, and the result is the same every time. This is the reference in our pilot (people, no model).</p>
+    <p class="note" id="sort-a-count">${linked} of ${labels.length} UHRI themes linked.</p>
+    <div class="mapwrap sortmap"><table class="mx"><thead><tr><th>UHRI theme</th><th>Records</th><th>Your theme</th></tr></thead><tbody>${labels.map(([l,k])=>`<tr><td>${esc(l)}</td><td class="n">${k}</td><td><select data-link="${esc(l)}" aria-label="Your theme for ${esc(l)}">${opts(S.link[l])}</select></td></tr>`).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="sort-map-dl">Download this mapping (JSON)</button><label class="ghost filebtn">Compare with another person’s mapping<input type="file" id="sort-cmp" accept=".json,application/json"></label></div>${cmp}`;
+}
+function renderSortB(){
+  const S = sortS, n = S.recs.length, calls = Math.ceil(n/20);
+  let body;
+  if(S.ai) body = `<p class="note">Sorted by ${esc(S.ai.model)} in ${S.ai.calls} call(s), about $${S.ai.usd.toFixed(3)}.</p><button class="ghost" id="sort-ai">Sort again</button>`;
+  else body = `<button class="primary" id="sort-ai">Sort with AI</button>`;
+  $('#sort-b').innerHTML = `<h3>B · With a model</h3>
+    <p class="note">The model reads each recommendation and places it under one or more of your themes (${calls} call(s) for ${n} recommendations). In another run it may place some recommendations differently, so its result has to be checked.</p><div id="sort-b-body">${body}</div>`;
+}
+function sortAccess(msg){
+  $('#sort-b-body').innerHTML = `<p class="note" style="margin:0 0 6px">To start, enter the workshop code you received, or your own Anthropic API key.</p>
+    <div class="row"><input type="password" class="ai-code" id="sort-code" autocomplete="off" spellcheck="false" placeholder="Workshop code or API key" aria-label="Workshop code or API key" style="font:14px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:200px">
+    <button class="primary" id="sort-code-go">Continue</button></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;
+  $('#sort-code').focus();
+}
+async function sortWithAI(){
+  const S = sortS;
+  $('#sort-b-body').innerHTML = '<p class="note">Sorting…</p>';
+  try{ S.ai = await AI.sortRecs(S.themes, S.recs); S.dec = {}; S.sid = Math.random().toString(36).slice(2,10); renderSortB(); renderSortC(); }
+  catch(e){
+    if(e && e.code==='NO_KEY'){ sortAccess(); return; }
+    $('#sort-b-body').innerHTML = `<p class="err">No sorting: ${esc(AI.errMsg(e))}</p><button class="ghost" id="sort-ai">Try again</button>`;
+  }
+}
+function renderSortC(){
+  const S = sortS, A = Object.fromEntries(S.recs.map(r=>[r.id, themesA(r, S.link)]));
+  const B = S.ai ? S.ai.assign : null;
+  const st = r=>B ? agreement(A[r.id], B[r.id]||[]) : '';
+  let head = '<p class="note">Link UHRI themes in A, or sort with AI in B, to see the result here.</p>';
+  if(B){
+    const c = {same:0, partly:0, different:0}; S.recs.forEach(r=>c[st(r)]++);
+    head = `<p class="sortsum"><b>A and B give the same themes for ${c.same} of ${S.recs.length} recommendations (${Math.round(100*c.same/S.recs.length)}%)</b>; partly the same for ${c.partly}; different for ${c.different}. Where they differ, choose which to keep.</p>`;
+  }
+  $('#sort-c').innerHTML = `<h3>Compare and decide</h3>${head}
+    <div class="mapwrap"><table class="mx sortres"><thead><tr><th>#</th><th>Recommendation</th><th>A · UHRI labels</th><th>B · AI</th>${B?'<th>Decision</th>':''}</tr></thead><tbody>${S.recs.map((r,i)=>{
+      const s = st(r);
+      const dec = B && s!=='same' ? `<select data-dec="${esc(r.id)}" aria-label="Decision for recommendation ${i+1}"><option value="">Choose…</option>${Object.entries(DEC).map(([k,v])=>`<option value="${k}" ${S.dec[r.id]===k?'selected':''}>${v}</option>`).join('')}</select>` : '';
+      return `<tr><td class="n">${i+1}</td><td class="txt">${esc(r.text)}</td><td>${esc(themeNames(A[r.id]))||'<span class="dim">—</span>'}</td><td>${B?(esc(themeNames(B[r.id]||[]))||'<span class="dim">—</span>'):''}${s?` <span class="st ${s}">${s}</span>`:''}</td>${B?`<td>${dec}</td>`:''}</tr>`; }).join('')}</tbody></table></div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="sort-csv">Download the sorting (.csv)</button></div>`;
+}
+$('#sort-work').addEventListener('change', async e=>{
+  const S = sortS; if(!S) return;
+  const t = e.target;
+  if(t.dataset.link !== undefined){ S.link[t.dataset.link] = t.value; const labels = sortLabels(); $('#sort-a-count').textContent = `${labels.filter(([l])=>S.link[l]!=null && S.link[l]!=='').length} of ${labels.length} UHRI themes linked.`; renderSortC(); }
+  else if(t.dataset.dec !== undefined){
+    S.dec[t.dataset.dec] = t.value; if(!t.value) return;
+    const r = REC_BY_ID[t.dataset.dec] || {};
+    beacon({kind:'sort', sid:S.sid, rid:r.id||'', sym:r.symbol||'', state:state.country||'', model:S.ai.model||'', n:String(S.themes.length),
+      a:themeNames(themesA(r, S.link)).slice(0,300), b:themeNames(S.ai.assign[r.id]||[]).slice(0,300), r:t.value});
+  }
+  else if(t.id === 'sort-cmp' && t.files[0]){
+    try{
+      const j = JSON.parse(await t.files[0].text());
+      if(!j.link || JSON.stringify(j.themes) !== JSON.stringify(S.themes)) throw new Error('the file uses other themes than the ones above');
+      S.other = j.link; renderSortA();
+    }catch(err){ $('#sort-a').insertAdjacentHTML('beforeend', `<p class="err">The mapping could not be compared (${esc(err.message)}).</p>`); }
+  }
+});
+$('#sort-work').addEventListener('click', async e=>{
+  const S = sortS; if(!S) return;
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.id === 'sort-ai') sortWithAI();
+  else if(t.id === 'sort-code-go'){
+    const v = $('#sort-code').value; if(!v.trim()) return;
+    t.disabled = true;
+    try{ await AI.unlock(v); sortWithAI(); }catch(err){ sortAccess(err.message || String(err)); }
+  }
+  else if(t.id === 'sort-map-dl') download(`nhrap-sorting-mapping-${slug(state.country)}-${slug(S.doc)}.json`, JSON.stringify({source:'NHRAP Evidence Compiler (UHRI+)', state:state.country, document:S.doc, themes:S.themes, link:S.link}, null, 2), 'application/json');
+  else if(t.id === 'sort-csv'){
+    const q = v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const head = ['State','Document','Body','Date','Recommendation','UHRI themes','A: themes from UHRI labels','B: themes from AI','Model','A and B','Decision','Themes after the decision'];
+    const rows = [head.map(q).join(',')];
+    S.recs.forEach(r=>{
+      const a = themesA(r, S.link), b = S.ai ? (S.ai.assign[r.id]||[]) : null, s = b ? agreement(a, b) : '', d = S.dec[r.id] || '';
+      const fin = s==='same' ? a : d==='A' ? a : d==='B' ? b : d==='AB' ? [...new Set(a.concat(b))].sort((x,y)=>x-y) : null;
+      rows.push([state.country, r.symbol, r.body, r.date, r.text, r.themes.join('; '), themeNames(a), b?themeNames(b):'', S.ai?S.ai.model:'', s, d?DEC[d]:'', fin?themeNames(fin):''].map(q).join(','));
+    });
+    download(`nhrap-sorting-${slug(state.country)}-${slug(S.doc)}.csv`, '﻿'+rows.join('\r\n'), 'text/csv;charset=utf-8');
+  }
+});
 
 // ---------- mechanisms matrix ----------
 function renderMatrix(){

@@ -26,6 +26,15 @@ The page opens in a simple view for people who prepare national plans but have n
 - "Constitutional & legislative framework" and "Legal & institutional reform", which UHRI attaches to almost any recommendation to legislate or reform;
 - "Reservations", which in the current UHRI+ export also appears on many recommendations that do not concern reservations to treaties (under review).
 
+## Sorting under a plan's own themes
+
+The "Sort into your plan" tab sorts the recommendations of one UN document (at most 60) under the themes of a plan that the user pastes, in two ways, as in the pilot study of the chapter:
+
+- **A, without a model:** the user links each UHRI theme found in the document to one of the plan's themes (or to none), and the recommendations follow their labels. The result is the same every time. The mapping can be downloaded as JSON and compared with another person's mapping (share of recommendations with the same themes).
+- **B, with a model:** the model (Sonnet 5.5 by default) places each recommendation under one or more themes, 20 recommendations per call, with structured output. Another run may place some recommendations differently.
+
+The tool shows where A and B give the same themes, partly the same or different ones, with the share of agreement. Where they differ, a person chooses A, B, both or neither; that choice is sent as a rating (`kind=sort`). The result downloads as CSV. Do not use it on Finland, Georgia or the Republic of Moldova before the references of the pilot study are fixed.
+
 ## Tour for first-time visitors
 
 On the first visit a six-step tour shows the three steps, the AI button and the advanced view, and links each step to the slides of the talk in Valencia (<https://lszoszk.github.io/talks/nhrap-valencia-2026/>). "How it works" in the header opens it again; `?notour` skips it.
