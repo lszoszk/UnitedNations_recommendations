@@ -1,0 +1,815 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NHRAP Evidence Compiler · UHRI+</title>
+<meta name="description" content="A preparatory compilation of UN human rights recommendations for a national human rights action plan, grouped by the areas of the OHCHR Handbook. No AI model reads the recommendations.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2EFE8; --card:#FBFAF6; --ink:#0F0F10; --dim:#525049; --dimmer:#67645E; --line:rgba(15,15,16,.14);
+  --accent:oklch(0.50 0.17 27); --accent-soft:oklch(0.50 0.17 27 / .12);
+  --upr:#2f5d8a; --tb:oklch(0.50 0.17 27); --sp:#7a6a2a;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:"Instrument Serif","Times New Roman",serif;
+  --ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--ui)}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.kicker{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{font:400 44px/1.05 var(--serif);margin:6px 0 6px}
+.lede{max-width:760px;color:var(--dim);margin:0}
+.back{font:500 12px var(--mono);text-decoration:none;border:1px solid var(--line);padding:6px 10px;border-radius:999px;color:var(--ink);white-space:nowrap}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 18px}
+nav.tabs button{font:500 12.5px var(--mono);letter-spacing:.04em;background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 12px;border-radius:999px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+nav.tabs button:disabled{opacity:.4;cursor:not-allowed}
+nav.tabs .n{opacity:.6;margin-right:6px}
+section.tab{display:none}
+section.tab.on{display:block}
+h2{font:400 30px/1.15 var(--serif);margin:4px 0 10px}
+h3{font:600 15px var(--ui);margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+label.f{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
+select,input[type=file]{font:15px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
+button.primary{font:600 14px var(--ui);background:var(--accent);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
+button.ghost{font:500 13px var(--ui);background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 12px;border-radius:8px;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{font:13px var(--mono);color:var(--dim);margin-top:10px;min-height:1.4em}
+.status.err{color:var(--accent)}
+.note{font-size:13.5px;color:var(--dim)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+.filters{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-right:10px;cursor:pointer}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px}
+.summary{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0 16px}
+.summary .big{font:400 38px/1 var(--serif)}
+.summary .lab{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.area{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.area:hover{border-color:var(--ink)}
+.area.empty{background:transparent;border-style:dashed;cursor:default}
+.area .num{font:500 11px var(--mono);color:var(--accent);letter-spacing:.06em}
+.area .name{font:400 21px/1.15 var(--serif);margin:2px 0 8px}
+.area .cnt{font:600 22px var(--ui)}
+.area .cnt small{font:400 12px var(--mono);color:var(--dim)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);margin:8px 0}
+.bar span{display:block;height:100%}
+.area .themes{font-size:12.5px;color:var(--dim);margin:0;padding:0;list-style:none}
+.area .themes li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail{margin-top:18px}
+.rec{border-top:1px solid var(--line);padding:12px 0}
+.rec .meta{font:12px var(--mono);color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rec .meta .mech{color:#fff;border-radius:4px;padding:1px 6px}
+.rec .txt{margin:6px 0 6px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font:11.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--dim);background:#fff}
+.chip.hit{border-color:var(--accent);color:var(--accent)}
+table.mx{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+table.mx th,table.mx td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+table.mx th{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+table.mx td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank{font:11px var(--mono);color:var(--dim)}
+.rank.top{color:var(--accent);font-weight:700}
+.cols li{margin-bottom:6px}
+.mapwrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.mapwrap select{font-size:13.5px;padding:4px 6px}
+.badge{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);padding:3px 8px;border-radius:999px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--dim)}
+.more{margin-top:10px}
+.ai-row{margin-top:6px}
+.ai-btn{font:500 12px var(--mono);padding:4px 10px}
+.sugg{margin-top:8px;border:1px dashed var(--accent);border-radius:10px;padding:10px 12px;background:#fff}
+.sugg.ok{border-style:solid;border-color:var(--line);background:var(--accent-soft)}
+.sugg .lab{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.sugg ol{margin:4px 0 6px;padding-left:20px}
+.sugg li{margin-bottom:6px;font-size:14px}
+.sugg li small{display:block;color:var(--dim);font-size:12.5px}
+.sugg .err{color:var(--accent);font-size:13.5px}
+.sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:820px){.sugg-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="kicker">UHRI+ · prototype · <span class="badge">draft mapping</span></div>
+    <h1>NHRAP Evidence Compiler</h1>
+    <p class="lede">A preparatory compilation of UN human rights recommendations for a national human rights action plan, grouped by the areas that the OHCHR Handbook suggests for a plan’s content. <strong>The compilation uses no AI model</strong>: the tool counts and groups the labels that the Universal Human Rights Index (UHRI) already gives the recommendations, and every recommendation links to its source. An optional, separately marked step lets an AI model suggest implementing activities for one recommendation at a time; nothing enters the export until a person accepts it.</p>
+  </div>
+  <a class="back" href="../">← UHRI+ dashboard</a>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Steps">
+  <button role="tab" aria-selected="true" data-tab="state"><span class="n">1</span>State</button>
+  <button role="tab" aria-selected="false" data-tab="areas" disabled><span class="n">2</span>Areas</button>
+  <button role="tab" aria-selected="false" data-tab="mech" disabled><span class="n">3</span>Mechanisms</button>
+  <button role="tab" aria-selected="false" data-tab="export" disabled><span class="n">4</span>Export</button>
+  <button role="tab" aria-selected="false" data-tab="mapping"><span class="n">·</span>Mapping</button>
+  <button role="tab" aria-selected="false" data-tab="ai"><span class="n">·</span>AI suggests (optional)</button>
+  <button role="tab" aria-selected="false" data-tab="about"><span class="n">·</span>About</button>
+</nav>
+
+<!-- 1 · State -->
+<section class="tab on" id="tab-state" role="tabpanel">
+  <h2>Choose a State</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>From UHRI+ (live)</h3>
+      <label class="f" for="country">State</label>
+      <div class="row">
+        <input id="country" list="countries" placeholder="Loading the list of States…" autocomplete="off" spellcheck="false" style="font:15px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:260px">
+        <datalist id="countries"></datalist>
+        <button class="primary" id="load">Compile</button>
+      </div>
+      <p class="note">Recommendations and concerns of the Universal Periodic Review, the treaty bodies and the Special Procedures, as indexed in UHRI and cleaned in UHRI+.</p>
+    </div>
+    <div class="card">
+      <h3>Or from a file</h3>
+      <label class="f" for="file">UHRI+ export (JSON)</label>
+      <input type="file" id="file" accept=".json,application/json">
+      <p class="note">A JSON file with UHRI+ records (for instance, saved from the UHRI+ API). The file is read in this browser and is not sent anywhere.</p>
+    </div>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+</section>
+
+<!-- 2 · Areas -->
+<section class="tab" id="tab-areas" role="tabpanel">
+  <h2 id="areas-title">Areas</h2>
+  <div class="filters" id="filters-areas"></div>
+  <div class="summary" id="summary"></div>
+  <div class="areas" id="areas"></div>
+  <div class="detail" id="detail"></div>
+</section>
+
+<!-- 3 · Mechanisms -->
+<section class="tab" id="tab-mech" role="tabpanel">
+  <h2>Which mechanisms a plan draws on changes the picture</h2>
+  <p class="note">Number of recommendations in each area by mechanism, and the rank of the area within each mechanism (1 = most recommendations). The choice of sources stays with the people preparing the plan.</p>
+  <div class="filters" id="filters-mech"></div>
+  <div id="matrix"></div>
+</section>
+
+<!-- 4 · Export -->
+<section class="tab" id="tab-export" role="tabpanel">
+  <h2>Export a preparatory compilation</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>What the file contains</h3>
+      <p class="note">The recommendations selected under “Areas”, grouped by the areas of the OHCHR Handbook (sec. 9.7), each with its source. Next to every recommendation there are empty columns for the people preparing the plan:</p>
+      <ul class="cols note">
+        <li><b>Accepted</b> – the decision stays with the government and its partners.</li>
+        <li><b>Implementing activities</b> – Chalabi’s criterion 4 (specific activities).</li>
+        <li><b>Lead body and partners</b> – criterion 6 (lead bodies); Handbook sec. 9.6.</li>
+        <li><b>Timeframe</b> – criterion 5.</li>
+        <li><b>Resources</b> – criterion 9.</li>
+        <li><b>Indicator</b> – criterion 10 (monitoring); Handbook sec. 9.5 (targets and benchmarks).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Download</h3>
+      <p class="note" id="export-scope"></p>
+      <div class="row">
+        <button class="primary" id="dl-doc">Word (.docx)</button>
+        <button class="ghost" id="dl-csv">Spreadsheet (.csv)</button>
+      </div>
+      <p class="note">A recommendation whose labels belong to several areas is listed under each of them and marked “also under …”.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Mapping -->
+<section class="tab" id="tab-mapping" role="tabpanel">
+  <h2>Mapping of UHRI themes to the areas of the OHCHR Handbook</h2>
+  <p class="note">This mapping is a <strong>draft by the authors</strong> (1 December 2026) and it involves judgement. Each UHRI theme is assigned to one area of the OHCHR Handbook (sec. 9.7) or left unassigned. A recommendation goes to “Not assigned” only when none of its themes points to an area. Changes are saved in this browser only.</p>
+  <p class="note">Left unassigned on purpose: “Constitutional &amp; legislative framework” and “Legal &amp; institutional reform”, which UHRI attaches to almost any recommendation to legislate or reform (mapped to 9.7.1, they would absorb most recommendations), and “Reservations”, which in the current UHRI+ export also appears on many recommendations that do not concern reservations to treaties (under review).</p>
+  <div class="row" style="margin:10px 0 12px">
+    <button class="ghost" id="map-reset">Reset to the draft mapping</button>
+    <button class="ghost" id="map-dl">Download mapping (JSON)</button>
+    <span class="note" id="map-note"></span>
+  </div>
+  <div class="mapwrap"><table class="mx" id="maptable"></table></div>
+</section>
+
+<!-- About -->
+<!-- AI suggests (optional) -->
+<section class="tab" id="tab-ai" role="tabpanel">
+  <h2>AI suggests, a person decides (optional)</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>What this step does</h3>
+      <p class="note">For one recommendation at a time, an AI model proposes two or three implementing activities, each with a lead body (named by its function) and an output indicator. The suggestion appears under the recommendation, marked as AI-generated. A person selects what to keep and accepts it; only accepted suggestions go into the export, marked “[AI-suggested]”. The decision whether to accept a recommendation and how to implement it stays with the people preparing the plan.</p>
+      <p class="note">The text of the recommendation, the name of the State and the area are sent to Anthropic’s API with your key. Nothing else is sent, and the compilation itself still uses no AI model.</p>
+    </div>
+    <div class="card">
+      <h3>Your Anthropic API key</h3>
+      <label class="f" for="ai-key">API key</label>
+      <div class="row">
+        <input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" style="font:14px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:280px">
+        <button class="ghost" id="ai-forget">Forget key</button>
+      </div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="ai-remember">Remember the key in this browser tab until it is closed</label>
+      <label class="f" for="ai-model" style="margin-top:12px">Model</label>
+      <select id="ai-model"></select>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="ai-compare">Compare both models side by side (two calls per recommendation)</label>
+      <p class="note">The key stays in this browser and goes only to api.anthropic.com. Usage is billed to the key’s owner. <span id="ai-usage"></span></p>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="tab-about" role="tabpanel">
+  <h2>About</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>What it does</h3>
+      <p class="note">The compiler takes a State’s recommendations from UHRI+ and groups them by the ten areas that the OHCHR Handbook on National Human Rights Plans of Action (2002, sec. 9.7) suggests for a plan’s content. It shows which areas are empty (Chalabi’s criterion of comprehensiveness), how the picture changes with the choice of mechanisms, and it exports a compilation with empty columns for the decisions and details that a plan needs.</p>
+      <h3>What it does not do</h3>
+      <p class="note">The compilation does not read, classify or summarise recommendations with an AI model, and it does not create new labels; only the optional “AI suggests” step uses a model, for one recommendation at a time and with the user’s key. The tool does not set priorities or decide which recommendations enter a plan. The UHRI labels are OHCHR’s and they are not exhaustive, so the compilation inherits their gaps. National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.</p>
+    </div>
+    <div class="card">
+      <h3>Sources</h3>
+      <ul class="note">
+        <li>OHCHR, <a href="https://www.ohchr.org/sites/default/files/Documents/Publications/training10en.pdf" target="_blank" rel="noopener">Handbook on National Human Rights Plans of Action</a> (Professional Training Series No 10, 2002), secs 9.5–9.7.</li>
+        <li>Azadeh Chalabi, ‘Developments and Challenges of Designing National Human Rights Action Plans: 1994–2024’ (2025) 17(2) Journal of Human Rights Practice, <a href="https://doi.org/10.1093/jhuman/huaf002" target="_blank" rel="noopener">doi:10.1093/jhuman/huaf002</a> (thirteen criteria).</li>
+        <li>OHCHR, UN Doc <a href="https://docs.un.org/en/A/HRC/41/25" target="_blank" rel="noopener">A/HRC/41/25</a> (2019), para 18(d) (information management capacity).</li>
+        <li>Data: <a href="https://uhri.ohchr.org/en" target="_blank" rel="noopener">Universal Human Rights Index</a> (OHCHR), cleaned in <a href="../">UHRI+</a> (<a href="https://doi.org/10.5281/zenodo.21319464" target="_blank" rel="noopener">Zenodo</a>).</li>
+      </ul>
+      <h3>Status</h3>
+      <p class="note">Prototype prepared for the workshop on National Human Rights Action Planning (Valencia, 3–4 December 2026), as part of a chapter by Magdalena Marynowska and Łukasz Szoszkiewicz. The code was written with an AI coding assistant. The compilation uses no AI model; the optional “AI suggests” step calls Anthropic’s Claude models with the user’s own key.</p>
+      <p class="note" id="data-asof"></p>
+    </div>
+  </div>
+</section>
+
+<footer>NHRAP Evidence Compiler · part of <a href="../">UHRI+</a> · Łukasz Szoszkiewicz · data: OHCHR Universal Human Rights Index</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+// ?api=http://localhost:PORT/uhri-api is accepted only for local testing
+const API = (function(){
+  const q = new URLSearchParams(location.search).get('api');
+  return q && /^http:\/\/(localhost|127\.0\.0\.1):\d+\//.test(q) ? q.replace(/\/$/,'') : 'https://150.254.115.204/uhri-api';
+})();
+const MAP_KEY = 'nhrap-compiler-map-v1';
+
+// Ten areas suggested for a plan's content: OHCHR Handbook (2002), sec. 9.7
+const AREAS = [
+  {id:'A1', num:'9.7.1', name:'International and national legal frameworks'},
+  {id:'A2', num:'9.7.2', name:'Economic, social and cultural rights'},
+  {id:'A3', num:'9.7.3', name:'Civil and political rights'},
+  {id:'A4', num:'9.7.4', name:'Particular groups / vulnerable groups'},
+  {id:'A5', num:'9.7.5', name:'Collective rights'},
+  {id:'A6', num:'9.7.6', name:'National institutions'},
+  {id:'A7', num:'9.7.7', name:'Human rights education'},
+  {id:'A8', num:'9.7.8', name:'Civil society'},
+  {id:'A9', num:'9.7.9', name:'International action'},
+  {id:'A10', num:'9.7.10', name:'Monitoring and evaluation mechanisms'},
+  {id:'X', num:'—', name:'Not assigned (only cross-cutting labels)'}
+];
+const AREA = Object.fromEntries(AREAS.map(a=>[a.id,a]));
+
+// Draft mapping (authors, 1 December 2026): one area per UHRI theme
+const DRAFT = {
+  // two generic "means" labels (any recommendation to legislate or reform) are left unassigned, otherwise 9.7.1 absorbs most recommendations
+  // "Reservations" is attached to many unrelated records in the current UHRI+ export (to be checked), so it is left unassigned for now
+  'Reservations':'X','Constitutional & legislative framework':'X','Legal & institutional reform':'X',
+  'Ratification of & accession to international instruments':'A1','Scope of international obligations':'A1',
+  'General framework of implementation':'A1','International criminal & humanitarian law (including crimes against humanity, war crimes, genocide)':'A1',
+  'Specific legal concepts that relates to persons or groups':'A1',
+  'Right to health':'A2','Right to education':'A2','Labour rights and right to work':'A2','Right to an adequate standard of living':'A2',
+  'Human rights & poverty':'A2','Right to social security':'A2','Right to adequate housing':'A2','Right to food':'A2',
+  'Safe drinking water & sanitation':'A2','Cultural rights':'A2','Land & property rights':'A2','Trade union rights':'A2',
+  'Economic, social & cultural rights':'A2','Economic, social & cultural rights - general measures of implementation':'A2',
+  'Sexual & reproductive health and rights':'A2',
+  'Access to justice & remedy':'A3','Prohibition of torture & ill-treatment (including cruel, inhuman or degrading treatment)':'A3',
+  'Administration of justice & fair trial':'A3','Conditions of detention':'A3','Rule of law & impunity':'A3',
+  'Human trafficking & contemporary forms of slavery':'A3','Freedom of opinion and expression & access to information':'A3',
+  'Support to victims & witnesses':'A3','Right to participate in public affairs & right to vote':'A3','Rights related to marriage & family':'A3',
+  'Enforced disappearances':'A3','Good governance & corruption':'A3','Death penalty':'A3','Right to life':'A3',
+  'Rights related to name, identity & nationality':'A3','Arbitrary arrest & detention':'A3','Liberty & security of the person':'A3',
+  'Freedom of thought, conscience & religion':'A3','Right to peaceful assembly':'A3','Freedom of association':'A3',
+  'Civil & political rights - general measures of implementation':'A3','Civil & political rights':'A3','Private life & privacy':'A3',
+  'Right to physical & moral integrity':'A3','Freedom of movement':'A3','Transitional justice':'A3',
+  'Extrajudicial, summary or arbitrary executions':'A3','Derogation & state of emergency':'A3','Human rights & counter-terrorism':'A3',
+  'Use of mercenaries/private security':'A3','Right to be recognized as a person before the law':'A3',
+  'Persons deprived of liberty: concept of places of deprivation of liberty':'A3','Persons deprived of liberty: definition of torture & ill-treatment':'A3',
+  'Equality & non-discrimination':'A4','Discrimination against women':'A4','Children: definition; general principles; protection':'A4',
+  'Violence against women':'A4','Racial discrimination':'A4','Sexual & gender-based violence':'A4','Children: protection against exploitation':'A4',
+  'Advancement of women':'A4','Children: family environment & alternative care':'A4','Persons with disabilities: independence, inclusion':'A4',
+  'Participation of women in political & public life':'A4','Persons with disabilities: definition, general principles':'A4',
+  'Children: juvenile justice':'A4','Persons with disabilities: accessibility, mobility':'A4',
+  'Persons with disabilities: protection against exploitation, violence & abuse':'A4','Persons with disabilities: protecting the integrity of the person':'A4',
+  'Persons with disabilities: protection and safety in situations of risk':'A4',
+  'Right to development':'A5','Right to self-determination':'A5','Human rights & the environment':'A5','Human rights & climate change':'A5',
+  'Human rights & toxics / hazardous wastes':'A5','Economic policy and foreign debt':'A5','2030 Agenda & other voluntary commitments':'A5',
+  'National Human Rights Institution (NHRI)':'A6','National Preventive Mechanism (NPM)':'A6','Independent Monitoring Mechanism (IMM)':'A6',
+  'Human rights education, trainings & awareness raising':'A7',
+  'Cooperation & consultation with civil society':'A8',
+  'Cooperation & Follow up with Treaty Bodies':'A9','Cooperation & Follow up with Special Procedures':'A9',
+  'Cooperation & follow up with the Universal Periodic Review (UPR)':'A9',
+  'Cooperation with human rights mechanisms & requests for technical assistance':'A9','Cooperation with international organizations':'A9',
+  'Inter-State cooperation and assistance':'A9','Unilateral coercive measures':'A9',
+  'National Human Rights Action Plans (or specific areas) / implementation plans':'A10',
+  'National Mechanisms for Implementation, Reporting and Follow-up (NMIRF)':'A10','Data collection & research':'A10',
+  'Research & other measures of implementation':'A10','Budget & resources (for human rights implementation)':'A10',
+  'Business & Human Rights':'X','Economic & political crisis, natural disasters or other emergencies':'X','Universal or cross-cutting issues':'X'
+};
+
+const TB = new Set(['CAT','CCPR','CED','CEDAW','CERD','CESCR','CMW','CRC','CRC-OP-AC','CRC-OP-SC','CRPD','SPT']);
+const MECH = [
+  {id:'UPR', name:'Universal Periodic Review', color:'var(--upr)'},
+  {id:'TB', name:'Treaty bodies', color:'var(--tb)'},
+  {id:'SP', name:'Special Procedures', color:'var(--sp)'}
+];
+
+let COUNTRIES = [];
+let map = loadMap();
+let state = {country:'', recs:[], source:'', asof:''};
+let filt = {mech:{UPR:true,TB:true,SP:true}, recOnly:true, since:0};
+let openArea = null;
+
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip = s=>String(s||'').replace(/^-\s*/,'').trim();
+const fmt = n=>n.toLocaleString('en-GB');
+
+function loadMap(){
+  try{ const m = JSON.parse(localStorage.getItem(MAP_KEY)||'null'); if(m && typeof m==='object') return Object.assign({},DRAFT,m); }catch(e){}
+  return Object.assign({},DRAFT);
+}
+function saveMap(){
+  try{
+    const diff={}; for(const k in map){ if(map[k]!==DRAFT[k]) diff[k]=map[k]; }
+    localStorage.setItem(MAP_KEY, JSON.stringify(diff));
+  }catch(e){}
+}
+
+// ---------- tabs ----------
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+function show(t){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===t?'true':'false'));
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on', s.id==='tab-'+t));
+  if(t==='mapping') renderMapping();
+  if(t==='mech') renderMatrix();
+  if(t==='export') renderExportScope();
+  window.scrollTo({top:0});
+}
+function enableTabs(){ document.querySelectorAll('nav.tabs button[disabled]').forEach(b=>b.disabled=false); }
+
+// ---------- data ----------
+function setStatus(msg, err){ const s=$('#status'); s.textContent=msg; s.classList.toggle('err',!!err); }
+
+async function getJSON(path){
+  const r = await fetch(API+path, {headers:{'Accept':'application/json'}});
+  if(!r.ok){ let d=''; try{ d=(await r.json()).detail||''; }catch(e){} throw new Error('HTTP '+r.status+(d?': '+d:'')); }
+  return r.json();
+}
+
+async function initCountries(){
+  try{
+    const f = await getJSON('/api/data/facets');
+    COUNTRIES = f.countries || [];
+    $('#countries').innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}"></option>`).join('');
+    $('#country').placeholder = 'Type a State, e.g. Kenya';
+  }catch(e){
+    $('#country').placeholder = 'UHRI+ is not reachable';
+    setStatus('The list of States could not be loaded from UHRI+ ('+e.message+'). You can still load a file.', true);
+  }
+  try{ const h = await getJSON('/api/data/health'); if(h && h.modified_at){ state.asof = h.modified_at.slice(0,10); $('#data-asof').textContent = 'UHRI+ data as of '+state.asof+'.'; } }catch(e){}
+}
+
+function normalise(raw){
+  const arr = Array.isArray(raw) ? raw : (raw && (raw.records||raw.items)) || [];
+  return arr.map(r=>{
+    const body = strip(r.Body);
+    const mech = body==='UPR' ? 'UPR' : (TB.has(body) ? 'TB' : 'SP');
+    const date = String(r.PublicationDate||'').slice(0,10);
+    return {
+      id: r.AnnotationId || '', symbol: r.Symbol || '', text: r.TextPlainCleaned || r.TextPlainRaw || '',
+      date, year: parseInt(date.slice(0,4),10) || 0, type: strip(r.AnnotationType), body, mech,
+      themes: r.Themes || [], groups: r.AffectedPersons || []
+    };
+  }).filter(r=>r.text);
+}
+
+// the typed text must resolve to exactly one State: exact name, else a unique match on the start of the name, else a unique match anywhere
+function resolveCountry(typed){
+  const q = typed.trim().toLowerCase();
+  if(!q) return {err:'Type the name of a State first.'};
+  const exact = COUNTRIES.find(c=>c.toLowerCase()===q);
+  if(exact) return {c:exact};
+  for(const test of [c=>c.toLowerCase().startsWith(q), c=>c.toLowerCase().includes(q)]){
+    const hits = COUNTRIES.filter(test);
+    if(hits.length===1) return {c:hits[0]};
+    if(hits.length>1) return {err:'Several States match: '+hits.slice(0,6).join(', ')+(hits.length>6?', …':'')+'. Choose one from the list.'};
+  }
+  return {err:'No State matches “'+typed.trim()+'”.'};
+}
+$('#country').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#load').click(); } });
+$('#load').addEventListener('click', async ()=>{
+  const res = resolveCountry($('#country').value);
+  if(res.err){ setStatus(res.err, true); return; }
+  const c = res.c; $('#country').value = c;
+  setStatus('Loading the recommendations for '+c+' from UHRI+…');
+  $('#load').disabled = true;
+  try{
+    const d = await getJSON('/api/data/export?countries='+encodeURIComponent(c));
+    useData(c, normalise(d), 'UHRI+ API');
+  }catch(e){ setStatus('Loading failed ('+e.message+').', true); }
+  finally{ $('#load').disabled = false; }
+});
+
+$('#file').addEventListener('change', async ev=>{
+  const f = ev.target.files[0]; if(!f) return;
+  try{
+    const recs = normalise(JSON.parse(await f.text()));
+    if(!recs.length) throw new Error('no UHRI+ records found in the file');
+    useData(f.name.replace(/\.json$/i,''), recs, 'file '+f.name);
+  }catch(e){ setStatus('The file could not be read ('+e.message+').', true); }
+});
+
+function useData(country, recs, source){
+  state.country = country; state.recs = recs; state.source = source;
+  REC_BY_ID = Object.fromEntries(recs.map(r=>[r.id, r]));
+  const years = recs.map(r=>r.year).filter(Boolean);
+  const y0 = Math.min(...years), y1 = Math.max(...years);
+  setStatus(`${fmt(recs.length)} records for ${country} (${y0}–${y1}) from ${source}.`);
+  openArea = null; enableTabs(); renderFilters(); renderAreas(); show('areas');
+}
+
+// ---------- selection ----------
+function selected(){
+  return state.recs.filter(r=>filt.mech[r.mech] && (!filt.recOnly || r.type==='Recommendations') && (!filt.since || r.year>=filt.since));
+}
+function areasOf(r){
+  const s = new Set();
+  r.themes.forEach(t=>s.add(map[t]||'X'));
+  if(s.size>1) s.delete('X');   // "not assigned" only when no theme points to an area
+  if(!s.size) s.add('X');
+  return [...s];
+}
+function byArea(recs){
+  const g = Object.fromEntries(AREAS.map(a=>[a.id,[]]));
+  recs.forEach(r=>areasOf(r).forEach(a=>g[a].push(r)));
+  return g;
+}
+
+// ---------- filters ----------
+let filtN = 0;
+function filtersHTML(){
+  const ys = state.recs.map(r=>r.year).filter(Boolean); const y1 = Math.max(...ys);
+  const sid = 'since-'+(++filtN);
+  const opts = [[0,'All years'],[y1-9,'Last 10 years ('+(y1-9)+'–'+y1+')'],[y1-4,'Last 5 years ('+(y1-4)+'–'+y1+')']];
+  return `<div><label class="f">Mechanisms</label>${MECH.map(m=>`<label class="chk"><input type="checkbox" data-mech="${m.id}" ${filt.mech[m.id]?'checked':''}><span class="swatch" style="background:${m.color}"></span>${m.name}</label>`).join('')}</div>
+  <div><label class="f">Type</label><label class="chk"><input type="checkbox" data-rec ${filt.recOnly?'checked':''}>Recommendations only (without concerns)</label></div>
+  <div><label class="f" for="${sid}">Period</label><select id="${sid}" data-since>${opts.map(([v,l])=>`<option value="${v}" ${filt.since===v?'selected':''}>${l}</option>`).join('')}</select></div>`;
+}
+function renderFilters(){
+  ['#filters-areas','#filters-mech'].forEach(sel=>{
+    const el=$(sel); el.innerHTML = filtersHTML();
+    el.querySelectorAll('[data-mech]').forEach(i=>i.addEventListener('change',()=>{filt.mech[i.dataset.mech]=i.checked; refresh();}));
+    el.querySelector('[data-rec]').addEventListener('change',e=>{filt.recOnly=e.target.checked; refresh();});
+    el.querySelector('[data-since]').addEventListener('change',e=>{filt.since=parseInt(e.target.value,10)||0; refresh();});
+  });
+}
+function refresh(){ renderFilters(); renderAreas(); if(document.querySelector('#tab-mech.on')) renderMatrix(); }
+
+// ---------- areas ----------
+function mechBar(recs){
+  const n = recs.length||1;
+  return '<div class="bar" aria-hidden="true">'+MECH.map(m=>{const k=recs.filter(r=>r.mech===m.id).length; return k?`<span style="width:${100*k/n}%;background:${m.color}"></span>`:'';}).join('')+'</div>';
+}
+function top(items, k){
+  const c = {}; items.forEach(x=>c[x]=(c[x]||0)+1);
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,k);
+}
+function renderAreas(){
+  const recs = selected(); const g = byArea(recs);
+  $('#areas-title').textContent = state.country+': areas of the OHCHR Handbook';
+  const handbook = AREAS.filter(a=>a.id!=='X');
+  const empty = handbook.filter(a=>!g[a.id].length);
+  $('#summary').innerHTML = `
+    <div><div class="big">${fmt(recs.length)}</div><div class="lab">${filt.recOnly?'recommendations':'records'} selected</div></div>
+    <div><div class="big">${handbook.length-empty.length} / 10</div><div class="lab">Handbook areas covered</div></div>
+    <div><div class="big">${empty.length}</div><div class="lab">empty areas${empty.length?': '+esc(empty.map(a=>a.num).join(', ')):''}</div></div>`;
+  $('#areas').innerHTML = AREAS.map(a=>{
+    const rs = g[a.id];
+    if(!rs.length) return `<div class="area empty"><div class="num">${a.num}</div><div class="name">${esc(a.name)}</div><div class="cnt">0 <small>no UN recommendations in this selection</small></div></div>`;
+    const th = top(rs.flatMap(r=>r.themes.filter(t=>(map[t]||'X')===a.id)),3);
+    return `<button class="area" data-area="${a.id}" aria-expanded="${openArea===a.id}"><div class="num">${a.num}</div><div class="name">${esc(a.name)}</div>
+      <div class="cnt">${fmt(rs.length)} <small>${MECH.map(m=>m.id+' '+rs.filter(r=>r.mech===m.id).length).join(' · ')}</small></div>${mechBar(rs)}
+      <ul class="themes">${th.map(([t,k])=>`<li title="${esc(t)}">${esc(t)} (${k})</li>`).join('')}</ul></button>`;
+  }).join('');
+  document.querySelectorAll('.area[data-area]').forEach(b=>b.addEventListener('click',()=>{ openArea = openArea===b.dataset.area?null:b.dataset.area; renderAreas(); if(openArea) $('#detail').scrollIntoView({behavior:'smooth'}); }));
+  renderDetail(g);
+}
+function recHTML(r, areaId){
+  const others = areasOf(r).filter(a=>a!==areaId && a!=='X').map(a=>AREA[a].num);
+  const m = MECH.find(x=>x.id===r.mech);
+  return `<div class="rec"><div class="meta"><span class="mech" style="background:${m.color}">${esc(r.body)}</span><span>${esc(r.date)}</span>
+    <a href="https://docs.un.org/en/${esc(r.symbol)}" target="_blank" rel="noopener">${esc(r.symbol)}</a>${r.type!=='Recommendations'?'<span>'+esc(r.type)+'</span>':''}${others.length?'<span>also under '+esc(others.join(', '))+'</span>':''}</div>
+    <p class="txt">${esc(r.text)}</p><div class="chips">${r.themes.map(t=>`<span class="chip ${(map[t]||'X')===areaId?'hit':''}">${esc(t)}</span>`).join('')}${r.groups.map(gp=>`<span class="chip">group: ${esc(gp)}</span>`).join('')}</div>
+    <div class="ai-row"><button class="ghost ai-btn" data-ai="${esc(r.id)}" data-area="${areaId}">AI: suggest activities</button></div>
+    <div id="sugg-${esc(r.id)}">${AI.acceptedHTML(r.id)}</div></div>`;
+}
+function renderDetail(g){
+  const el = $('#detail');
+  if(!openArea){ el.innerHTML = '<p class="note">Select an area to see its recommendations.</p>'; return; }
+  const a = AREA[openArea]; const rs = g[openArea].slice().sort((x,y)=>y.date.localeCompare(x.date));
+  const groups = top(rs.flatMap(r=>r.groups),6);
+  let shown = 60;
+  el.innerHTML = `<div class="card"><div class="num" style="font:500 11px var(--mono);color:var(--accent)">${a.num}</div><h2 style="margin-top:2px">${esc(a.name)}</h2>
+    <p class="note">${fmt(rs.length)} ${filt.recOnly?'recommendations':'records'}, newest first.${groups.length?' Groups most often concerned: '+groups.map(([x,k])=>esc(x)+' ('+k+')').join(', ')+'.':''}</p>
+    <div id="reclist"></div><div class="more"><button class="ghost" id="more">Show more</button></div></div>`;
+  const draw = ()=>{ $('#reclist').innerHTML = rs.slice(0,shown).map(r=>recHTML(r,openArea)).join(''); $('#more').style.display = shown<rs.length?'':'none'; };
+  draw(); $('#more').addEventListener('click',()=>{shown+=120; draw();});
+}
+
+// ---------- AI suggests (optional): one recommendation at a time, user's own key ----------
+const AI = (function(){
+  const SDK_URL = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.9.0/+esm';
+  const ACC_KEY = 'nhrap-compiler-ai-accepted-v1', KEY_KEY = 'nhrap-compiler-key';
+  const MODELS = [   // price per million tokens (input / output), Anthropic first-party API
+    {id:'claude-sonnet-5-5', name:'Claude Sonnet 5.5', inp:2,    out:10,   fallback:true},
+    {id:'claude-haiku-5-5',  name:'Claude Haiku 5.5',  inp:0.10, out:0.50, fallback:false}
+  ];
+  const SYSTEM = [
+    'You help officials who prepare a national human rights action plan. You receive one recommendation that a UN human rights mechanism addressed to a State. Propose two or three implementing activities that the government could put in the plan\'s implementation table.',
+    '- Base the activities on the recommendation text and on general practice in implementing similar recommendations.',
+    '- Do not state facts about the State (laws, institutions, statistics, past measures) that the recommendation text does not contain.',
+    '- Name the lead body by its function (for example, "ministry responsible for justice"), not by an invented name.',
+    '- Each activity is concrete, starts with a verb and can be completed within a plan period of about four years. Keep each activity under 35 words.',
+    '- Give one output indicator per activity that shows whether the activity was carried out.',
+    '- In "note", say in one sentence what a person should check before using the suggestions (for example, whether such a measure already exists).',
+    'Write in English.'
+  ].join('\n');
+  const SCHEMA = {
+    type:'object',
+    properties:{
+      activities:{type:'array', minItems:1, items:{type:'object',
+        properties:{activity:{type:'string'}, lead_body:{type:'string'}, indicator:{type:'string'}},
+        required:['activity','lead_body','indicator'], additionalProperties:false}},
+      note:{type:'string'}
+    },
+    required:['activities','note'], additionalProperties:false
+  };
+  let key = '', sdk = null, spent = {inp:0, out:0, usd:0, calls:0};
+  const pending = {};          // rec id -> suggestion not yet accepted
+  let accepted = {};           // rec id -> {activities, model, date}
+  try{ accepted = JSON.parse(localStorage.getItem(ACC_KEY)||'{}') || {}; }catch(e){}
+  try{ key = sessionStorage.getItem(KEY_KEY) || ''; }catch(e){}
+  const saveAcc = ()=>{ try{ localStorage.setItem(ACC_KEY, JSON.stringify(accepted)); }catch(e){} };
+  const model = ()=>MODELS.find(m=>m.id===$('#ai-model').value) || MODELS[0];
+
+  function initUI(){
+    $('#ai-model').innerHTML = MODELS.map(m=>`<option value="${m.id}">${m.name} ($${m.inp} / $${m.out} per million tokens in / out)</option>`).join('');
+    if(key){ $('#ai-key').value = key; $('#ai-remember').checked = true; }
+    $('#ai-key').addEventListener('input', e=>{ key = e.target.value.trim(); if($('#ai-remember').checked){ try{sessionStorage.setItem(KEY_KEY,key);}catch(x){} } });
+    $('#ai-remember').addEventListener('change', e=>{ try{ e.target.checked ? sessionStorage.setItem(KEY_KEY,key) : sessionStorage.removeItem(KEY_KEY); }catch(x){} });
+    $('#ai-forget').addEventListener('click', ()=>{ key=''; $('#ai-key').value=''; $('#ai-remember').checked=false; try{sessionStorage.removeItem(KEY_KEY);}catch(x){} });
+    usage();
+  }
+  function usage(){
+    $('#ai-usage').textContent = spent.calls ? `This session: ${spent.calls} suggestion(s), ${fmt(spent.inp)} input and ${fmt(spent.out)} output tokens, about $${spent.usd.toFixed(3)}.` : '';
+  }
+  async function loadSDK(){
+    if(!sdk){ const mod = await import(SDK_URL); sdk = mod.default || mod.Anthropic; }
+    return sdk;
+  }
+  function userMessage(r, areaId){
+    const a = AREA[areaId] || AREA.X; const m = MECH.find(x=>x.id===r.mech);
+    return `State: ${state.country}\nMechanism: ${r.body} (${m.name})\nDocument: ${r.symbol}, ${r.date}\nArea of the plan (OHCHR Handbook, sec. 9.7): ${a.num} ${a.name}\n\nRecommendation:\n${r.text}`;
+  }
+  async function call(r, areaId, m){
+    if(typeof window.__nhrapAiMock === 'function') return window.__nhrapAiMock(r, areaId, m);   // local testing only
+    const Anthropic = await loadSDK();
+    const client = new Anthropic({apiKey:key, dangerouslyAllowBrowser:true});
+    const params = {
+      model:m.id, max_tokens:16000, system:SYSTEM,
+      messages:[{role:'user', content:userMessage(r, areaId)}],
+      output_config:{effort:'medium', format:{type:'json_schema', schema:SCHEMA}}
+    };
+    // Sonnet 5.5: if a safety classifier declines, the API retries on a fallback model in the same call (Haiku 5.5 has no server-side fallback)
+    const resp = m.fallback
+      ? await client.beta.messages.create({...params, betas:['server-side-fallback-2026-07-01'], fallbacks:'default'})
+      : await client.messages.create(params);
+    if(resp.stop_reason === 'refusal') throw new Error('The model declined this request.');
+    if(resp.stop_reason === 'max_tokens') throw new Error('The answer was cut off; please try again.');
+    const block = (resp.content||[]).find(b=>b.type==='text');
+    if(!block) throw new Error('The model returned no text.');
+    const out = JSON.parse(block.text);
+    const u = resp.usage || {};
+    return {out, usage:{inp:u.input_tokens||0, out:u.output_tokens||0}, model:resp.model||m.id};
+  }
+  function suggestionHTML(id, s, k){
+    const m = MODELS.find(x=>x.id===s.model);
+    const cost = m ? (s.usage.inp*m.inp + s.usage.out*m.out)/1e6 : 0;
+    return `<div class="sugg"><div class="lab">AI suggestion · ${esc(m?m.name:s.model)} · not checked</div><p class="note" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small></li>`).join('')}</ol>
+      ${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}">Accept selected</button></div></div>`;
+  }
+  function errorHTML(name, err){
+    const st = err && err.status;
+    const msg = st===401 ? 'The API key was not accepted.' : st===429 ? 'Too many requests or the spending limit is reached; try again later.' : (err && err.message) || String(err);
+    return `<div class="sugg"><div class="lab">${esc(name)}</div><p class="err">No suggestion: ${esc(msg)}</p></div>`;
+  }
+  function acceptedHTML(id){
+    const a = accepted[id]; if(!a) return '';
+    return `<div class="sugg ok"><div class="lab">Accepted for the export · AI-suggested (${esc(a.model)}), ${esc(a.date)}</div><ol>${a.activities.map(x=>`<li>${esc(x.activity)}<small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small></li>`).join('')}</ol><button class="ghost" data-unaccept="${esc(id)}">Remove from the export</button></div>`;
+  }
+  async function onClick(e){
+    const t = e.target.closest('[data-ai],[data-accept],[data-discard],[data-unaccept]'); if(!t) return;
+    if(t.dataset.ai){
+      const id = t.dataset.ai, box = document.getElementById('sugg-'+id), r = REC_BY_ID[id];
+      if(!key && typeof window.__nhrapAiMock !== 'function'){ box.innerHTML = '<div class="sugg"><p class="err">Add an Anthropic API key under “AI suggests (optional)” first.</p></div>'; return; }
+      const models = $('#ai-compare').checked ? MODELS : [model()];
+      t.disabled = true; const label = t.textContent; t.textContent = models.length>1 ? 'Asking both models…' : 'Asking the model…';
+      const runs = await Promise.allSettled(models.map(async m=>{ const t0 = performance.now(); const res = await call(r, t.dataset.area, m); res.ms = performance.now()-t0; return res; }));
+      pending[id] = runs.map(x=>x.status==='fulfilled' ? x.value : null);
+      runs.forEach(x=>{ if(x.status!=='fulfilled') return; const res = x.value, m = MODELS.find(y=>y.id===res.model) || model();
+        spent.calls++; spent.inp += res.usage.inp; spent.out += res.usage.out; spent.usd += (res.usage.inp*m.inp + res.usage.out*m.out)/1e6; });
+      usage();
+      box.innerHTML = `<div class="${models.length>1?'sugg-grid':''}">${runs.map((x,k)=>x.status==='fulfilled' ? suggestionHTML(id, x.value, k) : errorHTML(models[k].name, x.reason)).join('')}</div><div class="row" style="margin-top:6px"><button class="ghost" data-discard="${esc(id)}">Discard</button></div>`;
+      t.disabled = false; t.textContent = label;
+    }else if(t.dataset.accept){
+      const id = t.dataset.accept, k = t.dataset.slot, p = pending[id] && pending[id][+k]; if(!p) return;
+      const picks = [...document.querySelectorAll(`[data-pick="${CSS.escape(id)}"][data-slot="${k}"]:checked`)].map(c=>p.out.activities[+c.value]);
+      if(!picks.length) return;
+      accepted[id] = {activities:picks, model:p.model, date:new Date().toISOString().slice(0,10)}; saveAcc(); delete pending[id];
+      document.getElementById('sugg-'+id).innerHTML = acceptedHTML(id);
+    }else if(t.dataset.discard){
+      delete pending[t.dataset.discard]; document.getElementById('sugg-'+t.dataset.discard).innerHTML = acceptedHTML(t.dataset.discard);
+    }else if(t.dataset.unaccept){
+      delete accepted[t.dataset.unaccept]; saveAcc(); document.getElementById('sugg-'+t.dataset.unaccept).innerHTML = '';
+    }
+  }
+  // columns for the export: [activities, lead bodies, indicators, provenance]
+  function exportCols(id){
+    const a = accepted[id]; if(!a) return ['','','',''];
+    const tag = ' [AI-suggested]';
+    return [a.activities.map(x=>x.activity+tag).join('\n'), a.activities.map(x=>x.lead_body).join('\n'), a.activities.map(x=>x.indicator).join('\n'), `AI-suggested (${a.model}), accepted ${a.date}`];
+  }
+  const anyAccepted = ids=>ids.some(id=>accepted[id]);
+  return {initUI, onClick, acceptedHTML, exportCols, anyAccepted};
+})();
+let REC_BY_ID = {};
+$('#detail').addEventListener('click', AI.onClick);
+
+// ---------- mechanisms matrix ----------
+function renderMatrix(){
+  if(!state.recs.length){ $('#matrix').innerHTML=''; return; }
+  const base = state.recs.filter(r=>(!filt.recOnly || r.type==='Recommendations') && (!filt.since || r.year>=filt.since));
+  const per = {}; MECH.forEach(m=>{ per[m.id] = byArea(base.filter(r=>r.mech===m.id)); });
+  const ranks = {};
+  MECH.forEach(m=>{ const order = AREAS.filter(a=>a.id!=='X').map(a=>[a.id,per[m.id][a.id].length]).sort((x,y)=>y[1]-x[1]); ranks[m.id]={}; order.forEach(([id,n],i)=>ranks[m.id][id]= n? i+1 : null); });
+  $('#matrix').innerHTML = `<table class="mx"><thead><tr><th>Area (OHCHR Handbook, sec. 9.7)</th>${MECH.map(m=>`<th><span class="swatch" style="background:${m.color}"></span> ${m.name}</th>`).join('')}</tr></thead><tbody>`+
+    AREAS.filter(a=>a.id!=='X').map(a=>`<tr><td><span class="rank">${a.num}</span> ${esc(a.name)}</td>${MECH.map(m=>{const n=per[m.id][a.id].length, rk=ranks[m.id][a.id]; return `<td class="n">${fmt(n)} ${rk?`<span class="rank ${rk<=3?'top':''}">#${rk}</span>`:''}</td>`;}).join('')}</tr>`).join('')+'</tbody></table>';
+}
+
+// ---------- export ----------
+function renderExportScope(){
+  const recs = selected();
+  const on = MECH.filter(m=>filt.mech[m.id]).map(m=>m.name).join(', ')||'none';
+  $('#export-scope').textContent = `${state.country}: ${fmt(recs.length)} ${filt.recOnly?'recommendations':'records'} · mechanisms: ${on} · ${filt.since?'since '+filt.since:'all years'}.`;
+}
+function source(r){ return `${r.body} · ${r.symbol} · ${r.date}`; }
+function download(name, content, type){
+  const blob = new Blob([content], {type}); const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 500);
+}
+const slug = s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+$('#dl-csv').addEventListener('click',()=>{
+  const g = byArea(selected());
+  const head = ['Area','Area name','Mechanism','Source','Date','Symbol','Recommendation','Also under','UHRI themes','Groups','Accepted','Implementing activities','Lead body and partners','Timeframe','Resources','Indicator','AI suggestion'];
+  const q = v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows = [head.map(q).join(',')];
+  AREAS.forEach(a=>g[a.id].forEach(r=>{
+    const others = areasOf(r).filter(x=>x!==a.id && x!=='X').map(x=>AREA[x].num).join('; ');
+    rows.push([a.num,a.name,MECH.find(m=>m.id===r.mech).name,r.body,r.date,r.symbol,r.text,others,r.themes.join('; '),r.groups.join('; '),'',...(c=>[c[0],c[1],'','',c[2],c[3]])(AI.exportCols(r.id))].map(q).join(','));
+  }));
+  download(`nhrap-compilation-${slug(state.country)}.csv`, '﻿'+rows.join('\r\n'), 'text/csv;charset=utf-8');
+});
+// ---------- Word export: a real .docx built in the browser (docx 8.5.0, loaded on first use); HTML .doc as fallback ----------
+const DOC_COLS = [['#',3],['Source',11],['Recommendation',34],['Accepted',7],['Implementing activities',14],['Lead body and partners',10],['Timeframe',7],['Resources',7],['Indicator',7]];
+function docIntro(){
+  const on = MECH.filter(m=>filt.mech[m.id]).map(m=>m.name).join(', ');
+  const today = new Date().toISOString().slice(0,10);
+  return [
+    `Generated on ${today} with the NHRAP Evidence Compiler (prototype, UHRI+). Source: OHCHR Universal Human Rights Index, as cleaned in UHRI+${state.asof?' (data as of '+state.asof+')':''}. Mechanisms: ${on}. ${filt.recOnly?'Recommendations only.':'Recommendations and concerns.'} ${filt.since?'Since '+filt.since+'.':'All years.'}`,
+    'Recommendations are grouped by the areas suggested for a plan’s content in the OHCHR Handbook on National Human Rights Plans of Action (2002, sec. 9.7), through a draft mapping of UHRI themes that the authors of the tool prepared and that can be changed. No AI model was used to read or classify the recommendations. The empty columns are for the people preparing the plan.',
+    ...(AI.anyAccepted(selected().map(r=>r.id)) ? ['Entries marked [AI-suggested] were proposed by an AI model for a single recommendation and accepted by a user of the tool; they are suggestions, not decisions of the government.'] : [])
+  ];
+}
+function loadDocxLib(){
+  if(window.docx) return Promise.resolve(window.docx);
+  return new Promise((res,rej)=>{
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+    s.onload = ()=>window.docx ? res(window.docx) : rej(new Error('library not available'));
+    s.onerror = ()=>rej(new Error('library could not be loaded'));
+    document.head.appendChild(s);
+  });
+}
+async function exportDocx(){
+  const D = await loadDocxLib();
+  const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,PageOrientation,HeadingLevel,ShadingType,TableLayoutType} = D;
+  const g = byArea(selected());
+  const USABLE = 16838 - 2*720;                       // A4 landscape width minus margins, in twips
+  const dxa = w=>Math.round(USABLE * w / 100);
+  const cell = (runs, w, head)=>new TableCell({
+    width:{size:dxa(w), type:WidthType.DXA},
+    margins:{top:60, bottom:60, left:80, right:80},
+    shading: head ? {fill:'EEEEEE', type:ShadingType.CLEAR, color:'auto'} : undefined,
+    children:[new Paragraph({children:runs})]
+  });
+  const kids = [
+    new Paragraph({heading:HeadingLevel.HEADING_1, children:[new TextRun('Preparatory compilation of UN human rights recommendations: '+state.country)]}),
+    ...docIntro().map(t=>new Paragraph({spacing:{after:120}, children:[new TextRun(t)]}))
+  ];
+  AREAS.forEach(a=>{
+    const rs = g[a.id].slice().sort((x,y)=>y.date.localeCompare(x.date));
+    kids.push(new Paragraph({heading:HeadingLevel.HEADING_2, spacing:{before:240}, children:[new TextRun(a.num+' '+a.name)]}));
+    if(!rs.length){ kids.push(new Paragraph({children:[new TextRun({text:'No UN recommendations in this selection.', italics:true})]})); return; }
+    const rows = [new TableRow({tableHeader:true, children:DOC_COLS.map(([h,w])=>cell([new TextRun({text:h, bold:true, size:16})], w, true))})];
+    rs.forEach((r,i)=>{
+      const others = areasOf(r).filter(x=>x!==a.id && x!=='X').map(x=>AREA[x].num);
+      const src = [new TextRun({text:source(r), size:16})];
+      if(others.length) src.push(new TextRun({text:'also under '+others.join(', '), italics:true, size:16, break:1}));
+      rows.push(new TableRow({cantSplit:false, children:[
+        cell([new TextRun({text:String(i+1), size:16})], 3), cell(src, 11), cell([new TextRun({text:r.text, size:17})], 34),
+        ...(c=>[['',7],[c[0],14],[c[1],10],['',7],['',7],[c[2],7]])(AI.exportCols(r.id)).map(([txt,w])=>cell(String(txt).split('\n').map((line,k)=>new TextRun({text:line, size:16, break:k?1:0, italics:/\[AI-suggested\]$/.test(line)})), w))
+      ]}));
+    });
+    kids.push(new Table({width:{size:USABLE, type:WidthType.DXA}, columnWidths:DOC_COLS.map(([,w])=>dxa(w)), layout:TableLayoutType.FIXED, rows}));
+  });
+  const doc = new Document({
+    creator:'NHRAP Evidence Compiler (UHRI+)', title:'NHRAP compilation: '+state.country,
+    styles:{default:{document:{run:{font:'Calibri', size:19}}}},
+    sections:[{properties:{page:{size:{width:11906, height:16838, orientation:PageOrientation.LANDSCAPE}, margin:{top:720, bottom:720, left:720, right:720}}}, children:kids}]
+  });
+  const blob = await Packer.toBlob(doc);
+  download(`nhrap-compilation-${slug(state.country)}.docx`, blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+$('#dl-doc').addEventListener('click', async ()=>{
+  const b = $('#dl-doc'); const label = b.textContent; b.disabled = true; b.textContent = 'Preparing…';
+  try{ await exportDocx(); }
+  catch(e){ console.warn('docx export failed, falling back to .doc:', e); exportDocHTML(); }
+  finally{ b.disabled = false; b.textContent = label; }
+});
+function exportDocHTML(){
+  const g = byArea(selected());
+  const [intro1, intro2] = docIntro();
+  let body = `<h1>Preparatory compilation of UN human rights recommendations: ${esc(state.country)}</h1><p>${esc(intro1)}</p><p>${esc(intro2)}</p>`;
+  AREAS.forEach(a=>{
+    const rs = g[a.id].slice().sort((x,y)=>y.date.localeCompare(x.date));
+    body += `<h2>${a.num} ${esc(a.name)}</h2>`;
+    if(!rs.length){ body += '<p><i>No UN recommendations in this selection.</i></p>'; return; }
+    // border/valign/width attributes as well as CSS: Word reads the CSS, LibreOffice and Pages read the attributes
+    body += `<table border="1" cellspacing="0" cellpadding="4" width="100%"><tr>${DOC_COLS.map(([h,w])=>`<th width="${w}%" valign="top" bgcolor="#eeeeee" style="width:${w}%">${h}</th>`).join('')}</tr>`;
+    rs.forEach((r,i)=>{
+      const others = areasOf(r).filter(x=>x!==a.id && x!=='X').map(x=>AREA[x].num);
+      const td = c=>`<td valign="top">${c}</td>`;
+      body += '<tr>'+td(i+1)+td(esc(source(r))+(others.length?'<br><i>also under '+esc(others.join(', '))+'</i>':''))+td(esc(r.text))+(c=>td('')+td(esc(c[0]).replace(/\n/g,'<br>'))+td(esc(c[1]).replace(/\n/g,'<br>'))+td('')+td('')+td(esc(c[2]).replace(/\n/g,'<br>')))(AI.exportCols(r.id))+'</tr>';
+    });
+    body += '</table>';
+  });
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>NHRAP compilation</title>
+  <style>@page WordSection1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:40pt}div.WordSection1{page:WordSection1}
+  body{font-family:Calibri,Arial,sans-serif;font-size:9.5pt}h1{font-size:16pt}h2{font-size:12.5pt;margin-top:16pt}
+  table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:3pt;vertical-align:top}th{background:#eee;font-size:8.5pt}</style></head>
+  <body><div class="WordSection1">${body}</div></body></html>`;
+  download(`nhrap-compilation-${slug(state.country)}.doc`, '﻿'+html, 'application/msword');
+}
+
+// ---------- mapping ----------
+function renderMapping(){
+  const counts = {}; state.recs.forEach(r=>r.themes.forEach(t=>counts[t]=(counts[t]||0)+1));
+  const themes = Object.keys(DRAFT).concat(Object.keys(counts).filter(t=>!(t in DRAFT))).sort((a,b)=>(map[a]||'X').localeCompare(map[b]||'X',undefined,{numeric:true})||a.localeCompare(b));
+  const changed = themes.filter(t=>(map[t]||'X')!==(DRAFT[t]||'X')).length;
+  $('#map-note').textContent = changed ? changed+' theme(s) changed from the draft.' : 'Draft mapping in use.';
+  $('#maptable').innerHTML = `<thead><tr><th>UHRI theme</th><th>${state.country?esc(state.country)+' records':'Records'}</th><th>Area</th></tr></thead><tbody>`+
+    themes.map(t=>`<tr><td>${esc(t)}</td><td class="n">${counts[t]?fmt(counts[t]):''}</td><td><select data-theme="${esc(t)}" aria-label="Area for ${esc(t)}">${AREAS.map(a=>`<option value="${a.id}" ${(map[t]||'X')===a.id?'selected':''}>${a.num} ${esc(a.name)}</option>`).join('')}</select></td></tr>`).join('')+'</tbody>';
+  document.querySelectorAll('#maptable select').forEach(s=>s.addEventListener('change',()=>{ map[s.dataset.theme]=s.value; saveMap(); if(state.recs.length) renderAreas(); renderMapping(); }));
+}
+$('#map-reset').addEventListener('click',()=>{ map = Object.assign({},DRAFT); try{localStorage.removeItem(MAP_KEY);}catch(e){} renderMapping(); if(state.recs.length) renderAreas(); });
+$('#map-dl').addEventListener('click',()=>download('nhrap-compiler-mapping.json', JSON.stringify({source:'NHRAP Evidence Compiler (UHRI+)', areas:AREAS, mapping:map}, null, 2), 'application/json'));
+
+AI.initUI();
+initCountries();
+})();
+</script>
+</body>
+</html>
