@@ -96,6 +96,13 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 .sugg li small{display:block;color:var(--dim);font-size:12.5px}
 .sugg .err{color:var(--accent);font-size:13.5px}
 .sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grounds{list-style:none;margin:4px 0 2px;padding:0}
+.grounds li{font-size:12.5px;line-height:1.4;margin:2px 0;color:var(--dim)}
+.grounds li .mark{font-weight:700}
+.grounds li.ok .mark{color:#2e7d32}
+.grounds li.bad .mark,.grounds li.bad em{color:var(--accent)}
+.grounds q{font-style:italic}
+.gr.none{color:var(--dim);font-style:italic}
 @media (max-width:820px){.sugg-grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -211,6 +218,8 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
       <h3>What this step does</h3>
       <p class="note">For one recommendation at a time, an AI model proposes two or three implementing activities, each with a lead body (named by its function) and an output indicator. The suggestion appears under the recommendation, marked as AI-generated. A person selects what to keep and accepts it; only accepted suggestions go into the export, marked “[AI-suggested]”. The decision whether to accept a recommendation and how to implement it stays with the people preparing the plan.</p>
       <p class="note">The text of the recommendation, the name of the State and the area are sent to Anthropic’s API with your key. Nothing else is sent, and the compilation itself still uses no AI model.</p>
+      <h3>With sources</h3>
+      <p class="note">With “Use additional sources”, the model first searches General Comments and other UN texts (UN Human Rights Database), the constitution of the State in force (Constitute Project, searched by this browser) and, where it applies, the case law of the European Court of Human Rights (HUDOC Researcher) or of the African human rights system (Banjul Researcher). Each activity then lists its grounds with a short quote. The tool checks every quote against the texts the searches returned and marks it ✓ (found) or ✗ (not found); a ✗ means the citation must not be used without checking the source. A suggestion with sources takes longer and costs a few times more.</p>
     </div>
     <div class="card">
       <h3>Your Anthropic API key</h3>
@@ -222,7 +231,13 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="ai-remember">Remember the key in this browser tab until it is closed</label>
       <label class="f" for="ai-model" style="margin-top:12px">Model</label>
       <select id="ai-model"></select>
-      <label class="chk" style="margin-top:8px"><input type="checkbox" id="ai-compare">Compare both models side by side (two calls per recommendation)</label>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="ai-sources">Use additional sources: UN treaty body General Comments, the State’s constitution and, for Council of Europe and African Union States, regional case law</label>
+      <label class="f" for="ai-compare-mode" style="margin-top:12px">Side-by-side comparison</label>
+      <select id="ai-compare-mode">
+        <option value="off">Off: one suggestion</option>
+        <option value="models">Claude Sonnet 5.5 and Claude Haiku 5.5</option>
+        <option value="sources">With sources and recommendation only (same model)</option>
+      </select>
       <p class="note">The key stays in this browser and goes only to api.anthropic.com. Usage is billed to the key’s owner. <span id="ai-usage"></span></p>
     </div>
   </div>
@@ -556,19 +571,88 @@ const AI = (function(){
     '- In "note", say in one sentence what a person should check before using the suggestions (for example, whether such a measure already exists).',
     'Write in English.'
   ].join('\n');
+  const SYSTEM_SOURCES = [
+    'You help officials who prepare a national human rights action plan. You receive one recommendation that a UN human rights mechanism addressed to a State. Propose two or three implementing activities that the government could put in the plan\'s implementation table, grounded in the sources you can search.',
+    'Before you answer, search the sources (at most six searches in total):',
+    '- UN human rights sources (unhrdb): General Comments or Recommendations of the treaty body concerned, or of the treaty body closest to the subject, on the topic of the recommendation (search_paragraphs, scope "gc").',
+    '- The constitution of the State in force (constitution_search), for the provisions the activities would rely on or would have to respect.',
+    '- Regional case law concerning the State, only if a regional tool is available: the European Court of Human Rights (echr_search with the respondent State) or the African human rights system (banjul_search with the State).',
+    'Rules:',
+    '- Each activity lists one to three grounds taken from the search results of this conversation. For each ground give the source type, a citation (document or case and paragraph or article; for case law add the case_id or doc_id shown in the search result, for the constitution the URL shown) and a quote of at most 30 words copied exactly, word for word, from the search result. Never cite anything you did not retrieve here.',
+    '- If no source supports an activity, give it an empty list of grounds rather than a weak one.',
+    '- Do not state facts about the State that neither the recommendation nor the retrieved sources contain.',
+    '- Name the lead body by its function, not by an invented name. Each activity is concrete, starts with a verb, can be completed within about four years and has at most 35 words. Give one output indicator per activity.',
+    '- In "note", say in one sentence what a person should check before using the suggestions.',
+    'Your final answer is only the JSON object. Write in English.'
+  ].join('\n');
+  const ACT = {activity:{type:'string'}, lead_body:{type:'string'}, indicator:{type:'string'}};
   const SCHEMA = {
     type:'object',
     properties:{
-      activities:{type:'array', minItems:1, items:{type:'object',
-        properties:{activity:{type:'string'}, lead_body:{type:'string'}, indicator:{type:'string'}},
-        required:['activity','lead_body','indicator'], additionalProperties:false}},
+      activities:{type:'array', minItems:1, items:{type:'object', properties:ACT, required:['activity','lead_body','indicator'], additionalProperties:false}},
       note:{type:'string'}
     },
     required:['activities','note'], additionalProperties:false
   };
+  const SCHEMA_SOURCES = {
+    type:'object',
+    properties:{
+      activities:{type:'array', minItems:1, items:{type:'object',
+        properties:Object.assign({}, ACT, {grounds:{type:'array', items:{type:'object',
+          properties:{source_type:{type:'string', enum:['un','echr','african','constitution']}, citation:{type:'string'}, quote:{type:'string'}},
+          required:['source_type','citation','quote'], additionalProperties:false}}}),
+        required:['activity','lead_body','indicator','grounds'], additionalProperties:false}},
+      note:{type:'string'}
+    },
+    required:['activities','note'], additionalProperties:false
+  };
+
+  // ---------- sources: three public MCP servers (called by the API) and the Constitute Project (called by this browser) ----------
+  const VM = 'https://150.254.115.204';
+  const MCP = {
+    unhrdb:{url:VM+'/unhrdb-mcp-rpc/mcp', tools:['search_paragraphs','lookup_by_citation']},
+    hudoc: {url:VM+'/echr-api/mcp',        tools:['echr_search','echr_get_paragraphs']},
+    banjul:{url:VM+'/banjul-mcp/mcp',      tools:['banjul_search','banjul_get_decision']}
+  };
+  const COE = new Set(['Albania','Andorra','Armenia','Austria','Azerbaijan','Belgium','Bosnia and Herzegovina','Bulgaria','Croatia','Cyprus','Czechia','Denmark','Estonia','Finland','France','Georgia','Germany','Greece','Hungary','Iceland','Ireland','Italy','Latvia','Liechtenstein','Lithuania','Luxembourg','Malta','Republic of Moldova','Monaco','Montenegro','Netherlands','North Macedonia','Norway','Poland','Portugal','Romania','San Marino','Serbia','Slovakia','Slovenia','Spain','Sweden','Switzerland','Türkiye','Ukraine','United Kingdom of Great Britain and Northern Ireland','Russian Federation']);
+  const COURT_NAME = {'Czechia':'Czech Republic','United Kingdom of Great Britain and Northern Ireland':'United Kingdom','Russian Federation':'Russia'};
+  const AU = new Set(['Algeria','Angola','Benin','Botswana','Burkina Faso','Burundi','Cabo Verde','Cameroon','Central African Republic','Chad','Comoros','Congo',"Côte d'Ivoire",'Democratic Republic of the Congo','Djibouti','Egypt','Equatorial Guinea','Eritrea','Eswatini','Ethiopia','Gabon','Gambia','Ghana','Guinea','Guinea-Bissau','Kenya','Lesotho','Liberia','Libya','Madagascar','Malawi','Mali','Mauritania','Mauritius','Morocco','Mozambique','Namibia','Niger','Nigeria','Rwanda','Sao Tome and Principe','Senegal','Seychelles','Sierra Leone','Somalia','South Africa','South Sudan','Sudan','United Republic of Tanzania','Togo','Tunisia','Uganda','Zambia','Zimbabwe']);
+  const AU_NAME = {'United Republic of Tanzania':'Tanzania'};
+  const COMMITTEE = {'CCPR':'CCPR','CESCR':'CESCR','CEDAW':'CEDAW','CRC':'CRC','CRC-OP-AC':'CRC','CRC-OP-SC':'CRC','CRPD':'CRPD','CERD':'CERD','CAT':'CAT','SPT':'CAT','CMW':'CMW','CED':'CED'};
+  const CONST_API = 'https://www.constituteproject.org/service';
+  const CONST_ALIAS = {'Türkiye':'Turkey','Eswatini':'Swaziland','Cabo Verde':'Cape_Verde','North Macedonia':'The_former_Yugoslav_Republic_of_Macedonia','Czechia':'Czech_Republic_the','Bolivia (Plurinational State of)':'Bolivia','Venezuela (Bolivarian Republic of)':'Venezuela','Iran (Islamic Republic of)':'Iran_Islamic_Rep_of_','Micronesia (Federated States of)':'Micronesia__Fed_States_of_','State of Palestine*':'Palestine','Kosovo*':'Kosovo'};
+  const norm = s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(w=>w && w!=='the' && w!=='of').join(' ');
+  let constList = null; const consCache = {};
+  async function constitutionFor(country){
+    if(country in consCache) return consCache[country];
+    if(!constList){ const r = await fetch(CONST_API+'/constitutions?lang=en'); constList = (await r.json()).filter(c=>c.in_force); }
+    const want = CONST_ALIAS[country] ? norm(CONST_ALIAS[country]) : norm(country);
+    const hit = constList.find(c=>norm(c.country_id)===want) || constList.find(c=>norm(c.country)===want) || null;
+    return consCache[country] = hit ? {id:hit.id, title:hit.title || hit.id.replace(/_/g,' ')} : null;
+  }
+  async function constitutionSearch(cons, query, corpus){
+    const r = await fetch(`${CONST_API}/textsearch?q=${encodeURIComponent(query)}&cons_id=${encodeURIComponent(cons.id)}&lang=en`);
+    const d = await r.json(); const res = (d[cons.id] && d[cons.id].results) || [];
+    const out = res.slice(0,6).map((h,i)=>{
+      const doc = new DOMParser().parseFromString(h, 'text/html');
+      const a = doc.querySelector('a.article-header__link');
+      const head = a ? a.textContent.replace(/\s+/g,' ').trim() : '';
+      const href = a ? 'https://www.constituteproject.org'+a.getAttribute('href') : `https://www.constituteproject.org/constitution/${cons.id}?lang=en`;
+      if(a) a.closest('h4') && a.closest('h4').remove();
+      const text = doc.body.textContent.replace(/\s+/g,' ').trim().slice(0,1200);
+      corpus.push(head+' '+text);
+      return `[${i+1}] ${cons.title}, ${head}\n${text}\nURL: ${href}`;
+    });
+    return out.length ? out.join('\n\n') : `No provision of the ${cons.title} matches "${query}". Try other words.`;
+  }
+  const CONST_TOOL = {name:'constitution_search', strict:true,
+    description:'Search the constitution in force of the State (Constitute Project) and return matching provisions with their headings and links. Use one to three key words, for example "health" or "legal aid".',
+    input_schema:{type:'object', properties:{query:{type:'string', description:'One to three key words.'}}, required:['query'], additionalProperties:false}};
+
+  // ---------- state ----------
   let key = '', sdk = null, spent = {inp:0, out:0, usd:0, calls:0};
-  const pending = {};          // rec id -> suggestion not yet accepted
-  let accepted = {};           // rec id -> {activities, model, date}
+  const pending = {};          // rec id -> [suggestion per run]
+  let accepted = {};           // rec id -> {activities, model, date, sources}
   try{ accepted = JSON.parse(localStorage.getItem(ACC_KEY)||'{}') || {}; }catch(e){}
   try{ key = sessionStorage.getItem(KEY_KEY) || ''; }catch(e){}
   const saveAcc = ()=>{ try{ localStorage.setItem(ACC_KEY, JSON.stringify(accepted)); }catch(e){} };
@@ -589,65 +673,164 @@ const AI = (function(){
     if(!sdk){ const mod = await import(SDK_URL); sdk = mod.default || mod.Anthropic; }
     return sdk;
   }
-  function userMessage(r, areaId){
+  function userMessage(r, areaId, extra){
     const a = AREA[areaId] || AREA.X; const m = MECH.find(x=>x.id===r.mech);
-    return `State: ${state.country}\nMechanism: ${r.body} (${m.name})\nDocument: ${r.symbol}, ${r.date}\nArea of the plan (OHCHR Handbook, sec. 9.7): ${a.num} ${a.name}\n\nRecommendation:\n${r.text}`;
+    return `State: ${state.country}\nMechanism: ${r.body} (${m.name})\nDocument: ${r.symbol}, ${r.date}\nArea of the plan (OHCHR Handbook, sec. 9.7): ${a.num} ${a.name}${extra||''}\n\nRecommendation:\n${r.text}`;
   }
-  async function call(r, areaId, m){
-    if(typeof window.__nhrapAiMock === 'function') return window.__nhrapAiMock(r, areaId, m);   // local testing only
+  function parseJSON(text){
+    try{ return JSON.parse(text); }catch(e){}
+    const s = text.indexOf('{'), e = text.lastIndexOf('}');
+    if(s>=0 && e>s) return JSON.parse(text.slice(s, e+1));
+    throw new Error('The answer was not valid JSON.');
+  }
+  // a quote counts as found when its words appear, in the same order, in the text that the searches returned
+  const qnorm = s=>String(s).normalize('NFKC').toLowerCase().replace(/[“”«»„"'‘’`´]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  function checkGrounds(out, corpus){
+    const hay = qnorm(corpus.join(' \n '));
+    out.activities.forEach(a=>(a.grounds||[]).forEach(g=>{
+      const q = qnorm(g.quote).replace(/\s*(\.\.\.|…)\s*/g,' ');
+      g.found = q.length>=12 && q.split(' ').length>=3 && hay.includes(q);
+    }));
+  }
+  function linkFor(g){
+    if(g.url) return g.url;
+    const c = g.citation || '';
+    const echr = c.match(/\b001-\d{5,7}\b/); if(echr) return 'https://hudoc.echr.coe.int/eng?i='+echr[0];
+    const sym = c.match(/\b(?:[A-Z]{1,6}\/)+[A-Za-z0-9.\-]+(?:\/[A-Za-z0-9.\-]+)*/); if(g.source_type==='un' && sym) return 'https://docs.un.org/en/'+sym[0];
+    const url = c.match(/https?:\/\/\S+/); if(url) return url[0];
+    return '';
+  }
+
+  // ---------- one run: a model, with or without sources ----------
+  async function call(r, areaId, run){
+    if(typeof window.__nhrapAiMock === 'function') return window.__nhrapAiMock(r, areaId, run);   // local testing only
     const Anthropic = await loadSDK();
     const client = new Anthropic({apiKey:key, dangerouslyAllowBrowser:true});
-    const params = {
-      model:m.id, max_tokens:16000, system:SYSTEM,
-      messages:[{role:'user', content:userMessage(r, areaId)}],
-      output_config:{effort:'medium', format:{type:'json_schema', schema:SCHEMA}}
+    const m = run.model;
+    const t0 = performance.now();
+    const usage = {inp:0, out:0}; let tools = 0;
+    if(!run.sources){
+      const params = {model:m.id, max_tokens:16000, system:SYSTEM, messages:[{role:'user', content:userMessage(r, areaId)}],
+        output_config:{effort:'medium', format:{type:'json_schema', schema:SCHEMA}}};
+      // Sonnet 5.5: if a safety classifier declines, the API retries on a fallback model in the same call (Haiku 5.5 has no server-side fallback)
+      const resp = m.fallback
+        ? await client.beta.messages.create({...params, betas:['server-side-fallback-2026-07-01'], fallbacks:'default'})
+        : await client.messages.create(params);
+      if(resp.stop_reason === 'refusal') throw new Error('The model declined this request.');
+      if(resp.stop_reason === 'max_tokens') throw new Error('The answer was cut off; please try again.');
+      const block = (resp.content||[]).find(b=>b.type==='text'); if(!block) throw new Error('The model returned no text.');
+      const u = resp.usage || {};
+      return {out:parseJSON(block.text), usage:{inp:u.input_tokens||0, out:u.output_tokens||0}, model:resp.model||m.id, sources:false, ms:performance.now()-t0, tools:0};
+    }
+    // with sources: MCP servers run on Anthropic's side, the constitution search runs here
+    const country = state.country, corpus = [];
+    const servers = ['unhrdb']; if(COE.has(country)) servers.push('hudoc'); if(AU.has(country)) servers.push('banjul');
+    const cons = await constitutionFor(country).catch(()=>null);
+    let extra = `\nTreaty body concerned: ${COMMITTEE[r.body] || 'none (UPR or Special Procedures); choose the treaty body closest to the subject'}`;
+    extra += cons ? `\nConstitution available through constitution_search: ${cons.title}` : '\nNo constitution of this State is available.';
+    if(servers.includes('hudoc')) extra += `\nRespondent State name used by the European Court of Human Rights: ${COURT_NAME[country] || country}`;
+    if(servers.includes('banjul')) extra += `\nState name in the African human rights system: ${AU_NAME[country] || country}`;
+    const base = {
+      model:m.id, max_tokens:16000, system:SYSTEM_SOURCES,
+      betas:['mcp-client-2025-11-20'].concat(m.fallback?['server-side-fallback-2026-07-01']:[]),
+      mcp_servers:servers.map(n=>({type:'url', url:MCP[n].url, name:n})),
+      tools:servers.map(n=>({type:'mcp_toolset', mcp_server_name:n, default_config:{enabled:false}, configs:Object.fromEntries(MCP[n].tools.map(t=>[t,{enabled:true}]))})).concat(cons?[CONST_TOOL]:[]),
+      output_config:{effort:'medium', format:{type:'json_schema', schema:SCHEMA_SOURCES}}
     };
-    // Sonnet 5.5: if a safety classifier declines, the API retries on a fallback model in the same call (Haiku 5.5 has no server-side fallback)
-    const resp = m.fallback
-      ? await client.beta.messages.create({...params, betas:['server-side-fallback-2026-07-01'], fallbacks:'default'})
-      : await client.messages.create(params);
+    if(m.fallback) base.fallbacks = 'default';
+    const messages = [{role:'user', content:userMessage(r, areaId, extra)}];
+    let resp, formatOK = true;
+    for(let round=0; round<8; round++){
+      const params = Object.assign({}, base, {messages});
+      if(!formatOK) params.output_config = {effort:'medium'};
+      try{ resp = await client.beta.messages.create(params); }
+      catch(err){
+        // structured outputs may not combine with this tool set; retry once without it and parse the JSON from the text
+        if(formatOK && err && err.status===400 && /output_config|format|schema/i.test(String(err.message))){ formatOK = false; round--; continue; }
+        throw err;
+      }
+      const u = resp.usage || {}; usage.inp += u.input_tokens||0; usage.out += u.output_tokens||0;
+      (resp.content||[]).forEach(b=>{
+        if(b.type==='mcp_tool_use' || b.type==='tool_use') tools++;
+        if(b.type==='mcp_tool_result') corpus.push((Array.isArray(b.content)?b.content:[]).map(x=>x.text||'').join('\n'));
+      });
+      if(resp.stop_reason === 'tool_use'){
+        const results = [];
+        for(const b of resp.content.filter(x=>x.type==='tool_use')){
+          let text; try{ text = b.name==='constitution_search' ? await constitutionSearch(cons, String((b.input||{}).query||''), corpus) : 'Unknown tool.'; }
+          catch(e){ text = 'The constitution search failed: '+e.message; }
+          results.push({type:'tool_result', tool_use_id:b.id, content:text});
+        }
+        messages.push({role:'assistant', content:resp.content}, {role:'user', content:results});
+        continue;
+      }
+      if(resp.stop_reason === 'pause_turn'){ messages.push({role:'assistant', content:resp.content}); continue; }
+      break;
+    }
     if(resp.stop_reason === 'refusal') throw new Error('The model declined this request.');
     if(resp.stop_reason === 'max_tokens') throw new Error('The answer was cut off; please try again.');
-    const block = (resp.content||[]).find(b=>b.type==='text');
-    if(!block) throw new Error('The model returned no text.');
-    const out = JSON.parse(block.text);
-    const u = resp.usage || {};
-    return {out, usage:{inp:u.input_tokens||0, out:u.output_tokens||0}, model:resp.model||m.id};
+    if(resp.stop_reason === 'tool_use' || resp.stop_reason === 'pause_turn') throw new Error('The model kept searching and gave no answer; please try again.');
+    const texts = (resp.content||[]).filter(b=>b.type==='text').map(b=>b.text);
+    if(!texts.length) throw new Error('The model returned no text.');
+    const out = parseJSON(texts[texts.length-1]);
+    checkGrounds(out, corpus);
+    if(cons) out.activities.forEach(a=>(a.grounds||[]).forEach(g=>{ if(g.source_type==='constitution' && !/https?:\/\//.test(g.citation)) g.url = `https://www.constituteproject.org/constitution/${cons.id}?lang=en`; }));
+    return {out, usage, model:resp.model||m.id, sources:true, ms:performance.now()-t0, tools, servers, cons:cons?cons.title:''};
+  }
+
+  // ---------- rendering ----------
+  const TYPE = {un:'UN', echr:'ECtHR', african:'African system', constitution:'Constitution'};
+  function groundsHTML(gs){
+    if(!gs) return '';
+    if(!gs.length) return '<small class="gr none">No source found for this activity.</small>';
+    return '<ul class="grounds">'+gs.map(g=>{ const u = linkFor(g);
+      return `<li class="${g.found?'ok':'bad'}"><span class="mark">${g.found?'✓':'✗'}</span> <b>${esc(TYPE[g.source_type]||g.source_type)}</b> · ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(g.citation)}</a>`:esc(g.citation)} <q>${esc(g.quote)}</q>${g.found?'':' <em>quote not found in the retrieved texts</em>'}</li>`; }).join('')+'</ul>';
+  }
+  function runLabel(s){
+    const m = MODELS.find(x=>x.id===s.model);
+    return `${esc(m?m.name:s.model)} · ${s.sources?'with sources':'recommendation only'}`;
   }
   function suggestionHTML(id, s, k){
     const m = MODELS.find(x=>x.id===s.model);
     const cost = m ? (s.usage.inp*m.inp + s.usage.out*m.out)/1e6 : 0;
-    return `<div class="sugg"><div class="lab">AI suggestion · ${esc(m?m.name:s.model)} · not checked</div><p class="note" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small></li>`).join('')}</ol>
+    const src = s.sources ? ` · ${s.tools} search(es) in ${['UN', ...(s.servers||[]).filter(x=>x!=='unhrdb').map(x=>x==='hudoc'?'ECtHR':'African system'), ...(s.cons?['constitution']:[])].join(', ')}` : '';
+    return `<div class="sugg"><div class="lab">AI suggestion · ${runLabel(s)} · not checked</div><p class="note" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}</li>`).join('')}</ol>
       ${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}">Accept selected</button></div></div>`;
   }
-  function errorHTML(name, err){
+  function errorHTML(label, err){
     const st = err && err.status;
     const msg = st===401 ? 'The API key was not accepted.' : st===429 ? 'Too many requests or the spending limit is reached; try again later.' : (err && err.message) || String(err);
-    return `<div class="sugg"><div class="lab">${esc(name)}</div><p class="err">No suggestion: ${esc(msg)}</p></div>`;
+    return `<div class="sugg"><div class="lab">${label}</div><p class="err">No suggestion: ${esc(msg)}</p></div>`;
   }
   function acceptedHTML(id){
     const a = accepted[id]; if(!a) return '';
-    return `<div class="sugg ok"><div class="lab">Accepted for the export · AI-suggested (${esc(a.model)}), ${esc(a.date)}</div><ol>${a.activities.map(x=>`<li>${esc(x.activity)}<small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small></li>`).join('')}</ol><button class="ghost" data-unaccept="${esc(id)}">Remove from the export</button></div>`;
+    return `<div class="sugg ok"><div class="lab">Accepted for the export · AI-suggested (${esc(a.model)}${a.sources?', with sources':''}), ${esc(a.date)}</div><ol>${a.activities.map(x=>`<li>${esc(x.activity)}<small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${a.sources?groundsHTML(x.grounds):''}</li>`).join('')}</ol><button class="ghost" data-unaccept="${esc(id)}">Remove from the export</button></div>`;
+  }
+  function plannedRuns(){
+    const mode = $('#ai-compare-mode').value, src = $('#ai-sources').checked;
+    if(mode==='models') return MODELS.map(m=>({model:m, sources:src}));
+    if(mode==='sources') return [{model:model(), sources:false}, {model:model(), sources:true}];
+    return [{model:model(), sources:src}];
   }
   async function onClick(e){
     const t = e.target.closest('[data-ai],[data-accept],[data-discard],[data-unaccept]'); if(!t) return;
     if(t.dataset.ai){
       const id = t.dataset.ai, box = document.getElementById('sugg-'+id), r = REC_BY_ID[id];
       if(!key && typeof window.__nhrapAiMock !== 'function'){ box.innerHTML = '<div class="sugg"><p class="err">Add an Anthropic API key under “AI suggests (optional)” first.</p></div>'; return; }
-      const models = $('#ai-compare').checked ? MODELS : [model()];
-      t.disabled = true; const label = t.textContent; t.textContent = models.length>1 ? 'Asking both models…' : 'Asking the model…';
-      const runs = await Promise.allSettled(models.map(async m=>{ const t0 = performance.now(); const res = await call(r, t.dataset.area, m); res.ms = performance.now()-t0; return res; }));
-      pending[id] = runs.map(x=>x.status==='fulfilled' ? x.value : null);
-      runs.forEach(x=>{ if(x.status!=='fulfilled') return; const res = x.value, m = MODELS.find(y=>y.id===res.model) || model();
-        spent.calls++; spent.inp += res.usage.inp; spent.out += res.usage.out; spent.usd += (res.usage.inp*m.inp + res.usage.out*m.out)/1e6; });
+      const runs = plannedRuns();
+      t.disabled = true; const label = t.textContent; t.textContent = runs.some(x=>x.sources) ? 'Searching the sources…' : (runs.length>1 ? 'Asking twice…' : 'Asking the model…');
+      const res = await Promise.allSettled(runs.map(run=>call(r, t.dataset.area, run)));
+      pending[id] = res.map(x=>x.status==='fulfilled' ? x.value : null);
+      res.forEach(x=>{ if(x.status!=='fulfilled') return; const v = x.value, m = MODELS.find(y=>y.id===v.model) || model();
+        spent.calls++; spent.inp += v.usage.inp; spent.out += v.usage.out; spent.usd += (v.usage.inp*m.inp + v.usage.out*m.out)/1e6; });
       usage();
-      box.innerHTML = `<div class="${models.length>1?'sugg-grid':''}">${runs.map((x,k)=>x.status==='fulfilled' ? suggestionHTML(id, x.value, k) : errorHTML(models[k].name, x.reason)).join('')}</div><div class="row" style="margin-top:6px"><button class="ghost" data-discard="${esc(id)}">Discard</button></div>`;
+      box.innerHTML = `<div class="${runs.length>1?'sugg-grid':''}">${res.map((x,k)=>x.status==='fulfilled' ? suggestionHTML(id, x.value, k) : errorHTML(`${esc(runs[k].model.name)} · ${runs[k].sources?'with sources':'recommendation only'}`, x.reason)).join('')}</div><div class="row" style="margin-top:6px"><button class="ghost" data-discard="${esc(id)}">Discard</button></div>`;
       t.disabled = false; t.textContent = label;
     }else if(t.dataset.accept){
       const id = t.dataset.accept, k = t.dataset.slot, p = pending[id] && pending[id][+k]; if(!p) return;
       const picks = [...document.querySelectorAll(`[data-pick="${CSS.escape(id)}"][data-slot="${k}"]:checked`)].map(c=>p.out.activities[+c.value]);
       if(!picks.length) return;
-      accepted[id] = {activities:picks, model:p.model, date:new Date().toISOString().slice(0,10)}; saveAcc(); delete pending[id];
+      accepted[id] = {activities:picks, model:p.model, sources:!!p.sources, date:new Date().toISOString().slice(0,10)}; saveAcc(); delete pending[id];
       document.getElementById('sugg-'+id).innerHTML = acceptedHTML(id);
     }else if(t.dataset.discard){
       delete pending[t.dataset.discard]; document.getElementById('sugg-'+t.dataset.discard).innerHTML = acceptedHTML(t.dataset.discard);
@@ -659,12 +842,16 @@ const AI = (function(){
   function exportCols(id){
     const a = accepted[id]; if(!a) return ['','','',''];
     const tag = ' [AI-suggested]';
-    return [a.activities.map(x=>x.activity+tag).join('\n'), a.activities.map(x=>x.lead_body).join('\n'), a.activities.map(x=>x.indicator).join('\n'), `AI-suggested (${a.model}), accepted ${a.date}`];
+    const cites = a.sources ? a.activities.map(x=>(x.grounds||[]).map(g=>`${g.found?'':'(unverified) '}${g.citation}`).join('; ')).filter(Boolean).join(' | ') : '';
+    return [a.activities.map(x=>x.activity+tag).join('\n'), a.activities.map(x=>x.lead_body).join('\n'), a.activities.map(x=>x.indicator).join('\n'),
+      `AI-suggested (${a.model}${a.sources?', with sources':''}), accepted ${a.date}${cites?'; sources: '+cites:''}`];
   }
   const anyAccepted = ids=>ids.some(id=>accepted[id]);
-  return {initUI, onClick, acceptedHTML, exportCols, anyAccepted};
+  // _test: used only for local checks of the source helpers
+  return {initUI, onClick, acceptedHTML, exportCols, anyAccepted, _test:{constitutionFor, constitutionSearch, checkGrounds, linkFor}};
 })();
 let REC_BY_ID = {};
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__nhrapTest = AI._test;   // local checks only
 $('#detail').addEventListener('click', AI.onClick);
 
 // ---------- mechanisms matrix ----------

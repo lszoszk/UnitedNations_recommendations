@@ -30,6 +30,18 @@ For one recommendation at a time, a Claude model (Sonnet 5.5 or Haiku 5.5, or bo
 - Sent: the recommendation text, the State, the mechanism, the document symbol and the Handbook area. Nothing else.
 - Use a key from a separate Console workspace with a spend limit.
 
+### With sources
+
+With "Use additional sources", the model first searches:
+
+- UN human rights texts, above all General Comments, through the UN Human Rights Database MCP server (`/unhrdb-mcp-rpc/mcp`);
+- the State's constitution in force, through the Constitute Project API (searched by the browser; CC BY-NC);
+- for Council of Europe States, the case law of the European Court of Human Rights (HUDOC Researcher, `/echr-api/mcp`); for African Union States, the African human rights system (Banjul Researcher, `/banjul-mcp/mcp`).
+
+The MCP servers are called by Anthropic's API (MCP connector, beta `mcp-client-2025-11-20`). Each activity lists one to three grounds with a citation and a quote of at most 30 words. The tool checks every quote against the texts the searches returned and marks it ✓ (found) or ✗ (not found). Unverified citations are marked "(unverified)" in the export.
+
+The side-by-side comparison runs either the two models or the same model with and without sources.
+
 ## Limitations
 
 - The UHRI labels are OHCHR's and are not exhaustive; the compilation inherits their gaps.
