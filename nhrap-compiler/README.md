@@ -73,7 +73,7 @@ Under each suggested activity, people click "Good" (keeps it for the download) o
 ## Limitations
 
 - The UHRI labels are OHCHR's and are not exhaustive; the compilation inherits their gaps and errors. Since 2019–20 OHCHR assigns them with the help of machine learning (HURIDOCS: a model, trained on earlier manual tagging, suggests themes, groups and SDGs, and staff review the suggestions), so "no model" in this tool means that no model reads the recommendations in the tool's own steps (except the optional AI steps).
-- If the UHRI+ API does not answer (e.g. on a conference network), saved copies of Spain, Kenya and Côte d'Ivoire from 1 December 2026 are used (`fallback/`).
+- If the UHRI+ API does not answer (e.g. on a conference network), saved copies of Spain, Poland and Côte d'Ivoire from 1 December 2026 are used (`fallback/`).
 - National evidence (legislation, statistics, reports of national human rights institutions and civil society) is not included.
 - The tool does not set priorities or decide which recommendations enter a plan.
 

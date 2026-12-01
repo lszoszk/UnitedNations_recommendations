@@ -557,7 +557,7 @@ $('#tour-again').addEventListener('click', e=>{ e.preventDefault(); show(state.r
 function setStatus(msg, err){ const s=$('#status'); s.textContent=msg; s.classList.toggle('err',!!err); }
 
 // saved copies (1 December 2026) for a conference network that blocks the UHRI+ server
-const FALLBACK = {'Spain':'spain', 'Kenya':'kenya', "Côte d'Ivoire":'cote-d-ivoire'};
+const FALLBACK = {'Spain':'spain', 'Poland':'poland', "Côte d'Ivoire":'cote-d-ivoire'};
 async function getJSON(path, ms){
   const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), ms || 30000);
   let r; try{ r = await fetch(API+path, {headers:{'Accept':'application/json'}, signal:ctl.signal}); }
@@ -576,8 +576,8 @@ async function initCountries(){
   }catch(e){
     COUNTRIES = Object.keys(FALLBACK);
     $('#countries').innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}"></option>`).join('');
-    $('#country').placeholder = 'Spain, Kenya or Côte d’Ivoire (saved copies)';
-    setStatus('UHRI+ is not reachable from this network ('+e.message+'). Saved copies of Spain, Kenya and Côte d’Ivoire (1 December 2026) can still be used.', true);
+    $('#country').placeholder = 'Spain, Poland or Côte d’Ivoire (saved copies)';
+    setStatus('UHRI+ is not reachable from this network ('+e.message+'). Saved copies of Spain, Poland and Côte d’Ivoire (1 December 2026) can still be used.', true);
   }
   try{ const h = await getJSON('/api/data/health'); if(h && h.modified_at){ state.asof = h.modified_at.slice(0,10); $('#data-asof').textContent = 'UHRI+ data as of '+state.asof+'.'; } }catch(e){}
 }
@@ -620,7 +620,7 @@ $('#load').addEventListener('click', async ()=>{
     const d = await getJSON('/api/data/export?countries='+encodeURIComponent(c), 45000);
     useData(c, normalise(d), 'UHRI+ API');
   }catch(e){
-    if(!FALLBACK[c]){ setStatus('Loading failed ('+e.message+'). Saved copies are available for Spain, Kenya and Côte d’Ivoire.', true); return; }
+    if(!FALLBACK[c]){ setStatus('Loading failed ('+e.message+'). Saved copies are available for Spain, Poland and Côte d’Ivoire.', true); return; }
     try{ const r = await fetch('fallback/'+FALLBACK[c]+'.json'); const d = await r.json(); useData(c, normalise(d), 'a saved copy of UHRI+ ('+d.saved+'), because UHRI+ did not answer'); }
     catch(e2){ setStatus('Loading failed ('+e.message+').', true); }
   }
