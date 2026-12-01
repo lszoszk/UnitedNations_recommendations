@@ -118,7 +118,10 @@ body:not(.advanced) .adv{display:none !important}
 .dim{color:var(--dim)}
 label.filebtn{font:500 13px var(--ui);border:1px solid var(--line);padding:8px 12px;border-radius:8px;cursor:pointer}
 label.filebtn input{display:none}
-.rate-why{font-size:13px;line-height:1.4;margin:0 0 8px;padding:8px 10px;background:var(--accent-soft);border-radius:8px}
+.rate-why{font-size:13px;line-height:1.4;margin:0 0 8px;padding:6px 10px;background:var(--accent-soft);border-radius:8px}
+.sugg li .act{display:block;font-size:14px;margin-bottom:2px}
+.sugg li.dropped .act,.sugg li.dropped small{text-decoration:line-through;color:var(--dim)}
+.sugg .rate-note{font-size:12px;color:var(--dim);margin:6px 0 0}
 .rate{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0 2px}
 button.ghost.sm{padding:3px 10px;font-size:12px}
 .rate [data-rate="good"][aria-pressed="true"]{background:#2e6b3a;color:#fff;border-color:#2e6b3a}
@@ -511,7 +514,7 @@ const TOUR = [
   {el:'header h1', title:'Welcome', html:`This is the prototype from the talk “Assistance Without Surrender” (Valencia, December 2026; <a href="${SLIDES}" target="_blank" rel="noopener">slides</a>). It prepares the UN part of the evidence for a national human rights action plan in three steps, and it uses AI only when you ask for it.`},
   {el:'#country', title:'1 · Choose a State', html:'The tool loads the State’s recommendations of the Universal Periodic Review, the treaty bodies and the Special Procedures from UHRI+.'},
   {el:'nav.tabs [data-tab="areas"]', title:'2 · Areas of the plan', html:`The recommendations are grouped by the ten areas that the OHCHR Handbook suggests for a plan; an empty area shows a gap (Chalabi’s comprehensive scope). This is “building tools” from the talk (${slideLink(3)}): no AI model reads the recommendations, the tool only counts the labels that OHCHR already gave them, and every recommendation links to its source.`},
-  {el:'.lede strong', title:'Suggest activities (AI)', html:`Under each recommendation, a model can suggest two or three activities, each with a lead body and an indicator, and the sources it rests on. This is “supporting judgement” (${slideLink(4)}): AI suggests, a person decides. ✓ means the quote was found in the source, ✗ that it was not. Only what you accept goes into the download, and your rating of each activity (Good / Not good) helps our research.`},
+  {el:'.lede strong', title:'Suggest activities (AI)', html:`Under each recommendation, a model can suggest two or three activities, each with a lead body and an indicator, and the sources it rests on. This is “supporting judgement” (${slideLink(4)}): AI suggests, a person decides. ✓ means the quote was found in the source, ✗ that it was not. Rate each activity: Good keeps it for the download, Not good drops it; the ratings also help our research.`},
   {el:'nav.tabs [data-tab="export"]', title:'3 · Download', html:`A Word or CSV file with empty columns for the decisions people make: activities, timeframe, lead bodies, resources and indicators, after Chalabi’s criteria (${slideLink(6)}).`},
   {el:'nav.tabs [data-tab="sort"]', title:'Sort into your plan', html:`Sorting from the talk (${slideLink(3)} and ${slideLink(5)}): paste your plan’s themes and sort one UN document in two ways, A without a model, through the UHRI labels, and B with a model. Where they differ, a person decides.`},
   {el:'#mode-toggle', title:'Advanced view', html:'Shows more: the mechanisms side by side, the mapping of UHRI themes to the Handbook areas (which you can change) and the AI settings, e.g., two models side by side. “How it works” opens this tour again.'}
@@ -629,6 +632,7 @@ function useData(country, recs, source){
   const y0 = Math.min(...years), y1 = Math.max(...years);
   setStatus(`${fmt(recs.length)} records for ${country} (${y0}–${y1}) from ${source}.`);
   openArea = null; sortS = null; $('#sort-work').innerHTML = ''; enableTabs(); renderFilters(); renderAreas(); show('areas');
+  try{ localStorage.setItem('nhrap-compiler-axis-seen', '1'); }catch(e){}
 }
 
 // ---------- selection ----------
@@ -1014,8 +1018,8 @@ const AI = (function(){
     const m = MODELS.find(x=>x.id===s.model);
     const cost = m ? (s.usage.inp*m.inp + s.usage.out*m.out)/1e6 : 0;
     const src = s.sources ? ` · ${s.tools} search(es) in ${['UN', ...(s.servers||[]).filter(x=>x!=='unhrdb').map(x=>x==='hudoc'?'ECtHR':'African system'), ...(s.cons?['constitution']:[])].join(', ')}` : '';
-    return `<div class="sugg"><div class="lab">AI suggestion · <span class="adv">${runLabel(s)} · </span>check before use</div><p class="rate-why"><b>Is it good? Please rate each activity.</b> Your ratings, without your name, show us where AI helps people who prepare action plans and where it fails (research by Magdalena Marynowska and Łukasz Szoszkiewicz). <a href="#" data-about>What we store</a></p><p class="note adv" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><label class="chk"><input type="checkbox" data-pick="${esc(id)}" data-slot="${k}" value="${i}" checked> ${esc(x.activity)}</label><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}<div class="rate" data-id="${esc(id)}" data-slot="${k}" data-i="${i}"><button class="ghost sm" data-rate="good" aria-pressed="false">Good</button><button class="ghost sm" data-rate="bad" aria-pressed="false">Not good</button><span class="thanks" aria-live="polite"></span></div></li>`).join('')}</ol>
-      ${s.sources?'<p class="note legend">✓ the quote was found in the text the search returned (the paragraph number is not checked) · ✗ not found: check the source before using it</p>':''}${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}">Accept selected</button></div></div>`;
+    return `<div class="sugg"><div class="lab">AI suggestion · <span class="adv">${runLabel(s)} · </span>check before use</div><p class="rate-why">Rate each activity: <b>Good</b> keeps it, <b>Not good</b> drops it.</p><p class="note adv" style="margin:0 0 4px">${(s.ms/1000).toFixed(1)} s · ${fmt(s.usage.inp)} in / ${fmt(s.usage.out)} out tokens · about $${cost.toFixed(4)}${src}</p><ol>${s.out.activities.map((x,i)=>`<li><span class="act">${esc(x.activity)}</span><small>Lead body: ${esc(x.lead_body)} · Indicator: ${esc(x.indicator)}</small>${s.sources?groundsHTML(x.grounds):''}<div class="rate" data-id="${esc(id)}" data-slot="${k}" data-i="${i}"><button class="ghost sm" data-rate="good" aria-pressed="false">Good</button><button class="ghost sm" data-rate="bad" aria-pressed="false">Not good</button><span class="thanks" aria-live="polite"></span></div></li>`).join('')}</ol>
+      ${s.sources?'<p class="note legend">✓ the quote was found in the text the search returned (the paragraph number is not checked) · ✗ not found: check the source before using it</p>':''}${s.out.note?`<p class="note">Check: ${esc(s.out.note)}</p>`:''}<div class="row"><button class="primary" data-accept="${esc(id)}" data-slot="${k}" disabled>Add the good ones to the download</button></div><p class="note rate-note">Ratings go, without your name, to the authors’ research on AI in action planning. <a href="#" data-about>What we store</a></p></div>`;
   }
   function errMsg(err){
     const st = err && err.status;
@@ -1085,7 +1089,7 @@ const AI = (function(){
       await runFor(t.dataset.plain, t.dataset.area, [{model:model(), sources:false}], null);
     }else if(t.dataset.accept){
       const id = t.dataset.accept, k = t.dataset.slot, p = pending[id] && pending[id][+k]; if(!p) return;
-      const picks = [...document.querySelectorAll(`[data-pick="${CSS.escape(id)}"][data-slot="${k}"]:checked`)].map(c=>p.out.activities[+c.value]);
+      const picks = p.out.activities.filter((x,i)=>(p.rated||{})[i] === 'good');
       if(!picks.length) return;
       accepted[id] = {activities:picks, model:p.model, sources:!!p.sources, date:new Date().toISOString().slice(0,10)}; saveAcc(); delete pending[id];
       document.getElementById('sugg-'+id).innerHTML = acceptedHTML(id);
@@ -1095,13 +1099,17 @@ const AI = (function(){
       const box = t.closest('.rate'), id = box.dataset.id, p = pending[id] && pending[id][+box.dataset.slot]; if(!p) return;
       box.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed', String(b === t)));
       sendRating(id, p, +box.dataset.i, t.dataset.rate, '');
+      (p.rated = p.rated || {})[+box.dataset.i] = t.dataset.rate;
+      box.closest('li').classList.toggle('dropped', t.dataset.rate === 'bad');
+      const acc = box.closest('.sugg').querySelector('[data-accept]'), n = Object.values(p.rated).filter(v=>v === 'good').length;
+      acc.disabled = !n; acc.textContent = !n ? 'Add the good ones to the download' : n === 1 ? 'Add 1 good activity to the download' : `Add ${n} good activities to the download`;
       const w = box.querySelector('.why');
       if(t.dataset.rate === 'bad' && !w) box.querySelector('.thanks').insertAdjacentHTML('beforebegin', '<span class="why"><input type="text" maxlength="300" placeholder="What is wrong? (optional)" aria-label="What is wrong? (optional)"><button class="ghost sm" data-why-send="1">Send</button></span>');
       if(t.dataset.rate === 'good' && w) w.remove();
-      box.querySelector('.thanks').textContent = 'Thank you';
+      box.querySelector('.thanks').textContent = t.dataset.rate === 'good' ? 'Kept' : 'Dropped';
     }else if(t.dataset.whySend){
       const box = t.closest('.rate'), id = box.dataset.id, p = pending[id] && pending[id][+box.dataset.slot], v = box.querySelector('.why input').value.trim(); if(!p || !v) return;
-      sendRating(id, p, +box.dataset.i, 'bad', v); box.querySelector('.why').remove(); box.querySelector('.thanks').textContent = 'Thank you, noted';
+      sendRating(id, p, +box.dataset.i, 'bad', v); box.querySelector('.why').remove(); box.querySelector('.thanks').textContent = 'Dropped; thank you for the comment';
     }else if(t.hasAttribute('data-about')){
       e.preventDefault(); show('about');
     }else if(t.dataset.unaccept){
@@ -1133,9 +1141,11 @@ $('#detail').addEventListener('click', AI.onClick);
 
 // ---------- the axis from the talk: each way of working leads to the part of the tool that uses it ----------
 { const ax = $('#axis-strip');
-  let saved = null; try{ saved = localStorage.getItem('nhrap-compiler-axis'); }catch(e){}
-  if(saved === 'closed' || (!saved && matchMedia('(max-width: 900px)').matches)) ax.removeAttribute('open');   // on phones it starts folded: one line above the areas
-  ax.addEventListener('toggle', ()=>{ try{ localStorage.setItem('nhrap-compiler-axis', ax.open ? 'open' : 'closed'); }catch(e){} });
+  let saved = null, seen = null; try{ saved = localStorage.getItem('nhrap-compiler-axis'); seen = localStorage.getItem('nhrap-compiler-axis-seen'); }catch(e){}
+  // shown open once on a computer (the first time a State is loaded), then folded to one line; on phones always folded
+  if(saved === 'closed' || (saved !== 'open' && (seen || matchMedia('(max-width: 900px)').matches))) ax.removeAttribute('open');
+  // remember only a person's own choice: browsers also fire 'toggle' when the page opens or folds the strip itself
+  ax.querySelector('summary').addEventListener('click', ()=>setTimeout(()=>{ try{ localStorage.setItem('nhrap-compiler-axis', ax.open ? 'open' : 'closed'); }catch(e){} }, 0));
   ax.addEventListener('click', e=>{
     const b = e.target.closest('[data-axis]'); if(!b) return;
     const k = b.dataset.axis;
