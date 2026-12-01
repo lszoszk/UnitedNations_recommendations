@@ -2,6 +2,8 @@
 
 A preparatory compilation of UN human rights recommendations for a national human rights action plan (NHRAP), built on the [UHRI+](../) data.
 
+Authors: Magdalena Marynowska (University of Warsaw) and Łukasz Szoszkiewicz (Adam Mickiewicz University in Poznań).
+
 Live: <https://lszoszk.github.io/UnitedNations_recommendations/nhrap-compiler/>
 
 ## What it does
