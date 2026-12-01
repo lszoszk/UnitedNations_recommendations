@@ -721,6 +721,10 @@ const AI = (function(){
     const url = c.match(/https?:\/\/\S+/); if(url) return url[0];
     return '';
   }
+  // citation as people read it: without the search ids and bare URLs the model adds for the link
+  function citeText(g){
+    return (g.citation || '').replace(/\s*\((?:doc_id|case_id)\b[^)]*\)/gi, '').replace(/[,;]?\s*https?:\/\/\S+/g, '').replace(/[\s,;]+$/, '') || (g.citation || '');
+  }
 
   // ---------- one run: a model, with or without sources ----------
   async function call(r, areaId, run){
@@ -805,7 +809,7 @@ const AI = (function(){
     if(!gs) return '';
     if(!gs.length) return '<small class="gr none">No source found for this activity.</small>';
     return '<ul class="grounds">'+gs.map(g=>{ const u = linkFor(g);
-      return `<li class="${g.found?'ok':'bad'}"><span class="mark">${g.found?'✓':'✗'}</span> <b>${esc(TYPE[g.source_type]||g.source_type)}</b> · ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(g.citation)}</a>`:esc(g.citation)} <q>${esc(g.quote)}</q>${g.found?'':' <em>quote not found in the retrieved texts</em>'}</li>`; }).join('')+'</ul>';
+      return `<li class="${g.found?'ok':'bad'}"><span class="mark">${g.found?'✓':'✗'}</span> <b>${esc(TYPE[g.source_type]||g.source_type)}</b> · ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(citeText(g))}</a>`:esc(citeText(g))} <q>${esc(g.quote)}</q>${g.found?'':' <em>quote not found in the retrieved texts</em>'}</li>`; }).join('')+'</ul>';
   }
   function runLabel(s){
     const m = MODELS.find(x=>x.id===s.model);
@@ -896,13 +900,13 @@ const AI = (function(){
   function exportCols(id){
     const a = accepted[id]; if(!a) return ['','','',''];
     const tag = ' [AI-suggested]';
-    const cites = a.sources ? a.activities.map(x=>(x.grounds||[]).map(g=>`${g.found?'':'(unverified) '}${g.citation}`).join('; ')).filter(Boolean).join(' | ') : '';
+    const cites = a.sources ? a.activities.map(x=>(x.grounds||[]).map(g=>{ const u = linkFor(g); return `${g.found?'':'(unverified) '}${citeText(g)}${u?' '+u:''}`; }).join('; ')).filter(Boolean).join(' | ') : '';
     return [a.activities.map(x=>x.activity+tag).join('\n'), a.activities.map(x=>x.lead_body).join('\n'), a.activities.map(x=>x.indicator).join('\n'),
       `AI-suggested (${a.model}${a.sources?', with sources':''}), accepted ${a.date}${cites?'; sources: '+cites:''}`];
   }
   const anyAccepted = ids=>ids.some(id=>accepted[id]);
   // _test: used only for local checks of the source helpers
-  return {initUI, onClick, acceptedHTML, exportCols, anyAccepted, _test:{constitutionFor, constitutionSearch, checkGrounds, linkFor}};
+  return {initUI, onClick, acceptedHTML, exportCols, anyAccepted, _test:{constitutionFor, constitutionSearch, checkGrounds, linkFor, citeText}};
 })();
 let REC_BY_ID = {};
 if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__nhrapTest = AI._test;   // local checks only
