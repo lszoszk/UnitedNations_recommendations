@@ -26,6 +26,10 @@ The page opens in a simple view for people who prepare national plans but have n
 - "Constitutional & legislative framework" and "Legal & institutional reform", which UHRI attaches to almost any recommendation to legislate or reform;
 - "Reservations", which in the current UHRI+ export also appears on many recommendations that do not concern reservations to treaties (under review).
 
+## Tour for first-time visitors
+
+On the first visit a six-step tour shows the three steps, the AI button and the advanced view, and links each step to the slides of the talk in Valencia (<https://lszoszk.github.io/talks/nhrap-valencia-2026/>). "How it works" in the header opens it again; `?notour` skips it.
+
 ## Optional "AI suggests" step
 
 For one recommendation at a time, a Claude model (Sonnet 5.5 or Haiku 5.5, or both side by side) proposes two or three implementing activities, each with a lead body named by its function and an output indicator. Suggestions are marked as AI-generated; only what a person accepts goes into the export, tagged "[AI-suggested]".
@@ -48,6 +52,10 @@ With "Use additional sources", the model first searches:
 The MCP servers are called by Anthropic's API (MCP connector, beta `mcp-client-2025-11-20`). Each activity lists one to three grounds with a citation and a quote of at most 30 words. If the search fails, the tool offers to try again without sources. The tool checks every quote against the texts the searches returned and marks it ✓ (found) or ✗ (not found). Unverified citations are marked "(unverified)" in the export.
 
 The side-by-side comparison runs either the two models or the same model with and without sources.
+
+### Ratings
+
+Under each suggested activity, people can click "Good" or "Not good" and, after "Not good", add a short comment. The page explains why it asks (research on where AI suggestions help in preparing action plans and where they fail) and the About tab lists what is stored. Each rating is a GET request to the UHRI+ API (`/api/data/health?nhrap_fb=1&...`) with the recommendation's identifier and symbol, the State, the area, the model, whether sources were used, the rated activity, the number of grounds (and of grounds found) and the comment, so it is recorded in the server's access log. No name is asked for; the log also holds the IP address, which the extraction script does not copy. Nothing is sent from a local copy (`localhost`). In the comparison views each column has its own suggestion id, so ratings of the two columns for the same recommendation can be paired.
 
 ## Limitations
 
