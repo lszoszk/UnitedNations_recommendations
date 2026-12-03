@@ -71,7 +71,7 @@ With "Use additional sources", the model first searches:
 - UN human rights texts, above all General Comments, through the UN Human Rights Database MCP server (`/unhrdb-mcp-rpc/mcp`);
 - views of the UN treaty bodies on individual communications concerning the State, through the same server (scope `jur`);
 - the State's constitution in force, through the Constitute Project API (searched by the browser; CC BY-NC);
-- for Council of Europe States, the case law of the European Court of Human Rights (HUDOC Researcher, `/echr-api/mcp`); for African Union States, the African human rights system (Banjul Researcher, `/banjul-mcp/mcp`).
+- for Council of Europe States, the case law of the European Court of Human Rights (HUDOC Researcher, `/echr-api/mcp`); for African Union States, the African human rights system (African Charter Researcher, `/banjul-mcp/mcp`).
 
 The MCP servers are called by Anthropic's API (MCP connector, beta `mcp-client-2025-11-20`). Each activity lists one to three grounds with a citation and a quote of at most 30 words. If the search fails, the tool offers to try again without sources. The tool checks every quote against the texts the searches returned and marks it ✓ (found) or ✗ (not found). Unverified citations are marked "(unverified)" in the export.
 
