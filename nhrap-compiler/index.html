@@ -602,7 +602,8 @@ async function getJSON(path, ms){
 async function initCountries(){
   try{
     const f = await getJSON('/api/data/facets', 12000);
-    COUNTRIES = f.countries || [];
+    // UHRI+ also lists 16 two-letter codes (e.g. "AL", "FI") from a few lists of issues; they hold no recommendations
+    COUNTRIES = (f.countries || []).filter(c=>!/^[A-Z]{2,3}$/.test(c));
     $('#countries').innerHTML = COUNTRIES.map(c=>`<option value="${esc(c)}"></option>`).join('');
     $('#country').placeholder = 'Type a State, e.g. Spain';
   }catch(e){
