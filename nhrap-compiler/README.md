@@ -17,7 +17,11 @@ The compilation uses no AI model: the tool counts and groups the labels that UHR
 
 ## The axis from the talk
 
-Above the areas, a strip shows the five ways of dividing work between AI and people from the talk in Valencia (slide 3) and where each appears in the tool: generating a draft (not offered), supporting judgement ("Suggest activities (AI)"), sorting ("Sort into your plan"), building tools (the areas and the download, without a model reading the recommendations) and human only (the empty columns of the download and the choice of priorities). Its buttons lead to those parts. It is shown open the first time a State is loaded on a computer and folded to one line afterwards and on phones; a person's own choice to open or fold it is remembered.
+Above the areas, a strip shows the five ways of dividing work between AI and people from the talk in Valencia (slide 3) and where each appears in the tool: generating a draft (not offered), supporting judgement ("Suggest activities (AI)"), sorting ("Sort into your plan"), building tools (the areas and the download, without a model reading the recommendations) and human only (the empty columns of the download and the choice of priorities). Its buttons lead to those parts. The same strip opens the "Sort into your plan" tab, there with "You are here" on sorting. It is shown open the first time a State is loaded on a computer and folded to one line afterwards and on phones; a person's own choice to open or fold it is remembered.
+
+## Layout
+
+The page follows the system's light or dark setting. The footer with the authors stays at the bottom of the screen; on phones it keeps only the names and the link to UHRI+.
 
 ## Simple and advanced view
 
