@@ -17,11 +17,26 @@
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --serif:"Instrument Serif","Times New Roman",serif;
   --ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+
+  --field:#fff; --btn:var(--accent); --ok:#2e6b3a; --ok-bg:#e3efe5; --warn:#7a5a12; --warn-bg:#f6ecd5;
+  color-scheme:light;
+}
+/* dark mode follows the system setting */
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#151514; --card:#1F1E1C; --ink:#ECEAE4; --dim:#ADA99F; --dimmer:#97938A; --line:rgba(236,234,228,.17);
+    --accent:oklch(0.74 0.13 27); --accent-soft:oklch(0.74 0.13 27 / .16); --btn:oklch(0.52 0.17 27);
+    --upr:#3f73a8; --tb:oklch(0.52 0.17 27); --sp:#857432;
+    --field:#2A2926; --ok:#86c991; --ok-bg:rgba(134,201,145,.16); --warn:#e2c477; --warn-bg:rgba(226,196,119,.16);
+    color-scheme:dark;
+  }
+  body.advanced #mode-toggle{background:var(--ink);color:var(--paper)}
+  #tour-hl{box-shadow:0 0 0 9999px rgba(0,0,0,.6)}
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--ui)}
 a{color:var(--accent)}
-.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 96px}   /* bottom room for the fixed footer */
 header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
 .kicker{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
 h1{font:400 44px/1.05 var(--serif);margin:6px 0 6px}
@@ -39,8 +54,8 @@ h3{font:600 15px var(--ui);margin:0 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 label.f{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:4px}
-select,input[type=file]{font:15px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);max-width:100%}
-button.primary{font:600 14px var(--ui);background:var(--accent);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
+select,input[type=file]{font:15px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);max-width:100%}
+button.primary{font:600 14px var(--ui);background:var(--btn);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
 button.ghost{font:500 13px var(--ui);background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 12px;border-radius:8px;cursor:pointer}
 button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .status{font:13px var(--mono);color:var(--dim);margin-top:10px;min-height:1.4em}
@@ -85,7 +100,7 @@ button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{ou
 .rec .meta .mech{color:#fff;border-radius:4px;padding:1px 6px}
 .rec .txt{margin:6px 0 6px}
 .chips{display:flex;gap:5px;flex-wrap:wrap}
-.chip{font:11.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--dim);background:#fff}
+.chip{font:11.5px var(--mono);border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--dim);background:var(--field)}
 .chip.hit{border-color:var(--accent);color:var(--accent)}
 table.mx{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
 table.mx th,table.mx td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
@@ -97,11 +112,12 @@ table.mx td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .mapwrap{max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
 .mapwrap select{font-size:13.5px;padding:4px 6px}
 .badge{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--accent-soft);color:var(--accent);padding:3px 8px;border-radius:999px}
-footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--dim)}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px max(20px, calc((100vw - 1180px) / 2 + 20px));background:var(--paper);border-top:1px solid var(--line);font-size:12.5px;line-height:1.4;color:var(--dim)}
+@media (max-width:600px){footer .fx{display:none}}   /* on phones the fixed footer keeps two lines; affiliations are in About */
 .more{margin-top:10px}
 .ai-row{margin-top:6px}
 .ai-btn{font:500 12px var(--mono);padding:4px 10px}
-.sugg{margin-top:8px;border:1px dashed var(--accent);border-radius:10px;padding:10px 12px;background:#fff}
+.sugg{margin-top:8px;border:1px dashed var(--accent);border-radius:10px;padding:10px 12px;background:var(--field)}
 .sugg.ok{border-style:solid;border-color:var(--line);background:var(--accent-soft)}
 .sugg .lab{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .sugg ol{margin:4px 0 6px;padding-left:20px}
@@ -111,8 +127,8 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-si
 .sugg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 body:not(.advanced) .adv{display:none !important}
 .sugg .legend{margin:2px 0 8px;font-size:12.5px;color:var(--dim)}
-#sort-themes{width:100%;font:14px/1.45 var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;resize:vertical}
-#sort-doc{font:14px var(--ui);padding:7px 8px;width:100%;margin-bottom:6px;background:#fff;border:1px solid var(--line);border-radius:8px}
+#sort-themes{width:100%;font:14px/1.45 var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);resize:vertical}
+#sort-doc{font:14px var(--ui);padding:7px 8px;width:100%;margin-bottom:6px;background:var(--field);border:1px solid var(--line);border-radius:8px}
 .sortsetup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 @media (max-width:820px){.sortsetup{grid-template-columns:minmax(0,1fr)}}
 .sortthemes-row{justify-content:space-between;margin-top:6px}
@@ -125,8 +141,8 @@ body:not(.advanced) .adv{display:none !important}
 .sortres select{font:13px var(--ui)}
 .sortsum{font-size:14.5px;margin:4px 0 8px}
 .st{font:500 11px var(--mono);padding:2px 7px;border-radius:10px;white-space:nowrap}
-.st.same{background:#e3efe5;color:#2e6b3a}
-.st.partly{background:#f6ecd5;color:#7a5a12}
+.st.same{background:var(--ok-bg);color:var(--ok)}
+.st.partly{background:var(--warn-bg);color:var(--warn)}
 .st.different{background:var(--accent-soft);color:var(--accent)}
 .dim{color:var(--dim)}
 label.filebtn{font:500 13px var(--ui);border:1px solid var(--line);padding:8px 12px;border-radius:8px;cursor:pointer}
@@ -138,10 +154,10 @@ label.filebtn input{display:none}
 .rate{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0 2px}
 button.ghost.sm{padding:3px 10px;font-size:12px}
 .rate [data-rate="good"][aria-pressed="true"]{background:#2e6b3a;color:#fff;border-color:#2e6b3a}
-.rate [data-rate="bad"][aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.rate [data-rate="bad"][aria-pressed="true"]{background:var(--btn);color:#fff;border-color:var(--btn)}
 .rate .thanks{font-size:12px;color:var(--dim)}
 .rate .why{display:inline-flex;gap:6px}
-.rate .why input{font:13px var(--ui);padding:3px 8px;border:1px solid var(--line);border-radius:6px;min-width:220px;background:#fff}
+.rate .why input{font:13px var(--ui);padding:3px 8px;border:1px solid var(--line);border-radius:6px;min-width:220px;background:var(--field)}
 #tour-hl{position:fixed;z-index:60;border-radius:10px;box-shadow:0 0 0 9999px rgba(15,15,16,.45);pointer-events:none}
 #tour-pop{position:fixed;z-index:61;width:min(380px,calc(100vw - 16px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
 #tour-pop h3{font:400 23px/1.15 var(--serif);margin:2px 0 8px}
@@ -177,7 +193,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
 .grounds{list-style:none;margin:4px 0 2px;padding:0}
 .grounds li{font-size:12.5px;line-height:1.4;margin:2px 0;color:var(--dim)}
 .grounds li .mark{font-weight:700}
-.grounds li.ok .mark{color:#2e7d32}
+.grounds li.ok .mark{color:var(--ok)}
 .grounds li.bad .mark,.grounds li.bad em{color:var(--accent)}
 .grounds q{font-style:italic}
 .gr.none{color:var(--dim);font-style:italic}
@@ -216,7 +232,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
     <div class="card">
       <label class="f" for="country">Type or pick a State</label>
       <div class="row">
-        <input id="country" list="countries" placeholder="Loading the list of States…" autocomplete="off" spellcheck="false" style="font:15px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:260px">
+        <input id="country" list="countries" placeholder="Loading the list of States…" autocomplete="off" spellcheck="false" style="font:15px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);min-width:260px">
         <datalist id="countries"></datalist>
         <button class="primary" id="load">Show recommendations</button>
       </div>
@@ -340,7 +356,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
       <h3>Your Anthropic API key</h3>
       <label class="f" for="ai-key">API key</label>
       <div class="row">
-        <input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" style="font:14px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:280px">
+        <input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" style="font:14px var(--mono);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);min-width:280px">
         <button class="ghost" id="ai-forget">Forget key</button>
       </div>
       <label class="chk" style="margin-top:8px"><input type="checkbox" id="ai-remember">Remember the key in this browser tab until it is closed</label>
@@ -392,7 +408,7 @@ body.advanced #mode-toggle{background:var(--ink);color:var(--paper);border-color
   </div>
 </section>
 
-<footer>NHRAP Evidence Compiler · authors: <a href="https://lszoszk.github.io/" target="_blank" rel="noopener">Łukasz Szoszkiewicz</a> (Adam Mickiewicz University in Poznań) and Magdalena Marynowska (University of Warsaw) · part of <a href="../">UHRI+</a> · data: OHCHR Universal Human Rights Index</footer>
+<footer>NHRAP Evidence Compiler · authors: <a href="https://lszoszk.github.io/" target="_blank" rel="noopener">Łukasz Szoszkiewicz</a><span class="fx"> (Adam Mickiewicz University in Poznań)</span> and Magdalena Marynowska<span class="fx"> (University of Warsaw)</span> · part of <a href="../">UHRI+</a><span class="fx"> · data: OHCHR Universal Human Rights Index</span></footer>
 </div>
 
 <script>
@@ -1079,7 +1095,7 @@ const AI = (function(){
   }
   function accessHTML(id, area, msg){
     return `<div class="sugg"><div class="lab">AI suggestions</div><p class="note" style="margin:0 0 6px">An AI model can suggest two or three implementing activities for this recommendation, with the sources they rest on. To start, enter the workshop code you received, or your own Anthropic API key.</p>
-      <div class="row"><input type="password" class="ai-code" autocomplete="off" spellcheck="false" placeholder="Workshop code or API key" aria-label="Workshop code or API key" style="font:14px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:220px">
+      <div class="row"><input type="password" class="ai-code" autocomplete="off" spellcheck="false" placeholder="Workshop code or API key" aria-label="Workshop code or API key" style="font:14px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);min-width:220px">
       <button class="primary" data-code="${esc(id)}" data-area="${area}">Continue</button></div>${msg?`<p class="err">${esc(msg)}</p>`:''}</div>`;
   }
   async function runFor(id, area, runs, t){
@@ -1253,21 +1269,34 @@ $('#recur').addEventListener('click', e=>{ const b = e.target.closest('[data-rec
   let saved = null, seen = null; try{ saved = localStorage.getItem('nhrap-compiler-axis'); seen = localStorage.getItem('nhrap-compiler-axis-seen'); }catch(e){}
   // shown open once on a computer (the first time a State is loaded), then folded to one line; on phones always folded
   if(saved === 'closed' || (saved !== 'open' && (seen || matchMedia('(max-width: 900px)').matches))) ax.removeAttribute('open');
-  // remember only a person's own choice: browsers also fire 'toggle' when the page opens or folds the strip itself
-  ax.querySelector('summary').addEventListener('click', ()=>setTimeout(()=>{ try{ localStorage.setItem('nhrap-compiler-axis', ax.open ? 'open' : 'closed'); }catch(e){} }, 0));
-  ax.addEventListener('click', e=>{
-    const b = e.target.closest('[data-axis]'); if(!b) return;
-    const k = b.dataset.axis;
-    if(k === 'sort') show('sort');
-    else if(k === 'download') show('export');
-    else if(k === 'judgement'){
-      const g = byArea(selected()), best = AREAS.filter(a=>a.id!=='X').sort((x,y)=>g[y.id].length-g[x.id].length)[0];
-      if(!best || !g[best.id].length) return;
-      openArea = best.id; renderAreas();
-      const btn = document.querySelector('#detail .ai-btn'); if(!btn) return;
-      btn.scrollIntoView({block:'center'}); btn.focus({preventScroll:true});
-      btn.classList.add('pulse'); setTimeout(()=>btn.classList.remove('pulse'), 2600);
-    }
+  // the same strip in "Sort into your plan", with "You are here" on Sorting
+  const ax2 = ax.cloneNode(true); ax2.id = 'axis-strip-sort';
+  const cells = ax2.querySelectorAll('.axis-cell');   // draft, judgement, sorting, building tools, human only
+  cells[3].classList.remove('here'); cells[3].querySelector('.you').outerHTML = '<button class="ghost sm" data-axis="areas">Open the areas</button>';
+  cells[2].classList.add('here'); cells[2].querySelector('[data-axis]').outerHTML = '<span class="you">You are here</span>';
+  $('#tab-sort h2').insertAdjacentElement('afterend', ax2);
+  [ax, ax2].forEach(strip=>{
+    // remember only a person's own choice: browsers also fire 'toggle' when the page opens or folds the strip itself
+    strip.querySelector('summary').addEventListener('click', ()=>setTimeout(()=>{
+      [ax, ax2].forEach(o=>{ if(o !== strip) o.open = strip.open; });
+      try{ localStorage.setItem('nhrap-compiler-axis', strip.open ? 'open' : 'closed'); }catch(e){} }, 0));
+    strip.addEventListener('click', e=>{
+      const b = e.target.closest('[data-axis]'); if(!b) return;
+      const k = b.dataset.axis;
+      if(k === 'sort') show('sort');
+      else if(k === 'download') show('export');
+      else if(k === 'areas') show('areas');
+      else if(k === 'judgement'){
+        if(!state.recs.length) return;
+        show('areas');
+        const g = byArea(selected()), best = AREAS.filter(a=>a.id!=='X').sort((x,y)=>g[y.id].length-g[x.id].length)[0];
+        if(!best || !g[best.id].length) return;
+        openArea = best.id; renderAreas();
+        const btn = document.querySelector('#detail .ai-btn'); if(!btn) return;
+        btn.scrollIntoView({block:'center'}); btn.focus({preventScroll:true});
+        btn.classList.add('pulse'); setTimeout(()=>btn.classList.remove('pulse'), 2600);
+      }
+    });
   });
 }
 
@@ -1336,7 +1365,7 @@ function renderSortB(){
 }
 function sortAccess(msg){
   $('#sort-b-body').innerHTML = `<p class="note" style="margin:0 0 6px">To start, enter the workshop code you received, or your own Anthropic API key.</p>
-    <div class="row"><input type="password" class="ai-code" id="sort-code" autocomplete="off" spellcheck="false" placeholder="Workshop code or API key" aria-label="Workshop code or API key" style="font:14px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:200px">
+    <div class="row"><input type="password" class="ai-code" id="sort-code" autocomplete="off" spellcheck="false" placeholder="Workshop code or API key" aria-label="Workshop code or API key" style="font:14px var(--ui);padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field);min-width:200px">
     <button class="primary" id="sort-code-go">Continue</button></div>${msg?`<p class="err">${esc(msg)}</p>`:''}`;
   $('#sort-code').focus();
 }
