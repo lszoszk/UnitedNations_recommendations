@@ -12,7 +12,8 @@
  *   API_BASE=https://… node scripts/update-counts.mjs
  *
  * WHAT IT UPDATES
- *   • cleaned total    (e.g. 267,537) — from /api/data/facets#total_records
+ *   • cleaned total    (e.g. 267,537) — from /api/data/facets#total_by_source.ohchr
+ *                       (falls back to total_records before other sources existed)
  *   • raw total        (e.g. 267,548) — cleaned + artefacts_dropped (sentinel)
  *   All format variants: "267,537" · "267537" · "267 548" (space-sep)
  *   • dataset version  (e.g. v2026.09) — set to vYYYY.MM of the day the data
@@ -80,7 +81,11 @@ async function main() {
   // 2. Fetch live total_records from API
   console.log(`Fetching ${API_BASE}/api/data/facets …`);
   const facets = await httpsGet(`${API_BASE}/api/data/facets`);
-  const NEW_CLEANED = facets.total_records;
+  /* The hardcoded counts describe the OHCHR UHRI export (e.g. "the raw OHCHR
+     export carries 280,500 records"), so they follow the OHCHR share once the
+     API serves other sources too (total_by_source; bayefsky.com records of
+     1986–2006). The live counters in the page show the total with the split. */
+  const NEW_CLEANED = facets.total_by_source?.ohchr ?? facets.total_records;
   if (!Number.isInteger(NEW_CLEANED) || NEW_CLEANED < 100_000) {
     throw new Error(`Unexpected total_records value: ${JSON.stringify(NEW_CLEANED)}`);
   }

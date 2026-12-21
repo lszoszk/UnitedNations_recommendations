@@ -174,7 +174,8 @@ function _renderSearchItem(rec, idx, kw) {
   const typeLower = String(typeRaw||'').toLowerCase();
   const typeClass = typeLower.includes('recommend') ? 'rec' : (typeLower.includes('observ') ? 'obs' : '');
   const typeLabel = (typeRaw && typeRaw !== '—') ? typeRaw : '';
-  const symbol = rec.Symbol || '';
+  // bayefsky.com records: the exact pinpoint ("A/52/40, para. 159") rather than the extract's range.
+  const symbol = rec.Citation || rec.Symbol || '';
   const isLong = fullTxt.length > 520;
   // Prefer the FTS5 server snippet when the backend produced one (boolean /
   // wildcard / stemmed matches that the client-side substring highlighter
@@ -217,6 +218,7 @@ function _renderSearchItem(rec, idx, kw) {
       <span class="yr">${sanitize(yr || '—')}</span>
       <span class="country" title="${sanitize(country)}">${sanitize(country)}</span>
       <span class="body" title="Recommending body">${sanitize(body || '—')}</span>
+      ${isOtherSource(rec) ? `<span class="src-tag" title="Text from bayefsky.com (state of November 2012), not from the OHCHR UHRI; automatic tags${rec.StateAsReported ? ' · State in the document: ' + sanitize(rec.StateAsReported) : ''}">${sanitize(sourceLabel(recordSource(rec)))}</span>` : ''}
       ${typeLabel ? `<span class="type ${typeClass}" title="Annotation type">${sanitize(typeLabel)}</span>` : ''}
       ${symbol ? `<span class="sym" title="UN document symbol — cite this">${sanitize(symbol)}</span>` : ''}
       ${kwCount ? `<span class="kw" title="${kwCount} keyword match${kwCount!==1?'es':''}">${kwCount}× "${sanitize(kw)}"</span>` : ''}

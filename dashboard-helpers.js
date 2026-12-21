@@ -209,11 +209,53 @@ function cleanCountryName(s) {
    filters intersect with the focused entity.
    ========================================================================= */
 
+/* =========================================================================
+   RECORD SOURCES — most records come from the OHCHR UHRI export ("ohchr");
+   the treaty-body concluding observations of 1986–2006 come from
+   bayefsky.com ("bayefsky", text as of November 2012). Those records carry
+   Citation / ReportSymbol / SourceUrl / StateAsReported, and their themes,
+   SDGs and groups are automatic (TagsOrigin "automatic"), not OHCHR's.
+   ========================================================================= */
+const SOURCE_LABELS = { ohchr: 'OHCHR UHRI', bayefsky: 'bayefsky.com' };
+
+function recordSource(r) { return (r && r.Source) || 'ohchr'; }
+function isOtherSource(r) { return recordSource(r) !== 'ohchr'; }
+function sourceLabel(key) { return SOURCE_LABELS[key] || key; }
+
+/* "Serbia" + "(as: Federal Republic of Yugoslavia)" when the document names
+   a predecessor State. */
+function stateAsReportedHtml(r) {
+  return r && r.StateAsReported
+    ? ` <span class="as-rep" title="Name of the State in the document">(as: ${sanitize(r.StateAsReported)})</span>` : '';
+}
+
+/* One-line provenance note for records of other sources; '' for OHCHR. */
+function sourceNoteHtml(r) {
+  if (!isOtherSource(r)) return '';
+  const link = r.SourceUrl
+    ? ` <a href="${sanitize(r.SourceUrl)}" target="_blank" rel="noopener">source file</a>` : '';
+  const tags = r.TagsOrigin === 'automatic'
+    ? ' Themes, SDGs and groups are automatic (carried over from similar UHRI records).' : '';
+  return `<div class="src-note">Text from <strong>${sanitize(sourceLabel(recordSource(r)))}</strong>
+    (A.&nbsp;F.&nbsp;Bayefsky, state of November 2012), not from the OHCHR UHRI.${tags}${link}</div>`;
+}
+
+/* "321,232 records · 280,489 OHCHR UHRI + 40,743 bayefsky.com" — the split
+   only when more than one source is in the count. */
+function sourceSplitText(bySource) {
+  const keys = Object.keys(bySource || {}).filter(k => bySource[k]);
+  if (keys.length < 2) return '';
+  const order = ['ohchr', 'bayefsky'];
+  keys.sort((a, b) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
+  return keys.map(k => `${fmt(bySource[k])} ${sourceLabel(k)}`).join(' + ');
+}
+
 function emptyFilters() {
   return {
     kw: '', country: new Set(), body: new Set(), theme: new Set(), group: new Set(),
     region: new Set(), sdg: new Set(), sdgExact: new Set(), type: new Set(), yearA: null, yearB: null,
     themesMatch: 'any', groupsMatch: 'any',
+    source: '',   // '' = every source; 'ohchr' | 'bayefsky' narrows to one
     // Preserve the user's current dataset choice across "clear all" /
     // saved-view loads — raw mode should not silently revert to cleaned
     // just because filters got wiped. Falls back to 'cleaned' on first call

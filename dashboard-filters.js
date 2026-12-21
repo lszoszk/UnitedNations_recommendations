@@ -29,6 +29,7 @@ function renderActiveFilters() {
     }
   }
 
+  if (f.source && f.dataset !== 'raw') push('source', 'Source', sourceLabel(f.source), () => { f.source = ''; });
   for (const c of f.country) push('country', 'Country', c, () => f.country.delete(c));
   const bodyFamilies = mechanismFamilySelectionInfo();
   bodyFamilies.families.forEach(fam => {
@@ -256,6 +257,7 @@ async function refreshHitCount() {
     const p = r.total_records / totalAll;
     $('#hitBar').style.width = (p * 100) + '%';
     $('#hitPct').textContent = pct(p);
+    renderSourceSplit(r.total_by_source);
     el.classList.remove('fr-loading');
     renderKwSyns(r.search_expansions || []);
     /* Re-render scope banner so its count refreshes once the hit-count
@@ -271,4 +273,35 @@ async function refreshHitCount() {
     $('#hitPct').textContent = 'count unavailable';
     el.classList.remove('fr-loading');
   }
+}
+
+/* Source split under the hit counter and the source picker beside it. Both
+   stay hidden while the data holds one source (the OHCHR export alone) and in
+   the Original view, which is the OHCHR export by definition. */
+function renderSourceSplit(bySource) {
+  const box = $('#hitSrc'), pick = $('#srcPick');
+  if (!box || !pick) return;
+  const multi = Object.keys(state.facets?.total_by_source || {}).length > 1;
+  const raw = state.filters.dataset === 'raw';
+  const split = sourceSplitText(bySource);
+  box.textContent = split;
+  box.hidden = !split || raw;
+  pick.hidden = !multi || raw;
+  pick.querySelectorAll('button').forEach(b =>
+    b.classList.toggle('on', (b.dataset.src || '') === (state.filters.source || '')));
+}
+
+function initSourcePicker() {
+  const pick = $('#srcPick');
+  if (!pick || pick.dataset.wired === '1') return;
+  pick.dataset.wired = '1';
+  pick.addEventListener('click', e => {
+    const b = e.target.closest('button[data-src]');
+    if (!b) return;
+    const next = b.dataset.src || '';
+    if (next === (state.filters.source || '')) return;
+    state.filters.source = next;
+    if (typeof trackEvent === 'function') trackEvent('source_filter', { to: next || 'all' });
+    onFiltersChanged();
+  });
 }

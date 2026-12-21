@@ -33,6 +33,7 @@ function _pushUrlState() {
   if (f.sdg.size) p.set('sdg', Array.from(f.sdg).join(','));
   if (_sdgExactValues(f).length) p.set('sdgx', _sdgExactValues(f).sort().join('|'));
   if (f.type.size) p.set('type', Array.from(f.type).join(','));
+  if (f.source) p.set('src', f.source);
   if (f.themesMatch === 'all') p.set('tm', 'all');
   if (f.groupsMatch === 'all') p.set('gm', 'all');
   if (f.yearA && state.facets && f.yearA !== state.facets.min_year) p.set('y1', f.yearA);
@@ -157,6 +158,7 @@ function _restoreUrlState(hash = location.hash.slice(1)) {
     if (raw) f.sdgExact.add(raw);
   });
   if (p.get('type')) p.get('type').split(',').forEach(v => f.type.add(v));
+  if (['ohchr', 'bayefsky'].includes(p.get('src'))) f.source = p.get('src');
   if (p.get('tm') === 'all') f.themesMatch = 'all';
   if (p.get('gm') === 'all') f.groupsMatch = 'all';
   if (p.get('y1')) f.yearA = Number(p.get('y1'));

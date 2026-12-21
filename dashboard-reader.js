@@ -44,7 +44,13 @@ function _citeBaseFields(r) {
   const theme = (r.Themes || [])[0] || '';
   // Never fall back to AnnotationId — an internal UUID printed as a "UN Doc."
   // symbol is a fabricated-looking citation. Empty symbol is handled below.
-  const symbol = (r.Symbol || '').trim();
+  /* Records of other sources (bayefsky.com) carry the document symbol in
+     ReportSymbol ("A/57/40 (Vol. I)") and the full pinpoint in Citation
+     ("A/57/40 (Vol. I), para. 80 (4)"); Symbol there names the whole
+     extract ("A/52/40, paras. 147–170") and is not what gets cited. */
+  const symbol = (r.ReportSymbol || r.Symbol || '').trim();
+  const citePin = r.Citation && symbol && r.Citation.startsWith(symbol)
+    ? (r.Citation.slice(symbol.length).match(/^,\s*paras?\.\s*(.+)$/) || [])[1] || '' : '';
   const txt = (r.TextPlainCleaned || r.Text || '').trim();
   // Pinpoint: treaty-body / Special-Procedure paragraphs begin "23. The
   // Committee…"; UPR uses a compound "129.106 …" (session.recommendation) or a
@@ -52,7 +58,7 @@ function _citeBaseFields(r) {
   // only when it's clearly a leading enumerator (followed by a capitalised
   // word or quote), so "18 years of age…" doesn't become a paragraph number.
   const pm = txt.match(/^\s*(\d{1,3}(?:\.\d{1,3})+|\d{1,3})\.?\s+(?=[A-Z“"(])/);
-  const para = pm ? pm[1] : '';
+  const para = citePin || (pm ? pm[1] : '');
   // Title: a section heading if present, else the annotation type — never a
   // truncated sentence (which reads as a fake work title and is not how UN
   // documents are cited). Country is appended by each formatter.
@@ -62,7 +68,9 @@ function _citeBaseFields(r) {
   const title = sections[0] || typeLabel || fullBody || 'UN human-rights record';
   // Primary URL = the authoritative UN document (undocs.org resolves by symbol
   // and redirects to docs.un.org). The dashboard deep-link is only a fallback.
-  const sourceUrl = symbol ? 'https://undocs.org/' + encodeURI(symbol) : '';
+  // undocs.org resolves the plain symbol; a volume or part suffix is dropped for the link.
+  const linkSymbol = symbol.replace(/\s*\((?:Vol|Part)\.?\s+[IVX]+\)\s*$/i, '');
+  const sourceUrl = linkSymbol ? 'https://undocs.org/' + encodeURI(linkSymbol) : '';
   const shareUrl = location.origin + location.pathname + '#sel=' + encodeURIComponent(r.AnnotationId || '');
   return { yr, country, body, fullBody, theme, symbol, para, title, sourceUrl, shareUrl, id: r.AnnotationId || '' };
 }
@@ -108,7 +116,7 @@ function citeBibTeX(r) {
   year         = {${esc(f.yr)}},
   howpublished = {${f.symbol ? 'UN Doc. ' + esc(f.symbol) + (f.para ? ', para. ' + f.para : '') : 'United Nations document'}},
   ${f.country ? `addendum     = {${esc(f.country)}},\n  ` : ''}url          = {${_citeUrl(f)}},
-  note         = {Retrieved via UHRI+ dashboard; UHRI annotation ${esc(f.id)}},
+  note         = {Retrieved via UHRI+ dashboard; ${f.id.startsWith('bayefsky-') ? 'text from bayefsky.com (state of November 2012), record ' : 'UHRI annotation '}${esc(f.id)}},
 }`;
 }
 
@@ -126,7 +134,7 @@ function citeRIS(r) {
     f.para ? 'SP  - ' + f.para : '',
     f.country ? 'CY  - ' + f.country : '',
     'UR  - ' + _citeUrl(f),
-    'N1  - UHRI annotation ' + f.id,
+    'N1  - ' + (f.id.startsWith('bayefsky-') ? 'Text from bayefsky.com (state of November 2012), record ' : 'UHRI annotation ') + f.id,
     'ER  - ',
   ].filter(Boolean).join('\n');
 }
@@ -280,10 +288,11 @@ function renderDrawer() {
          with the UUID and a 38px year — neither says anything a reader needs
          before the text, and the symbol is what actually gets cited. -->
     <header class="dr-head">
-      <h3 class="dr-title">${sanitize(country)}</h3>
+      <h3 class="dr-title">${sanitize(country)}${stateAsReportedHtml(r)}</h3>
       <div class="dr-byline">
-        <span class="b">${sanitize(body)}</span><span class="sep">·</span><span class="sym">${sanitize(r.Symbol || '—')}</span><span class="sep">·</span><span>${sanitize(yr || '—')}</span><span class="sep">·</span><span>${sanitize(type)}</span>
+        <span class="b">${sanitize(body)}</span><span class="sep">·</span><span class="sym">${sanitize(r.Citation || r.Symbol || '—')}</span><span class="sep">·</span><span>${sanitize(yr || '—')}</span><span class="sep">·</span><span>${sanitize(type)}</span>
       </div>
+      ${sourceNoteHtml(r)}
     </header>
     <!-- Four choices, in order of use: cite, keep, read, everything else.
          Pin-for-compare, report and the record id are real but rare, so
@@ -546,8 +555,9 @@ function openReader(r) {
     ${kwCount ? `<div class="rd-kw-hint"><kbd>${sanitize(kw)}</kbd> highlighted — matched ${kwCount}× in this record</div>` : ''}
     <div class="rd-body">${highlightKeyword(txt, kw)}</div>
     <dl class="rd-meta">
-      <div><dt class="k">Symbol</dt><dd class="v">${sanitize(r.Symbol || '—')}</dd></div>
-      <div><dt class="k">Country</dt><dd class="v">${sanitize(country)} · ${sanitize((r.Regions || [])[0] || '')}</dd></div>
+      <div><dt class="k">Symbol</dt><dd class="v">${sanitize(r.Citation || r.Symbol || '—')}</dd></div>
+      <div><dt class="k">Country</dt><dd class="v">${sanitize(country)}${stateAsReportedHtml(r)} · ${sanitize((r.Regions || [])[0] || '')}</dd></div>
+      ${isOtherSource(r) ? `<div><dt class="k">Source</dt><dd class="v">${sourceNoteHtml(r)}</dd></div>` : ''}
       <div><dt class="k">Themes</dt><dd class="v">${sanitize(themes.join(', ') || '—')}</dd></div>
       <div><dt class="k">Concerned groups</dt><dd class="v">${sanitize((r.AffectedPersons || []).join(', ') || '—')}</dd></div>
       <div><dt class="k">Type</dt><dd class="v">${sanitize(type)}</dd></div>
