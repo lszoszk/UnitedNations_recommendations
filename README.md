@@ -4,10 +4,14 @@
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg)](LICENSE)
 [![Dataset: Hugging Face](https://img.shields.io/badge/dataset-Hugging%20Face-yellow.svg)](https://huggingface.co/datasets/lszoszk/uhri-recommendations)
 
-Static, zero-build dashboard for searching and analysing **280,489** cleaned
+Static, zero-build dashboard for searching and analysing **321,232**
 country-specific UN human-rights observations and recommendations (Treaty
-Bodies, Universal Periodic Review, Special Procedures, 2006–2026), built on
-the OHCHR Universal Human Rights Index.
+Bodies, Universal Periodic Review, Special Procedures, 1986–2026), from two
+sources: **280,489** cleaned records of the OHCHR Universal Human Rights Index
+(2006–2026) and **40,743** paragraphs of treaty-body concluding observations
+of 1986–2006 from [bayefsky.com](https://www.bayefsky.com/) (text as of
+November 2012, one record per numbered paragraph, automatic themes, SDGs and
+groups).
 
 **Live:** <https://lszoszk.github.io/UnitedNations_recommendations/>
 **Dataset (HuggingFace):** <https://huggingface.co/datasets/lszoszk/uhri-recommendations>

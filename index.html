@@ -9,7 +9,7 @@
      lives in /llms.txt.  Canonical points at the landing itself so
      this URL is the one cited in AI-generated answers; the dashboard
      page has its own canonical. -->
-<meta name="description" content="UHRI+ — free interactive access to 280,489 UN human rights observations and recommendations from OHCHR UHRI, cleaned and searchable with boolean + wildcard + stemmed queries.">
+<meta name="description" content="UHRI+ — free interactive access to 321,232 UN human rights observations and recommendations (1986–2026): the OHCHR UHRI, cleaned, and the treaty-body concluding observations of 1986–2006 from bayefsky.com, searchable with boolean + wildcard + stemmed queries.">
 <meta name="author" content="L. Szoszkiewicz (Adam Mickiewicz University, Poznań)">
 <meta name="keywords" content="human rights, OHCHR, UHRI, Treaty Bodies, Universal Periodic Review, UPR, Special Procedures, SDG, research dashboard, UN recommendations">
 <link rel="canonical" href="https://lszoszk.github.io/UnitedNations_recommendations/index.html">
@@ -17,8 +17,8 @@
 
 <meta property="og:type"        content="website">
 <meta property="og:site_name"   content="UHRI+">
-<meta property="og:title"       content="More than 270,000 UN human-rights recommendations, searchable">
-<meta property="og:description" content="Cleaned OHCHR UHRI dataset. Boolean + wildcard + stemmed search. Per-country profiles. Reproducible methodology. Free, open, no login.">
+<meta property="og:title"       content="More than 320,000 UN human-rights recommendations, searchable">
+<meta property="og:description" content="Cleaned OHCHR UHRI dataset plus treaty-body concluding observations of 1986–2006. Boolean + wildcard + stemmed search. Per-country profiles. Reproducible methodology. Free, open, no login.">
 <meta property="og:url"         content="https://lszoszk.github.io/UnitedNations_recommendations/">
 <meta property="og:image"       content="https://lszoszk.github.io/UnitedNations_recommendations/social-card.png">
 <meta property="og:image:width"  content="1200">
@@ -27,8 +27,8 @@
 <meta property="og:locale"      content="en_GB">
 
 <meta name="twitter:card"        content="summary_large_image">
-<meta name="twitter:title"       content="UHRI+ — more than 270,000 UN human rights recommendations, searchable">
-<meta name="twitter:description" content="Cleaned OHCHR UHRI data, interactive dashboard, reproducible methodology.">
+<meta name="twitter:title"       content="UHRI+ — more than 320,000 UN human rights recommendations, searchable">
+<meta name="twitter:description" content="Cleaned OHCHR UHRI data plus treaty-body concluding observations of 1986–2006, interactive dashboard, reproducible methodology.">
 <meta name="twitter:image"       content="https://lszoszk.github.io/UnitedNations_recommendations/social-card.png">
 
 <script type="application/ld+json">
@@ -38,7 +38,7 @@
   "name": "UHRI+ — UN Human Rights Recommendations Dashboard",
   "alternateName": ["UHRI+", "UN Human Rights Analytics Dashboard"],
   "url": "https://lszoszk.github.io/UnitedNations_recommendations/",
-  "description": "Search and analytics across 280,489 UN human-rights observations and recommendations from Treaty Bodies, Special Procedures, and the Universal Periodic Review.",
+  "description": "Search and analytics across 321,232 UN human-rights observations and recommendations (1986–2026) from Treaty Bodies, Special Procedures, and the Universal Periodic Review: the OHCHR Universal Human Rights Index and the treaty-body concluding observations of 1986–2006 from bayefsky.com.",
   "inLanguage": "en",
   "potentialAction": {
     "@type": "SearchAction",
@@ -1408,7 +1408,7 @@
 <section class="hero" id="hero">
   <div class="grid">
     <div>
-      <div class="eyebrow"><span><span class="ebn" id="ebTotal">280,489</span> records · <span class="ebn" id="ebCountries">198</span> countries · <span class="ebn" id="ebBodies">70</span> UN bodies · 2006 — 2026</span></div>
+      <div class="eyebrow"><span><span class="ebn" id="ebTotal">321,232</span> records · <span class="ebn" id="ebCountries">198</span> countries · <span class="ebn" id="ebBodies">70</span> UN bodies · 1986 — 2026</span></div>
 
       <h1 class="headline">
         What has the UN<br>
@@ -1484,7 +1484,7 @@
     <div class="section-head">
       <div class="no">FIG 02 / WHAT</div>
       <h2 class="t">The recommendations cluster around a handful of persistent themes.</h2>
-      <div class="ctx">Top 10 of 100 tags · n=280,489</div>
+      <div class="ctx">Top 10 of 100 tags · n=321,232</div>
     </div>
 
     <!-- Full-text search / jump bar. The hero's country picker handles "find
@@ -1636,6 +1636,12 @@
       </div>
     </div>
 
+    <!-- Second source (PR #22, 21.12.2026): UHRI holds the concluding
+         observations from 2006-2007 on; bayefsky.com covers the years before. -->
+    <p class="how-lede">
+      <strong>Not only UHRI.</strong> The OHCHR index starts with the treaty-body concluding observations of 2006–2007. For the twenty years before, UHRI+ adds <span class="how-why-num">40,743 paragraphs</span> of concluding observations adopted between 1986 and 2006 by seven treaty bodies, taken from <a href="https://www.bayefsky.com/" target="_blank" rel="noopener">bayefsky.com</a> (A. F. Bayefsky, <em>The UN Human Rights Treaty System</em>, as of November 2012). The HTML pages and the PDF and Word files of the site were split into single concluding observations and then into <strong>one record per numbered paragraph</strong>, without the summaries of the dialogue with the State; the text comes from the files themselves, page headers and footers removed. Predecessor States are mapped to today's States, corrigenda are applied, and themes, SDGs and groups are <strong>assigned automatically</strong> from the most similar UHRI records and marked as such. A source filter in the dashboard narrows to either source.
+    </p>
+
     <p class="how-lede">
       <strong>Nothing is locked in</strong> — a header toggle flips everything back to the <strong>raw OHCHR text</strong>, or drop your own UHRI export via <strong>↑ Upload</strong>. <a href="./dashboard.html#view=methodology">Full methodology — stage-by-stage stats, irregular plurals, citing caveats →</a>
     </p>
@@ -1768,10 +1774,10 @@
     <div>
       <div class="hr"></div>
       <div style="display:flex; gap:32px; flex-wrap:wrap;">
-        <div class="credit">Built on OHCHR UHRI data · Developed by <a href="https://lszoszk.github.io" target="_blank" rel="noopener">L. Szoszkiewicz</a> · Cite: <a href="https://doi.org/10.5281/zenodo.21319464" target="_blank" rel="noopener" title="Persistent identifier — always resolves to the latest release">DOI 10.5281/zenodo.21319464</a></div>
+        <div class="credit">Built on OHCHR UHRI data and bayefsky.com · Developed by <a href="https://lszoszk.github.io" target="_blank" rel="noopener">L. Szoszkiewicz</a> · Cite: <a href="https://doi.org/10.5281/zenodo.21319464" target="_blank" rel="noopener" title="Persistent identifier — always resolves to the latest release">DOI 10.5281/zenodo.21319464</a></div>
       </div>
       <div style="margin-top:12px; color:var(--dim);">
-        This dashboard is an independent project. It reuses publicly-available OHCHR data under its Universal Human Rights Index — data use does not imply endorsement by OHCHR or the United Nations. Supporters listed at right fund, host, or advise the project; they do not speak for it.
+        This dashboard is an independent project. It reuses publicly-available OHCHR data under its Universal Human Rights Index and, for the treaty-body concluding observations of 1986–2006, the texts published on bayefsky.com — data use does not imply endorsement by OHCHR, the United Nations or A. F. Bayefsky. Supporters listed at right fund, host, or advise the project; they do not speak for it.
       </div>
     </div>
     <div class="supporters">
@@ -3630,14 +3636,17 @@
   const famOf = (b) => { b = String(b || '').replace(/^[-\s]+/, ''); return b === 'UPR' ? 'upr' : (TB_CODES.includes(b) ? 'tb' : 'sp'); };
   const nfmt = (n) => (n || 0).toLocaleString('en-US');
 
-  /* A · seismograph — 21 year-bars stacked by mechanism family */
+  /* A · seismograph — one bar per year (2006–2026, or from 1986), stacked by mechanism family */
   function figSeismo(name, count, an) {
     const per = {};
     (an?.trends?.yearly_body_counts || []).forEach(r => {
-      const y = r.year; if (!y || y < 2006 || y > 2026) return;
+      const y = r.year; if (!y || y < 1986 || y > 2026) return;
       (per[y] = per[y] || { upr: 0, tb: 0, sp: 0 })[famOf(r.body)] += r.count || 0;
     });
-    const years = []; for (let y = 2006; y <= 2026; y++) years.push(y);
+    /* From the first year with records: 2006 for most countries' UHRI data,
+       earlier where bayefsky.com concluding observations (1986–2006) exist. */
+    const y0 = Math.min(2006, ...Object.keys(per).map(Number));
+    const years = []; for (let y = y0; y <= 2026; y++) years.push(y);
     const max = Math.max(1, ...years.map(y => { const p = per[y]; return p ? p.upr + p.tb + p.sp : 0; }));
     const W = 560, H = 470, padL = 14, padR = 14, base = H - 34, top = 30;
     const bw = (W - padL - padR) / years.length;
@@ -3661,7 +3670,7 @@
     return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%" role="group" aria-label="${esc(name)}: recommendations per year, stacked by mechanism. Each year bar is a link.">
       <line x1="${padL}" y1="${base}" x2="${W - padR}" y2="${base}" stroke="var(--ink)" stroke-width="1" opacity=".4"/>
       ${bars}
-      <text x="${padL}" y="${base + 16}" font-size="10" fill="var(--dim)" font-family="JetBrains Mono,monospace">2006</text>
+      <text x="${padL}" y="${base + 16}" font-size="10" fill="var(--dim)" font-family="JetBrains Mono,monospace">${years[0]}</text>
       <text x="${W - padR}" y="${base + 16}" font-size="10" fill="var(--dim)" font-family="JetBrains Mono,monospace" text-anchor="end">2026</text>
       <text x="${padL}" y="16" font-size="10" fill="var(--dim)" font-family="JetBrains Mono,monospace" letter-spacing="1.5">${esc(name.toUpperCase())} — RECORDS PER YEAR (ALL TYPES) · PEAK ${nfmt(max)}</text>
       <text x="${padL}" y="${base + 30}" font-size="9" fill="var(--dim)" font-family="JetBrains Mono,monospace"><tspan fill="var(--accent)">■</tspan> UPR  <tspan fill="var(--ink)">■</tspan> TREATY BODIES  <tspan fill="var(--dim)">■</tspan> SPECIAL PROCEDURES</text>
@@ -3701,7 +3710,7 @@
       <div class="reg-head">OFFICIAL RECORD — ${esc(name.toUpperCase())} · LATEST ENTRIES</div>
       ${rows}
       <div class="reg-tot">TOTAL ${nfmt(count)} RECOMMENDATIONS</div>
-      <div class="reg-sub">SINCE 2006 · THREE UN MECHANISMS · UPDATED MONTHLY</div>
+      <div class="reg-sub">SINCE 1986 · THREE UN MECHANISMS · UPDATED MONTHLY</div>
     </div>`;
   }
 
@@ -3730,7 +3739,7 @@
       ${paths}${labels}
       <circle cx="${x1 + 14}" cy="${cy}" r="10" fill="var(--ink)"/>
       <text x="${x1 + 14}" y="${cy + 30}" font-size="11" fill="var(--ink)" font-family="JetBrains Mono,monospace" text-anchor="middle" letter-spacing="1.5">${esc(name.toUpperCase())}</text>
-      <text x="${x0}" y="${H - 10}" font-size="9" fill="var(--dim)" font-family="JetBrains Mono,monospace" letter-spacing="1">ALL RECORD TYPES · 2006—2026</text>
+      <text x="${x0}" y="${H - 10}" font-size="9" fill="var(--dim)" font-family="JetBrains Mono,monospace" letter-spacing="1">ALL RECORD TYPES · 1986—2026</text>
     </svg>`;
   }
 
