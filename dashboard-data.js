@@ -37,6 +37,7 @@ function _swrCanonicalFilter(f) {
     tm: f.themesMatch || 'any',
     gm: f.groupsMatch || 'any',
     ds: f.dataset || 'cleaned',
+    src: f.source || '',
   };
 }
 
@@ -103,6 +104,7 @@ const state = {
     themesMatch: 'any',
     groupsMatch: 'any',
     dataset: 'cleaned',
+    source: '',   // '' = every source (see SOURCE_LABELS in dashboard-helpers.js)
     /* Labels-workspace integration: when the user clicks "📊 Analyze" or
        "🔎 Search" on a label rule, we pipe the rule's FTS5 query into kw
        and remember which rule it came from here. The chip + scope banner
@@ -233,6 +235,8 @@ function buildParams(f) {
   if (f.themesMatch === 'all') p.set('themes_match', 'all');
   if (f.groupsMatch === 'all') p.set('affected_persons_match', 'all');
   if (f.dataset) p.set('dataset', f.dataset);
+  // Source filter: only in the Cleaned view (Original = the OHCHR export).
+  if (f.source && f.dataset !== 'raw') p.set('sources', f.source);
   return p;
 }
 

@@ -151,10 +151,18 @@ function renderMethodology() {
 
       <section class="me-sec" id="me-data-source">
         <h2>Data source</h2>
-        <p>All records originate from the OHCHR <strong>Universal Human Rights Index</strong> (<a href="https://uhri.ohchr.org/" target="_blank" rel="noopener">uhri.ohchr.org</a>). By default this dashboard shows the cleaned dataset produced by our transparent <strong>five-stage content-cleaning pipeline</strong>. You can still switch to the <strong>raw upstream text</strong> using the <code>DATA · cleaned ▾</code> pill in the header; country, body and theme metadata remain pipeline-canonical in either mode.</p>
+        <p>All records${_bayefskyLive() ? ' except the concluding observations of 1986–2006 (see the next section)' : ''} originate from the OHCHR <strong>Universal Human Rights Index</strong> (<a href="https://uhri.ohchr.org/" target="_blank" rel="noopener">uhri.ohchr.org</a>). By default this dashboard shows the cleaned dataset produced by our transparent <strong>five-stage content-cleaning pipeline</strong>. You can still switch to the <strong>raw upstream text</strong> using the <code>DATA · cleaned ▾</code> pill in the header; country, body and theme metadata remain pipeline-canonical in either mode.</p>
       </section>
 
-      <section class="me-sec" id="me-cleanup">
+      ${_bayefskyLive() ? `<section class="me-sec" id="me-bayefsky">
+        <h2>Concluding observations 1986–2006 (bayefsky.com)</h2>
+        <p>The OHCHR Universal Human Rights Index holds the concluding observations of treaty bodies from 2006–2007 onwards. For the earlier period, the dashboard adds ${fmt(state.facets.total_by_source.bayefsky)} paragraphs of concluding observations adopted between 1986 and 2006 by seven treaty bodies (CCPR, CESCR, CERD, CEDAW, CAT, CRC, including its two Optional Protocols, and CMW). Their text comes from <a href="https://www.bayefsky.com/" target="_blank" rel="noopener">bayefsky.com</a>, the website of A. F. Bayefsky (<em>The UN Human Rights Treaty System</em>), as of November 2012, and not from the OHCHR index.</p>
+        <p>One record corresponds to one numbered paragraph of the concluding observations, together with its sub-paragraphs (a), (b), (c). The summaries of the dialogue with the State, the statements of the State delegation and of individual Committee members as well as the introductory paragraphs are left out, while the positive aspects are included as observations. The 'Original' view shows the OHCHR export only, so these records appear in the 'Cleaned' view, where the source filter narrows the results to one of the two sources.</p>
+        <p>Records are cited by the symbol of the document and the paragraph (e.g., CRC/C/15/Add.267, para. 55) or, for the concluding observations published only in the annual reports of the committees, by the symbol of the report (e.g., A/57/40 (Vol. I), para. 80 (4)). Where the document names a predecessor State (e.g., the Federal Republic of Yugoslavia or Zaire), the record is assigned to the present State and the name used in the document is shown next to it. Moreover, the corrigenda E/C.12/1/Add.105/Corr.1, CRC/C/OPAC/CAN/CO/1/Corr.1 and CRC/C/OPAC/ISL/CO/1/Corr.1 are applied to the text.</p>
+        <p>Themes, SDGs and affected groups of these records are automatic. They are carried over from the most similar UHRI records (nearest neighbours on multilingual-e5-small embeddings), and on held-out UHRI documents they agree with the OHCHR tags at F1 0.60 for themes, 0.61 for SDGs and 0.69 for groups, while the OHCHR tags of near-identical texts in different documents agree at 0.72, 0.71 and 0.77. The theme 'Reservations' is kept only where the text refers to reservations, due to its use in 45% of the treaty-body records of UHRI, frequently in texts unrelated to reservations. In addition, the text was checked against the bayefsky.com files on a sample of 300 records and against the verbatim UHRI version of six concluding observations of 2006.</p>
+      </section>
+
+` : ''}      <section class="me-sec" id="me-cleanup">
         <h2>Cleanup approach — deterministic first</h2>
         <p>Across the dataset, the pipeline touched ~56,000 records in one or more of these five stages. Generative AI was used sparingly, only where rules couldn't recover the content:</p>
         <ul>
@@ -233,4 +241,10 @@ function renderMethodology() {
     </div>`;
   _wireMethodologyToc(root);
   renderFreshnessCard().catch(err => console.warn('[freshness] render failed:', err));
+}
+
+/* True once the API serves records from bayefsky.com (total_by_source.bayefsky);
+   until then the Methodology and About read as before. */
+function _bayefskyLive() {
+  return !!(typeof state !== 'undefined' && state.facets?.total_by_source?.bayefsky);
 }

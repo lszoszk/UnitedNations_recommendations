@@ -163,6 +163,7 @@ function renderDrawerListMode() {
         <span class="yr">${sanitize(yr)}</span>
         <span>·</span><span>${sanitize(country)}</span>
         <span>·</span><span>${sanitize(body)}</span>
+        ${isOtherSource(r) ? `<span class="src-tag" title="Text from bayefsky.com (state of November 2012), not from the OHCHR UHRI; automatic tags">${sanitize(sourceLabel(recordSource(r)))}</span>` : ''}
         ${kwCount ? `<span style="color:var(--accent);font-weight:700" title="${kwCount} keyword match${kwCount!==1?'es':''}">${kwCount}× "${sanitize(kw)}"</span>` : ''}
         ${noteHas(r.AnnotationId) ? '<span class="note-mark" title="You have a note on this record">📝</span>' : ''}
         ${starred ? '<span class="star" title="Bookmarked">★</span>' : ''}

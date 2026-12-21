@@ -15,6 +15,9 @@ const offline = {
   uploadMeta: null,      // null | { filename, size, loadedAt }
 
   _matches(r, f) {
+    // Original (raw) = the OHCHR export only; the source filter works in Cleaned.
+    if (f.dataset === 'raw' && recordSource(r) !== 'ohchr') return false;
+    if (f.source && f.dataset !== 'raw' && recordSource(r) !== f.source) return false;
     if (f.kw && f.kw.trim()) {
       const q = f.kw.trim().toLowerCase();
       const t = (r.TextPlainCleaned || r.Text || '').toLowerCase();
