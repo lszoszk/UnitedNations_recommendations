@@ -184,6 +184,7 @@ function buildRail(facets, analytics) {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
       head.parentElement.classList.toggle('collapsed');
     });
+    $('#moreFiltersBtn')?.addEventListener('click', () => setMoreFilters($('#moreFilters').hidden));
     _railCollapseWired = true;
   }
 
@@ -600,16 +601,6 @@ function buildBodyFacetGrouped(bodies) {
   groups.sp.sort((a, b) => a.localeCompare(b));      // alphabetical
   groups.other.sort();
 
-  const chipsHtml = `
-    <div class="body-chips">
-      <button class="bc" data-grp="upr"    title="Add UPR to the selection">+ UPR</button>
-      <button class="bc" data-grp="treaty" title="Add every Treaty Body Committee">+ All Treaty Bodies</button>
-      <button class="bc" data-grp="sp"     title="Add every Special Procedure mandate">+ All Special Procedures</button>
-      <button class="bc bc-clear" data-grp="clear" title="Clear the body filter">× Clear</button>
-    </div>
-    <div class="body-chips-hint">Chips ADD to current selection · Shift+click = REPLACE selection</div>
-  `;
-
   const searchHtml = `<input class="facet-filter" type="search" aria-label="Filter recommending body options" placeholder="filter ${bodies.length}…" data-for="body" />`;
 
   const renderOpt = (b) => {
@@ -631,30 +622,11 @@ function buildBodyFacetGrouped(bodies) {
        ${members.map(renderOpt).join('')}`
     : '';
 
-  el.innerHTML = chipsHtml + searchHtml
+  el.innerHTML = searchHtml
     + section('UPR', groups.upr)
     + section('Treaty bodies', groups.treaty)
     + section('Special procedures', groups.sp)
     + section('Other', groups.other);
-
-  // Chip behaviour
-  const chipAdd = (ev, groupKey) => {
-    const set = currentSet();
-    const replace = ev.shiftKey;
-    if (groupKey === 'clear') {
-      state.filters.body = new Set();
-    } else {
-      const members = groups[groupKey] || [];
-      if (replace) state.filters.body = new Set(members);
-      else members.forEach(m => set.add(m));
-    }
-    refreshFacetUI('body');
-    onFiltersChanged();
-  };
-  el.querySelectorAll('.bc').forEach(chip => chip.addEventListener('click', (ev) => {
-    ev.stopPropagation();
-    chipAdd(ev, chip.dataset.grp);
-  }));
 
   // Per-option click — same contract as buildFacetList (shift = open profile)
   el.querySelectorAll('.opt').forEach(o => o.addEventListener('click', (ev) => {
@@ -716,17 +688,15 @@ function bindKwInput() {
   const kwHintMore = $('#kwHintMore');
   const kwExamples = $('#kwExamples');
   if (kwHintMore && kwExamples) {
-    // The hint is shown only while the keyword box has focus (CSS :focus-within).
-    // Safari does not move focus to a link on click, so pressing the mouse on
-    // "examples" blurred the box, the hint vanished, and the click landed on
-    // nothing. Keeping focus where it is on mousedown lets the click arrive.
+    // The hint lives in the "?" popover of the top-bar search field (UI
+    // audit 2026-12). Keeping focus where it is on mousedown stops Safari
+    // from blurring the field under the click.
     kwHintMore.addEventListener('mousedown', (e) => e.preventDefault());
     kwHintMore.addEventListener('click', (e) => {
       e.preventDefault();
       const open = kwExamples.style.display === 'block';
       kwExamples.style.display = open ? 'none' : 'block';
       kwHintMore.textContent = open ? 'examples ▾' : 'hide examples ▴';
-      kwExamples.closest('.facet-body')?.classList.toggle('kw-examples-open', !open);
     });
   }
 

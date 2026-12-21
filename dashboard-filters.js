@@ -137,24 +137,31 @@ function renderScopeBanner() {
 /* ---------- Filter-changed pipeline ---------- */
 const debouncedHit = debounce(() => refreshHitCount(), 200);
 const debouncedRefresh = debounce(() => refreshCurrentView(), 650);
-/* Facets that boot collapsed (country / group / region — see the
-   `collapsed` class in the rail markup) auto-expand the moment they hold
-   an active selection, so a filter applied from the map, a shared URL, or
-   the command palette is never hidden behind a collapsed header. Expand-
-   only: a user who manually collapses a facet without changing its filter
-   keeps it collapsed (onFiltersChanged only fires on filter changes). */
-const _AUTO_EXPAND_FACETS = ['country', 'group', 'region'];
+/* Every facet boots collapsed (UI audit 2026-12) and auto-expands the
+   moment it holds an active selection, so a filter applied from the map, a
+   shared URL or a search suggestion is never hidden behind a collapsed
+   header. Expand-only: a user who manually collapses a facet without
+   changing its filter keeps it collapsed (onFiltersChanged only fires on
+   filter changes). The same rule opens "More filters" when one of the facets
+   behind it is in use, and the ANY/ALL switch shows only once two or more
+   values are picked — with one value it changes nothing. */
+const _AUTO_EXPAND_FACETS = ['country', 'body', 'theme', 'group', 'region', 'sdg', 'type'];
+const _MORE_FILTER_KEYS = ['group', 'region', 'sdg', 'sdgExact', 'type'];
+function setMoreFilters(open) {
+  const box = $('#moreFilters'), btn = $('#moreFiltersBtn');
+  if (!box || !btn) return;
+  box.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  btn.firstChild.textContent = open ? '− Fewer filters ' : '+ More filters ';
+}
 function syncFacetAutoExpand() {
   const open = (key) => document.querySelector(`.facet[data-facet="${key}"]`)?.classList.remove('collapsed');
-  _AUTO_EXPAND_FACETS.forEach(key => {
-    const set = state.filters?.[key];
-    if (set && set.size > 0) open(key);
-  });
-  // Keyword is a string, not a Set — same rule, different shape. Typing in
-  // the prominent main bar reveals the rail's keyword facet so the active
-  // query is visible as part of the filter stack (and its syntax help is
-  // one click away), without two identical inputs competing at rest.
-  if ((state.filters?.kw || '').trim()) open('kw');
+  const size = (key) => state.filters?.[key]?.size || 0;
+  _AUTO_EXPAND_FACETS.forEach(key => { if (size(key) > 0) open(key); });
+  if (size('sdgExact') > 0) open('sdg');
+  if (_MORE_FILTER_KEYS.some(k => size(k) > 0)) setMoreFilters(true);
+  [['theme', 'theme'], ['group', 'group']].forEach(([facet, key]) =>
+    document.querySelector(`.facet[data-facet="${facet}"]`)?.classList.toggle('multi', size(key) >= 2));
 }
 
 function onFiltersChanged() {
@@ -257,6 +264,7 @@ async function refreshHitCount() {
     const p = r.total_records / totalAll;
     $('#hitBar').style.width = (p * 100) + '%';
     $('#hitPct').textContent = pct(p);
+    state._lastBySource = r.total_by_source;
     renderSourceSplit(r.total_by_source);
     el.classList.remove('fr-loading');
     renderKwSyns(r.search_expansions || []);
@@ -279,14 +287,18 @@ async function refreshHitCount() {
    stay hidden while the data holds one source (the OHCHR export alone) and in
    the Original view, which is the OHCHR export by definition. */
 function renderSourceSplit(bySource) {
-  const box = $('#hitSrc'), pick = $('#srcPick');
+  const box = $('#hitSrc'), row = $('#hitSrcRow'), pick = $('#srcPick'), tog = $('#srcToggle');
   if (!box || !pick) return;
   const multi = Object.keys(state.facets?.total_by_source || {}).length > 1;
   const raw = state.filters.dataset === 'raw';
   const split = sourceSplitText(bySource);
   box.textContent = split;
-  box.hidden = !split || raw;
-  pick.hidden = !multi || raw;
+  if (row) row.hidden = !multi || raw;
+  // The picker itself stays behind "source ▾" (UI audit 2026-12) unless the
+  // user opened it or a source filter is on.
+  const open = !!state._srcPickOpen || !!state.filters.source;
+  pick.hidden = !multi || raw || !open;
+  if (tog) { tog.setAttribute('aria-expanded', String(!pick.hidden)); tog.textContent = pick.hidden ? 'source ▾' : 'source ▴'; }
   pick.querySelectorAll('button').forEach(b =>
     b.classList.toggle('on', (b.dataset.src || '') === (state.filters.source || '')));
 }
@@ -295,6 +307,10 @@ function initSourcePicker() {
   const pick = $('#srcPick');
   if (!pick || pick.dataset.wired === '1') return;
   pick.dataset.wired = '1';
+  $('#srcToggle')?.addEventListener('click', () => {
+    state._srcPickOpen = pick.hidden;
+    renderSourceSplit(state._lastBySource);
+  });
   pick.addEventListener('click', e => {
     const b = e.target.closest('button[data-src]');
     if (!b) return;

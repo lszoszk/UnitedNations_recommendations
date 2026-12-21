@@ -10,6 +10,11 @@
  * USAGE: <script src="assets/who.js" data-tool="hudoc-researcher"
  *          data-endpoint="https://hudoc-researcher.goatcounter.com/count" defer></script>
  * ?who=1 shows it at once (for testing).
+ *
+ * Optional data-trigger="action": the page decides when to ask. It is then shown only after the page
+ * calls window.whoAfterAction() (after something that worked — an export, a copied citation), or on a
+ * later visit after the usual 40 seconds; never in a session in which the page has set
+ * sessionStorage 'who-quiet' (e.g. it showed a consent banner). Without the attribute nothing changes.
  */
 (function () {
   'use strict';
@@ -23,6 +28,7 @@
                ['student', 'Student'], ['ngo', 'NGO / civil society'],
                ['institution', 'Court / public institution'], ['other', 'Other']];
   var force = /[?&]who=1\b/.test(location.search);
+  var ON_ACTION = me.getAttribute('data-trigger') === 'action';
 
   function suppressed() {
     try {
@@ -118,11 +124,30 @@
   }
 
   if (force) { document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', show) : show(); return; }
+  if (ON_ACTION) {
+    var quiet = function () { try { return !!sessionStorage.getItem('who-quiet'); } catch (e) { return true; } };
+    var asked = false;
+    window.whoAfterAction = function () {
+      if (asked || done() || quiet()) return;
+      asked = true;
+      setTimeout(show, 1200);   // let the toast for the action be read first
+    };
+    // A later visit counts as use too: ask after the usual 40 engaged seconds.
+    var VISITS = 'who-visits:' + TOOL, visits = 0;
+    try {
+      visits = parseInt(localStorage.getItem(VISITS), 10) || 0;
+      if (!sessionStorage.getItem(VISITS)) {      // one visit = one browser session
+        localStorage.setItem(VISITS, String(++visits));
+        sessionStorage.setItem(VISITS, '1');
+      }
+    } catch (e) {}
+    if (visits < 2) return;
+  }
   // Engaged: 40 seconds with the page in view, and at least one click or key press.
   var seen = 0, touched = false;
   ['pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { touched = true; }, { once: true, passive: true }); });
   var timer = setInterval(function () {
     if (document.visibilityState === 'visible') seen++;
-    if (seen >= 40 && touched) { clearInterval(timer); show(); }
+    if (seen >= 40 && touched) { clearInterval(timer); if (!(ON_ACTION && (done() || quiet()))) show(); }
   }, 1000);
 })();

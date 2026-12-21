@@ -458,7 +458,7 @@ function renderDrawer() {
   paintCitePreview(_citeCurrentKey);   // prime default
   $('#citePreviewCopy', el)?.addEventListener('click', () => {
     const fmt = CITE_FORMATS.find(f => f.key === _citeCurrentKey) || CITE_FORMATS[0];
-    navigator.clipboard.writeText(fmt.build(r)).then(() => toast(`${fmt.name} citation copied`, false, 2800));
+    navigator.clipboard.writeText(fmt.build(r)).then(() => { toast(`${fmt.name} citation copied`, false, 2800); window.whoAfterAction?.(); });
     _citeClose(true);
   });
 
@@ -469,6 +469,7 @@ function renderDrawer() {
       if (!fmt) return;
       navigator.clipboard.writeText(fmt.build(r)).then(() => {
         toast(`${fmt.name} citation copied`, false, 2800);
+        window.whoAfterAction?.();
       });
       _citeClose(true);
     };

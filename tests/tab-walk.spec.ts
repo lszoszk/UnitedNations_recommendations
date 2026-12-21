@@ -174,6 +174,8 @@ test('rail facet heads toggle collapsed class — single listener, not N×', asy
     (globalThis as any).buildRail(stubFacets, stubAnalytics);
   });
 
+  // SDG and TYPE sit behind "More filters" (UI audit 2026-12).
+  await page.locator('#moreFiltersBtn').click();
   const sdg = page.locator('[data-facet="sdg"]');
   await expect(sdg).toHaveClass(/\bcollapsed\b/);  // starts collapsed
   await sdg.locator('.facet-head').click();

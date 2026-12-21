@@ -2,8 +2,9 @@
  *
  * Three loosely related UI features extracted from dashboard.html inline:
  *
- *   1. COMMAND PALETTE (⌘K) — openPalette/closePalette/renderPalette. Fuzzy-
- *      searches views + actions + countries + themes + bodies. Result items'
+ *   1. SEARCH SUGGESTIONS (top-bar field; was the ⌘K palette) —
+ *      openPalette/closePalette/renderPalette. Fuzzy-matches views + actions +
+ *      countries + themes + bodies under the field. Result items'
  *      action callbacks reach back into inline functions (navigate, setPalette,
  *      startTour, openShareModal, openSavedViewsModal, bmLoad) — all via lazy
  *      lookup since callbacks only fire after user click.
@@ -42,62 +43,86 @@
  */
 
 /* =========================================================================
-   COMMAND PALETTE
-   ========================================================================= */
+   SEARCH FIELD SUGGESTIONS (formerly the ⌘K command palette)
+   =========================================================================
+   One search field in the top bar (#mainSearchInput) replaces the ⌘K
+   palette, the "Search all…" band under the tabs and the rail KEYWORD box
+   (UI audit, 2026-12). Typing lists, under the field, "Search full text
+   for …" first and then the matching views, countries, themes, bodies and
+   actions — the ranking the palette used. ↑/↓ move the selection, Enter
+   runs the selected row (unmoved, that is the full-text search), Esc closes
+   the list. ⌘K and / put the cursor in the field. The names openPalette /
+   closePalette / renderPalette are kept: the global shortcuts, the tour and
+   the tests call them. */
 function openPalette() {
-  // a11y: it's a modal dialog — remember what to return focus to, and trap Tab
-  // inside it (cmdInput is the only focusable, so Tab just stays put rather
-  // than escaping to the page behind the overlay). Esc is handled globally.
-  state._cmdReturnFocus = document.activeElement;
-  const pal = $('#cmdPalette');
-  pal.classList.remove('hidden');
-  /* Every row renders a ↵ hint and the first one renders with `.focus`, but
-     nothing used to act on either: Tab was trapped back onto the input and
-     there was no Arrow or Enter handling anywhere in the module, so the
-     palette could be typed into and then only finished with a mouse
-     (static audit I-06). ↑/↓ move the selection, Enter runs it, and the
-     selection rides on the same `.focus` class the renderer already sets so
-     the two cannot disagree. Esc stays global. */
-  pal.onkeydown = (e) => {
-    if (e.key === 'Tab') { e.preventDefault(); $('#cmdInput').focus(); return; }
-    const items = $$('#cmdResults .cmd-result');
-    if (!items.length) return;
-    const cur = Math.max(0, items.findIndex(el => el.classList.contains('focus')));
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      const next = (cur + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
-      items.forEach((el, i) => {
-        el.classList.toggle('focus', i === next);
-        el.setAttribute('aria-selected', String(i === next));
-      });
-      $('#cmdInput')?.setAttribute('aria-activedescendant', items[next].id);
-      items[next].scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      items[cur].click();          // same path as a mouse click, incl. closePalette
-    }
-  };
-  $('#cmdInput').value = '';
-  $('#cmdInput').focus();
-  renderPalette('');
+  const inp = $('#mainSearchInput');
+  if (!inp) return;
+  inp.focus();
+  inp.select();
+  renderPalette(inp.value);
 }
 function closePalette() {
-  $('#cmdPalette').classList.add('hidden');
-  // Restore focus to the control that opened the palette (⌘K from anywhere).
-  state._cmdReturnFocus?.focus?.();
-  state._cmdReturnFocus = null;
+  const box = $('#msSuggest'), inp = $('#mainSearchInput');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+  if (inp) { inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); }
+  window.__cmdResults = [];
+}
+function paletteIsOpen() {
+  const box = $('#msSuggest');
+  return !!box && !box.hidden;
+}
+/* ↑/↓ inside the open list; wraps at both ends. */
+function movePaletteSelection(delta) {
+  const items = $$('#msSuggest .cmd-result');
+  if (!items.length) return;
+  const cur = Math.max(0, items.findIndex(el => el.classList.contains('focus')));
+  const next = (cur + delta + items.length) % items.length;
+  items.forEach((el, i) => {
+    el.classList.toggle('focus', i === next);
+    el.setAttribute('aria-selected', String(i === next));
+  });
+  $('#mainSearchInput')?.setAttribute('aria-activedescendant', items[next].id);
+  items[next].scrollIntoView({ block: 'nearest' });
+}
+function runPaletteSelection() {
+  const items = $$('#msSuggest .cmd-result');
+  const cur = Math.max(0, items.findIndex(el => el.classList.contains('focus')));
+  const r = (window.__cmdResults || [])[cur];
+  if (r) r.action();
+}
+/* Leaving the field for a profile or a view: drop the list and put the
+   committed query (if any) back in the field, so a half-typed jump target
+   never reads as the active search. */
+function _leaveSearchField() {
+  closePalette();
+  window._syncMainSearch?.();
+  $('#mainSearchInput')?.blur();
+}
+/* Commit a full-text query: the hidden #kwInput stays the single source of
+   truth, so the existing keyword pipeline (state, #tabSearch, label drop,
+   debounced refresh) runs unchanged. */
+function commitSearchQuery(q) {
+  const kw = $('#kwInput');
+  if (kw && kw.value !== q) {
+    kw.value = q;
+    kw.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  closePalette();
+  $('#tabSearch').textContent = (state.filters.kw || '').trim();
+  navigate('search');
+  $('#mainSearchInput')?.blur();
 }
 
-function renderPalette(q) {
+function _paletteResults(q) {
   const qRaw = (q || '').trim();
   q = qRaw.toLowerCase();
+  if (!q) return [];
   const countries = cleanCountryList(state.facets?.countries || []);
   const bodies = (state.facets?.bodies || []).filter(b => b && b !== '-').map(b => b.replace(/^-\s*/,''));
   const themes = (state.analytics?.themes?.theme_counts || []).map(t => t.theme);
 
-  // Rank: exact prefix > word-boundary > contains; empty q shows pinned views first
+  // Rank: exact > prefix > word-boundary > contains
   function scoreMatch(s) {
-    if (!q) return 0;
     const lc = s.toLowerCase();
     if (lc === q) return 100;
     if (lc.startsWith(q)) return 80;
@@ -105,115 +130,86 @@ function renderPalette(q) {
     if (lc.includes(q)) return 20;
     return -1;
   }
-  const matches = s => !q || scoreMatch(s) >= 0;
+  const go = (fn) => () => { _leaveSearchField(); fn(); };
 
-  // VIEWS (always first when empty; searchable when typing)
   const VIEWS = [
-    { kind:'VIEW', label:'Overview', sub:'map + top countries + themes + timeline', score: 100, action:()=>{closePalette();navigate('overview');} },
-    { kind:'VIEW', label:'Search results', sub:'paginated full-text', score: 99, action:()=>{closePalette();navigate('search');} },
-    { kind:'VIEW', label:'Compare countries', sub:'A vs B side-by-side', score: 98, action:()=>{closePalette();navigate('compare');} },
-    { kind:'VIEW', label:'Country profile', sub:`drill into ${isoToCountryName(state.focusCountry)||'a country'}`, score: 97, action:()=>{closePalette();navigate('country');} },
-    { kind:'VIEW', label:'Group profile', sub:`drill into ${state.focusGroup||'a concerned group'}`, score: 96.5, action:()=>{closePalette();navigate('group');} },
-    { kind:'VIEW', label:'Theme profile', sub:`drill into ${state.focusTheme||'a theme'}`, score: 96, action:()=>{closePalette();navigate('theme');} },
-    { kind:'VIEW', label:'SDG profile', sub:`drill into ${state.focusSdg||'an SDG target'}`, score: 95.5, action:()=>{closePalette();navigate('sdg');} },
-    { kind:'VIEW', label:'Mechanism profile', sub:`drill into ${state.focusMechanism||'a recommending body'}`, score: 95.3, action:()=>{closePalette();navigate('mechanism');} },
-    { kind:'VIEW', label:'Methodology', sub:'about the dataset', score: 95, action:()=>{closePalette();navigate('methodology');} },
-    { kind:'VIEW', label:'Bookmarks', sub:`${bmLoad().length} saved records`, score: 94, action:()=>{closePalette();navigate('bookmarks');} },
-    { kind:'VIEW', label:'Labels workspace', sub:'boolean rule builder (β)', score: 93, action:()=>{closePalette();navigate('labels');} },
-    { kind:'VIEW', label:'About & cite this dataset', sub:'independence, citation, acknowledgements', score: 92, action:()=>{closePalette();navigate('about');} },
+    { label:'Overview', sub:'map + breakdown + timeline', action: go(() => navigate('overview')) },
+    { label:'Search results', sub:'paginated full-text', action: go(() => navigate('search')) },
+    { label:'Compare countries', sub:'A vs B side-by-side', action: go(() => navigate('compare')) },
+    { label:'Country profile', sub:`drill into ${isoToCountryName(state.focusCountry)||'a country'}`, action: go(() => navigate('country')) },
+    { label:'Group profile', sub:`drill into ${state.focusGroup||'a concerned group'}`, action: go(() => navigate('group')) },
+    { label:'Theme profile', sub:`drill into ${state.focusTheme||'a theme'}`, action: go(() => navigate('theme')) },
+    { label:'SDG profile', sub:`drill into ${state.focusSdg||'an SDG target'}`, action: go(() => navigate('sdg')) },
+    { label:'Mechanism profile', sub:`drill into ${state.focusMechanism||'a recommending body'}`, action: go(() => navigate('mechanism')) },
+    { label:'Methodology', sub:'about the dataset', action: go(() => navigate('methodology')) },
+    { label:'Bookmarks', sub:`${bmLoad().length} saved records`, action: go(() => navigate('bookmarks')) },
+    { label:'Labels workspace', sub:'boolean rule builder (β)', action: go(() => navigate('labels')) },
+    { label:'About & cite this dataset', sub:'independence, citation, acknowledgements', action: go(() => navigate('about')) },
   ];
-
-  // ACTIONS — appearance & layout commands surfaced in palette
+  // Appearance & layout commands — offered only when typed for.
   const ACTIONS = [
-    { kind:'ACTION', label:'Palette: Archive', sub:'warm paper (default)',  action:()=>{closePalette();setPalette('archive');} },
-    { kind:'ACTION', label:'Palette: Terminal', sub:'dark green-on-black',  action:()=>{closePalette();setPalette('terminal');} },
-    { kind:'ACTION', label:'Palette: Ink',      sub:'white + cobalt',       action:()=>{closePalette();setPalette('ink');} },
-    { kind:'ACTION', label:'Density: Tight',    sub:'ultra-compact',        action:()=>{closePalette();setDensity('tight');} },
-    { kind:'ACTION', label:'Density: Cozy',     sub:'balanced',             action:()=>{closePalette();setDensity('cozy');} },
-    { kind:'ACTION', label:'Density: Roomy',    sub:'comfortable',          action:()=>{closePalette();setDensity('roomy');} },
-    { kind:'ACTION', label:'Toggle left rail',  sub:'hide / show filters ([)', action:()=>{closePalette();toggleRail();} },
-    { kind:'ACTION', label:'Toggle drawer',     sub:'hide / show record details (])', action:()=>{closePalette();toggleDrawer();} },
-    { kind:'ACTION', label:'Open tour',         sub:`${TOUR_STEPS.length}-step walkthrough`,   action:()=>{closePalette();startTour();} },
-    { kind:'ACTION', label:'Clear all filters', sub:'reset to baseline',    action:()=>{closePalette();$('#clearFilters').click();} },
-    { kind:'ACTION', label:'Share this view',   sub:'copy URL / email / social', action:()=>{closePalette();openShareModal();} },
-    { kind:'ACTION', label:'Saved views',       sub:'load / name current state', action:()=>{closePalette();openSavedViewsModal();} },
+    { label:'Palette: Archive', sub:'warm paper (default)',  action: go(() => setPalette('archive')) },
+    { label:'Palette: Terminal', sub:'dark green-on-black',  action: go(() => setPalette('terminal')) },
+    { label:'Palette: Ink',      sub:'white + cobalt',       action: go(() => setPalette('ink')) },
+    { label:'Density: Tight',    sub:'ultra-compact',        action: go(() => setDensity('tight')) },
+    { label:'Density: Cozy',     sub:'balanced',             action: go(() => setDensity('cozy')) },
+    { label:'Density: Roomy',    sub:'comfortable',          action: go(() => setDensity('roomy')) },
+    { label:'Toggle left rail',  sub:'hide / show filters ([)', action: go(() => toggleRail()) },
+    { label:'Toggle drawer',     sub:'hide / show record details (])', action: go(() => toggleDrawer()) },
+    { label:'Open tour',         sub:`${TOUR_STEPS.length}-step walkthrough`, action: go(() => startTour()) },
+    { label:'Clear all filters', sub:'reset to baseline',    action: go(() => $('#clearFilters').click()) },
+    { label:'Share this view',   sub:'copy URL / email / social', action: go(() => openShareModal()) },
+    { label:'Saved views',       sub:'load / name current state', action: go(() => openSavedViewsModal()) },
   ];
 
   let results = [];
-  VIEWS.forEach(v => { if (matches(v.label)) results.push({ ...v, _score: q ? scoreMatch(v.label) + 30 : 200 - VIEWS.indexOf(v) }); });
-  ACTIONS.forEach(a => { if (matches(a.label)) results.push({ ...a, _score: q ? scoreMatch(a.label) + 20 : 150 - ACTIONS.indexOf(a) }); });
-
-  // Themes — boosted above countries when query matches a theme word
+  VIEWS.forEach(v => { const s = scoreMatch(v.label); if (s >= 0) results.push({ kind:'VIEW', ...v, _score: s + 30 }); });
+  ACTIONS.forEach(a => { const s = scoreMatch(a.label); if (s >= 0) results.push({ kind:'ACTION', ...a, _score: s + 20 }); });
   themes.forEach(t => {
-    const s = scoreMatch(t);
-    if (s < 0 && q) return;
-    results.push({
-      kind: 'THEME', label: t, sub: 'open theme profile', _score: (q ? s : 50) + 10,
-      action: () => { state.focusTheme = t; $('#tabTheme').textContent = t; closePalette(); navigate('theme'); }
-    });
+    const s = scoreMatch(t); if (s < 0) return;
+    results.push({ kind:'THEME', label:t, sub:'open theme profile', _score: s + 10,
+      action: go(() => { state.focusTheme = t; $('#tabTheme').textContent = t; navigate('theme'); }) });
   });
-
   countries.forEach(c => {
-    const s = scoreMatch(c);
-    if (s < 0 && q) return;
-    results.push({
-      kind: 'COUNTRY', label: c, sub: 'open country profile', _score: q ? s : 40,
-      action: () => { state.focusCountry = NAME_TO_ISO[c] || c; $('#tabCountry').textContent = c; closePalette(); navigate('country'); }
-    });
+    const s = scoreMatch(c); if (s < 0) return;
+    results.push({ kind:'COUNTRY', label:c, sub:'open country profile', _score: s,
+      action: go(() => { state.focusCountry = NAME_TO_ISO[c] || c; $('#tabCountry').textContent = c; navigate('country'); }) });
   });
-
-  /* Uncapped, like themes and countries above. A `.slice(0, 60)` here ran
-     BEFORE the query filter, so the last 10 of the dataset's 70 issuing
-     bodies — UPR among them, the largest mechanism in the corpus — could
-     never be produced as a result no matter what was typed. The
-     `results.slice(0, 14)` below is what actually bounds the render. */
   bodies.forEach(b => {
-    const s = scoreMatch(b);
-    if (s < 0 && q) return;
-    results.push({
-      kind: 'BODY', label: b, sub: 'open mechanism profile', _score: q ? s - 10 : 30,
-      action: () => { state.focusMechanism = b; $('#tabMechanism').textContent = b; closePalette(); navigate('mechanism'); }
-    });
+    const s = scoreMatch(b); if (s < 0) return;
+    results.push({ kind:'BODY', label:b, sub:'open mechanism profile', _score: s - 10,
+      action: go(() => { state.focusMechanism = b; $('#tabMechanism').textContent = b; navigate('mechanism'); }) });
   });
+  // Full-text search is the point of the tool: always the first row.
+  results.push({ kind:'SEARCH', label:`Search full text for "${qRaw}"`, sub:'find this across all recommendations',
+    _score: 1000, action: () => commitSearchQuery(qRaw) });
 
-  // FULL-TEXT SEARCH — searching the corpus is the point of the tool. When the
-  // user has typed anything, offer it as the top result so ⌘K runs a real
-  // keyword search (not only entity jumps), matching the prominent "Search…"
-  // hint. Routes through the same kw filter + onFiltersChanged pipeline the
-  // rail keyword box uses.
-  if (qRaw) {
-    results.push({
-      kind: 'SEARCH',
-      label: `Search full text for "${qRaw}"`,
-      sub: 'find this across all recommendations',
-      _score: 1000,
-      action: () => {
-        const inp = $('#kwInput'); if (inp) inp.value = qRaw;
-        if (state.filters) state.filters.kw = qRaw;
-        closePalette();
-        navigate('search');
-        if (typeof onFiltersChanged === 'function') onFiltersChanged();
-      }
-    });
-  }
-
-  // Sort by score desc, then dedupe by label
   results.sort((a, b) => b._score - a._score);
   const seen = new Set();
   results = results.filter(r => { const k = r.kind + ':' + r.label; if (seen.has(k)) return false; seen.add(k); return true; });
-  results = results.slice(0, 14);
+  return results.slice(0, 8);
+}
 
-  $('#cmdResults').innerHTML = results.map((r,i) => `
+function renderPalette(q) {
+  const box = $('#msSuggest'), inp = $('#mainSearchInput');
+  if (!box || !inp) return;
+  const results = _paletteResults(q);
+  window.__cmdResults = results;
+  if (!results.length) { closePalette(); return; }
+  box.innerHTML = results.map((r, i) => `
     <div class="cmd-result ${i===0?'focus':''}" id="cmd-result-${i}" role="option" aria-selected="${i===0}" data-i="${i}">
       <div class="kind">${r.kind}</div>
-      <div><div>${sanitize(r.label)}</div><div style="color:var(--dim);font-size:10px">${sanitize(r.sub||'')}</div></div>
-      <div style="color:var(--dim)">↵</div>
+      <div><div>${sanitize(r.label)}</div><div class="cmd-sub">${sanitize(r.sub||'')}</div></div>
+      <div class="cmd-ret">↵</div>
     </div>`).join('');
-  $$('#cmdResults .cmd-result').forEach((el,i) => el.addEventListener('click', () => results[i].action()));
-  // Re-rendering resets the selection to the first row, which is what the
-  // `.focus` class above already assumed — now say it to assistive tech too.
-  $('#cmdInput')?.setAttribute('aria-activedescendant', results.length ? 'cmd-result-0' : '');
-  window.__cmdResults = results;
+  // mousedown keeps focus in the field, so the click still lands on the row
+  $$('#msSuggest .cmd-result').forEach((el, i) => {
+    el.addEventListener('mousedown', e => e.preventDefault());
+    el.addEventListener('click', () => results[i].action());
+  });
+  box.hidden = false;
+  inp.setAttribute('aria-expanded', 'true');
+  inp.setAttribute('aria-activedescendant', 'cmd-result-0');
 }
 
 /* =========================================================================
@@ -494,10 +490,10 @@ function bindTweaks() {
    are hidden at rest (#drawer is closed by default, #offlineBtn lives
    inside the collapsed DATA menu) — a 0-size rect breaks the spotlight. */
 const TOUR_STEPS = [
-  { target: '#mainSearch',    title: 'Start with search',     text: 'Full-text across all 267,942 recommendations. Plain words, <code>"exact phrase"</code>, <code>term*</code>, or <code>AND / OR / NOT</code> — syntax help appears under the keyword box in the rail.' },
+  { target: '#mainSearch',    title: 'Start with search',     text: 'One field for everything: type words to search the full text, or a country, theme or body to jump to its profile. Plain words, <code>"exact phrase"</code>, <code>term*</code>, or <code>AND / OR / NOT</code> — the <strong>?</strong> button explains the syntax.' },
   { target: '.p-map',         title: '…or click the map',     text: 'Click a country to filter everything; click again to clear. Any record in any list opens in a side reader — <kbd>j</kbd> / <kbd>k</kbd> flips between results, <kbd>b</kbd> bookmarks.' },
-  { target: '#rail',          title: 'Refine from the rail',  text: 'Country, body, theme, year, SDG — the hit count at the top reacts live. Collapsed sections expand on click and auto-open whenever they hold an active filter.' },
-  { target: '#tabs',          title: 'Workspaces',            text: 'Profiles (Country / Group / Theme / SDG / Mechanism), Compare, Search, Saved. Press <kbd>⌘K</kbd> to jump anywhere; power tools (Instant Mode, Upload, raw data) live under <strong>DATA</strong>.' },
+  { target: '#rail',          title: 'Refine from the rail',  text: 'Country, body, theme, year — the hit count at the top reacts live. Groups, region, SDG and type sit under <strong>More filters</strong>. Sections open on click and stay open while they hold an active filter.' },
+  { target: '#tabs',          title: 'Workspaces',            text: 'Profiles (Country / Group / Theme / SDG / Mechanism), Compare, Search, Saved. <kbd>⌘K</kbd> or <kbd>/</kbd> puts the cursor in the search field; power tools (Instant Mode, Upload, raw data) live under <strong>DATA</strong>.' },
 ];
 
 function startTour() {
