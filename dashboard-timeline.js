@@ -236,18 +236,18 @@ function renderTimeline(container, yearlyBodyCountsRaw, opts={}) {
   if (mode === 'cumulative') modeHint = 'cumulative total';
   else if (mode === 'total-line') modeHint = 'annual total (all bodies)';
   else if (stackKeys.length === 0) modeHint = 'no data';
-  else if (stackBy === 'family') modeHint = 'annual · stacked by mechanism family (click legend to toggle)';
+  else if (stackBy === 'family') modeHint = 'annual · stacked by mechanism family';
   else if (stackKeys.length === 1) modeHint = `annual · only ${sanitize(String(stackKeys[0]).replace(/^-\s*/, ''))}`;
   else if (stackKeys.includes('__other__')) {
     const otherN = (opts._otherBodies || []).length;
     const namedN = stackKeys.length - 1; // minus '__other__'
     modeHint = `annual · top ${namedN} bodies + Other (${otherN} more bundled · all bodies included)`;
   }
-  else modeHint = `annual · stacked by all ${stackKeys.length} bodies (click legend to toggle)`;
+  else modeHint = `annual · stacked by all ${stackKeys.length} bodies`;
   container.innerHTML = `
     <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="tl-svg">${g}</svg>
     <div class="tl-years">${yearLabelsHtml}</div>
-    <div class="tl-hint">${modeHint} · ${opts.interactive !== false ? 'click year · drag to select range' : 'read-only'}</div>`;
+    <div class="tl-hint">${modeHint}</div>`;
 
   // Click/drag interaction: map pixel x → year, set state.filters.yearA/B
   // Only on Overview's timeline (opts.interactive !== false). Skips country

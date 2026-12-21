@@ -491,7 +491,7 @@ function bindTweaks() {
    inside the collapsed DATA menu) — a 0-size rect breaks the spotlight. */
 const TOUR_STEPS = [
   { target: '#mainSearch',    title: 'Start with search',     text: 'One field for everything: type words to search the full text, or a country, theme or body to jump to its profile. Plain words, <code>"exact phrase"</code>, <code>term*</code>, or <code>AND / OR / NOT</code> — the <strong>?</strong> button explains the syntax.' },
-  { target: '.p-map',         title: '…or click the map',     text: 'Click a country to filter everything; click again to clear. Any record in any list opens in a side reader — <kbd>j</kbd> / <kbd>k</kbd> flips between results, <kbd>b</kbd> bookmarks.' },
+  { target: '.p-map',         title: '…or click the map',     text: 'Click a country, or any row in a list, to read its recommendations. The panel that opens can narrow the whole dashboard to it or open its profile; on a list row the same two actions appear as icons on hover. On the timeline, click a year or drag across years to set the range. <kbd>j</kbd> / <kbd>k</kbd> flips between records, <kbd>b</kbd> bookmarks.' },
   { target: '#rail',          title: 'Refine from the rail',  text: 'Country, body, theme, year — the hit count at the top reacts live. Groups, region, SDG and type sit under <strong>More filters</strong>. Sections open on click and stay open while they hold an active filter.' },
   { target: '#tabs',          title: 'Workspaces',            text: 'Profiles (Country / Group / Theme / SDG / Mechanism), Compare, Search, Saved. <kbd>⌘K</kbd> or <kbd>/</kbd> puts the cursor in the search field; power tools (Instant Mode, Upload, raw data) live under <strong>DATA</strong>.' },
 ];
