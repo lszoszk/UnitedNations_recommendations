@@ -283,7 +283,7 @@ function renderDrawerListMode() {
       } else if (act === 'copy') {
         const citation = citeAPA(rec);
         const quote = `"${(rec.TextPlainCleaned || rec.Text || '').trim()}"\n\n${citation}`;
-        navigator.clipboard.writeText(quote).then(() => toast('Copied with citation', false, 1600));
+        navigator.clipboard.writeText(quote).then(() => { toast('Copied with citation', false, 1600); window.whoAfterAction?.(); });
       } else if (act === 'pin') {
         const outcome = diffPinToggle(rec);
         btn.classList.toggle('pinned', outcome === 'added');
@@ -429,6 +429,7 @@ async function _exportDrawerList(kind, ctx) {
     });
     downloadBlob(lines.join('\n'), 'text/markdown', filename + '.md');
     toast(`Exported ${ctx.records.length} records as Markdown`, false, 2400);
+    window.whoAfterAction?.();
     return;
   }
 
@@ -455,5 +456,6 @@ async function _exportDrawerList(kind, ctx) {
     XLSX.utils.book_append_sheet(wb, ws, sheetName);
     XLSX.writeFile(wb, filename + '.xlsx');
     toast(`Exported ${ctx.records.length} records as XLSX`, false, 2400);
+    window.whoAfterAction?.();
   }
 }

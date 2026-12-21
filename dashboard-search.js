@@ -576,7 +576,7 @@ async function loadNextSearchPage() {
               <code>LGBT*</code> prefix match ·
               <code>climate NOT green</code> exclude
             </div>
-            <button class="primary" onclick="document.getElementById('kwInput').focus();document.getElementById('kwInput').select();">Edit keyword</button>
+            <button class="primary" onclick="openPalette();">Edit keyword</button>
             <button onclick="document.getElementById('kwInput').value='';state.filters.kw='';onFiltersChanged();">Clear keyword</button>
           </div>`;
         const sentinel = $('#seSentinel'); if (sentinel) sentinel.style.display = 'none';
@@ -681,7 +681,7 @@ async function loadNextSearchPage() {
           toast(on ? `Pinned ${state.diffPins.length}/2 for compare` : 'Unpinned', false, 1400);
         } else if (act === 'copy') {
           const quote = `"${(rec.TextPlainCleaned || rec.Text || '').trim()}"\n\n${citeAPA(rec)}`;
-          navigator.clipboard.writeText(quote).then(() => toast('Copied with citation', false, 1600));
+          navigator.clipboard.writeText(quote).then(() => { toast('Copied with citation', false, 1600); window.whoAfterAction?.(); });
         }
       }));
       // Tag chips (themes / groups / SDGs) add the matching filter — same
@@ -776,7 +776,7 @@ async function loadNextSearchPage() {
             <code>climate NOT green</code> exclude
           </div>
           <button class="primary" onclick="state.filters.kw='';document.getElementById('kwInput').value='';onFiltersChanged();">Clear keyword</button>
-          <button onclick="document.getElementById('kwInput').focus();document.getElementById('kwInput').select();">Edit keyword</button>
+          <button onclick="openPalette();">Edit keyword</button>
         </div>`;
       state.searchExhausted = true;
     }

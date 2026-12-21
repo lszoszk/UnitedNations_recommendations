@@ -210,7 +210,7 @@
      fixed "/dashboard/<view>" path — never the entity, the query or the hash.
      Independent of the GA consent banner. See analytics-goatcounter.js. -->
 <script src="./analytics-goatcounter.js"></script>
-<script src="./who.js?v=20261013" data-tool="uhri-plus" data-endpoint="https://lszoszk.goatcounter.com/count" defer></script>
+<script src="./who.js?v=20261221" data-tool="uhri-plus" data-trigger="action" data-endpoint="https://lszoszk.goatcounter.com/count" defer></script>
 <!-- Core Web Vitals (RUM) — measures LCP, INP, CLS, FCP, TTFB on real
      users and forwards each metric to GA4 via window.trackWebVital
      (consent-gated, bucketed; see dashboard-analytics.js).  Loaded as
@@ -324,20 +324,12 @@ a{color:inherit;text-decoration:none}
 .brand .b-version{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-soft);padding:2px 6px;background:var(--paper);margin-left:6px;cursor:help;font-variant-numeric:tabular-nums;white-space:nowrap}
 .brand .b-version:hover{border-color:var(--accent)}
 .cmdk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--paper-2);padding:4px 10px;max-width:560px;width:100%;justify-self:center;color:var(--dim);font-size:11px}
-/* N4: swap ⌘K symbols for a magnifier on touch devices (no physical
-   keyboard). Desktop users still see the shortcut. */
-.cmdk-k-mobile{display:none;font-size:14px;line-height:1}
 @media(hover:none),(max-width:960px){
   .cmdk-k-mac{display:none}
-  .cmdk-k-mobile{display:inline-block}
   .cmdk{min-height:40px}
 }
 .cmdk:hover{border-color:var(--ink)}
 .cmdk span.k{font-weight:700;color:var(--ink);border:1px solid var(--line);padding:1px 5px;background:var(--paper)}
-/* Truncate gracefully at narrow widths instead of hiding entirely —
-   an empty ⌘K button looks broken; a truncated "Search 280,489…"
-   clearly signals what the button does regardless of viewport. */
-.cmdk-hint{color:var(--dim);flex:1;text-align:left;padding-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .meta{display:flex;gap:10px;font-size:10px;color:var(--dim);letter-spacing:.04em;align-items:center}
 .meta .dot{width:6px;height:6px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.25);animation:pulse 2s infinite}
 .meta .dot.loading{background:#e6a100;box-shadow:0 0 0 3px rgba(230,161,0,.25)}
@@ -357,23 +349,20 @@ a{color:inherit;text-decoration:none}
 /* ---------- FOOTER (always visible at bottom) ---------- */
 .dash-footer{position:fixed;bottom:0;left:0;right:0;height:30px;background:var(--paper);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.04em;z-index:25;gap:16px;overflow:hidden;white-space:nowrap}
 .dash-footer .df-left{overflow:hidden;text-overflow:ellipsis;display:flex;gap:12px;align-items:center}
-.dash-footer .df-right{display:flex;gap:10px;align-items:center;flex-shrink:0}
 .dash-footer a{color:var(--dim);border-bottom:1px dotted var(--line);cursor:pointer}
 .dash-footer a:hover{color:var(--ink);border-color:var(--ink)}
 .dash-footer .df-sep{color:var(--dimmer)}
-.dash-footer .sup{border:1px solid var(--line);padding:1px 6px;letter-spacing:.12em;text-transform:uppercase;font-size:9px}
 /* .disclaimer is now an <a data-nav="about"> (was a span+tooltip). Inherit
    cursor:pointer from the generic .dash-footer a rule above; keep the
    custom hover colour so it still reads as the "trust" link in the row. */
 .dash-footer .disclaimer{color:var(--dim);border-bottom:1px dotted var(--dim)}
 .dash-footer .disclaimer:hover{color:var(--accent);border-color:var(--accent)}
 @media(max-width:1200px){
-  .dash-footer .df-middle{display:none}
   .dash-footer{font-size:9px}
 }
-@media(max-width:900px){
-  .dash-footer .sup:nth-child(n+3){display:none}
-  .dash-footer .df-left span:nth-child(n+3){display:none}
+@media(max-width:600px){
+  /* Phones: the record count is in the rail; keep the two links readable. */
+  .dash-footer #dfData,.dash-footer #dfData + .df-sep{display:none}
 }
 .app.drawer-closed{grid-template-columns:var(--rail-w) minmax(0, 1fr) 0}
 .app.rail-closed{grid-template-columns:0 minmax(0, 1fr) var(--drawer-w)}
@@ -416,6 +405,7 @@ a{color:inherit;text-decoration:none}
 .fr-sub{font-size:10px;color:var(--dim);margin-top:6px;letter-spacing:.04em}
 .fr-src{font-size:10px;color:var(--dim);margin-top:4px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .fr-srcpick{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.fr-srcpick[hidden]{display:none}
 .fr-srcpick button{font-size:10px;padding:2px 7px;border:1px solid var(--line);background:transparent;color:var(--dim);letter-spacing:.04em;cursor:pointer}
 .fr-srcpick button.on{border-color:var(--ink);color:var(--ink);background:var(--paper)}
 .src-note{font-size:11px;line-height:1.45;color:var(--dim);border-left:2px solid var(--line);padding:4px 0 4px 8px;margin:8px 0}
@@ -432,7 +422,6 @@ a{color:inherit;text-decoration:none}
 
 .facet{border-bottom:1px solid var(--line)}
 .facet-head{display:flex;gap:8px;padding:var(--density-facet-head-pad-y) 14px;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;background:var(--paper-2);cursor:pointer;user-select:none;align-items:center}
-.facet-head .fh-idx{color:var(--dimmer);font-weight:500}
 .facet-head .fh-n{margin-left:auto;color:var(--dimmer);font-weight:400;letter-spacing:0;text-transform:none}
 .facet-head .fh-toggle{color:var(--dimmer);font-size:11px;margin-left:6px}
 .facet-body{padding:var(--density-facet-body-pad-y) 10px var(--density-facet-body-pad-bottom);max-height:240px;overflow-y:auto}
@@ -444,15 +433,6 @@ a{color:inherit;text-decoration:none}
    body, so without this they'd float in a collapsed facet with no list. */
 .facet.collapsed .match-mode,
 .facet.collapsed .facet-context-note{display:none}
-/* Keyword syntax help is deferred: shown only while the keyword input (or
-   its examples link) has focus, so the rail doesn't lead with a boolean
-   tutorial before the first query. The examples ▾ disclosure still works. */
-.facet[data-facet="kw"] .kw-hint{display:none}
-.facet[data-facet="kw"] .facet-body:focus-within .kw-hint{display:block}
-/* Keep the hint (and its "hide examples" link) while the examples are open,
-   wherever focus has gone. Safari does not focus a link on click, so without
-   this the open list had no visible way to close it. */
-.facet[data-facet="kw"] .facet-body.kw-examples-open .kw-hint{display:block}
 
 /* Country facet on Country / Compare tabs: a dedicated picker is shown
    above the chart, so the rail filter would be redundant + confusing.
@@ -475,19 +455,11 @@ body[data-view="country"].has-entity .facet[data-facet="country"] .fh-toggle,
 body[data-view="compare"] .facet[data-facet="country"] .fh-toggle{display:none}
 
 /* Body-facet group headers + quick-select chips */
-.body-chips{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}
-.body-chips .bc{border:1px solid var(--line);padding:2px 7px;font:10px var(--mono);letter-spacing:.04em;background:var(--paper);color:var(--ink);cursor:pointer}
-.body-chips .bc:hover{background:var(--paper-2);border-color:var(--ink)}
-.body-chips .bc-clear{margin-left:auto;color:var(--dim)}
-.body-chips .bc-clear:hover{color:#b91c1c;border-color:#b91c1c}
-.body-chips-hint{font:10px var(--mono);color:var(--dim);margin:0 0 6px;letter-spacing:.02em}
 .facet-group-hdr{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--dim);padding:8px 2px 3px;border-bottom:1px solid var(--line-2);margin-top:4px}
 .facet-group-hdr .cnt{color:var(--dimmer);font-weight:normal}
 .facet-group-hdr:first-of-type{margin-top:2px}
 .facet.collapsed .facet-head .fh-toggle{transform:rotate(-90deg);display:inline-block}
 
-.kwinput{width:100%;padding:6px 8px;border:1px solid var(--line);background:var(--paper);font-size:11px;font-family:var(--mono)}
-.kwinput:focus{outline:none;border-color:var(--ink)}
 .facet-filter{width:100%;padding:4px 6px;border:1px solid var(--line);background:var(--paper);font-size:10px;font-family:var(--mono);color:var(--ink);margin-bottom:4px;position:sticky;top:0;z-index:1}
 .facet-filter::placeholder{color:var(--dimmer);font-style:italic}
 .facet-filter:focus{outline:none;border-color:var(--ink)}
@@ -599,7 +571,6 @@ body[data-view="compare"] .facet[data-facet="country"] .fh-toggle{display:none}
    only while a profile view is active (navigate() toggles [hidden]). */
 .profile-switch{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding:5px 16px;border-bottom:1px solid var(--line);background:var(--paper-2);font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase}
 .profile-switch[hidden]{display:none}
-.profile-switch .ps-lbl{color:var(--dimmer);margin-right:10px}
 .profile-switch .ps-opt{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;color:var(--dim);cursor:pointer;text-decoration:none;border:1px solid transparent}
 .profile-switch .ps-opt:hover{color:var(--ink);background:var(--paper)}
 .profile-switch .ps-opt.active{background:var(--ink);color:var(--paper)}
@@ -617,17 +588,34 @@ body[data-view="compare"] .facet[data-facet="country"] .fh-toggle{display:none}
    is set. Built to be obvious without being noisy: same paper-2 chrome
    as the filter strip, accent-coloured left border, label name in serif
    so it reads as a proper title rather than a code string. */
-.main-search{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:6}
-.main-search .ms-ico{color:var(--dim);font-size:15px;line-height:1;flex-shrink:0}
-.main-search .ms-input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper-2);padding:8px 10px;font-family:var(--mono);font-size:13px;color:var(--ink)}
-.main-search .ms-input:focus{outline:none;border-color:var(--accent)}
-.main-search .ms-input::placeholder{color:var(--dim)}
-.main-search .ms-clear{flex-shrink:0;border:0;background:transparent;color:var(--dim);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px}
-.main-search .ms-clear:hover{color:var(--ink)}
-.main-search .ms-go{flex-shrink:0;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;cursor:pointer;min-height:36px}
-.main-search .ms-go:hover{background:var(--accent);border-color:var(--accent)}
-.main-search.has-kw .ms-input{border-color:var(--accent)}
-@media(max-width:960px){.main-search{padding:8px 12px;gap:6px;position:static}.main-search .ms-go{padding:8px 12px}}
+/* The one search field in the top bar (UI audit 2026-12) — the .cmdk box
+   is now a form with a real input, a suggestion list and a "?" popover. */
+.cmdk{position:relative;cursor:text;gap:6px}
+.cmdk:focus-within{border-color:var(--accent);background:var(--paper)}
+.cmdk .ms-ico{color:var(--dim);font-size:14px;line-height:1;flex-shrink:0}
+.cmdk .ms-input{flex:1;min-width:0;border:0;background:transparent;padding:3px 2px;font-family:var(--mono);font-size:12px;color:var(--ink);outline:none}
+.cmdk .ms-input::placeholder{color:var(--dim)}
+.cmdk .ms-input::-webkit-search-cancel-button{display:none}
+.cmdk.has-kw{border-color:var(--accent)}
+.cmdk .ms-clear,.cmdk .ms-help{flex-shrink:0;border:0;background:transparent;color:var(--dim);line-height:1;cursor:pointer;padding:2px 4px}
+.cmdk .ms-clear{font-size:16px}
+.cmdk .ms-clear,.cmdk .ms-help{min-height:0!important;min-width:0!important}
+.cmdk .ms-help{font:600 11px var(--mono);border:1px solid var(--line);border-radius:50%;width:18px;height:18px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.cmdk .ms-clear:hover,.cmdk .ms-help:hover,.cmdk .ms-help[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
+.cmdk .ms-suggest{position:absolute;top:calc(100% + 4px);left:-1px;right:-1px;min-width:min(440px,calc(100vw - 20px));z-index:120;background:var(--paper);border:1px solid var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.16);max-height:60vh;overflow-y:auto;text-align:left}
+.cmdk .ms-suggest .cmd-sub{color:var(--dim);font-size:10px}
+.cmdk .ms-suggest .cmd-ret{color:var(--dim)}
+.cmdk .ms-help-pop{position:absolute;top:calc(100% + 4px);left:-1px;right:-1px;min-width:min(440px,calc(100vw - 20px));z-index:120;background:var(--paper);border:1px solid var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.16);padding:10px 12px;color:var(--ink);text-align:left;max-height:70vh;overflow-y:auto}
+.cmdk .ms-help-pop .ms-help-title{font:10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+/* Synonym chips for the active keyword, at the top of the main column */
+.main > .kw-syns{margin:0;padding:6px 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+/* "More filters" in the rail */
+.more-filters-btn{display:block;width:100%;text-align:left;padding:9px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);cursor:pointer}
+.more-filters-btn:hover,.more-filters-btn[aria-expanded="true"]{color:var(--ink)}
+.more-filters-btn .mf-n{text-transform:none;letter-spacing:.02em;color:var(--dimmer)}
+/* ANY / ALL only matters once two or more values are picked */
+.facet[data-facet="theme"]:not(.multi) .match-mode,.facet[data-facet="group"]:not(.multi) .match-mode{display:none}
+.fr-src .src-toggle{font-size:10px;padding:0 2px;text-transform:none;letter-spacing:.02em}
 .scope-banner{display:none;align-items:center;gap:14px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--paper-2);border-left:3px solid var(--accent)}
 .scope-banner:not([hidden]){display:flex}
 .scope-banner .sb-icon{font-size:18px;line-height:1;flex-shrink:0}
@@ -839,15 +827,17 @@ body[data-view="compare"] .facet[data-facet="country"] .fh-toggle{display:none}
    Drawer always open and wider (460px) so previewed records are always
    within reach. Everything below the map scrolls naturally. */
 :root{--drawer-w:460px}
-.ov-grid{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto auto auto auto auto auto;gap:1px;background:var(--line)}
+.ov-grid{display:grid;grid-template-columns:1fr;grid-template-rows:auto auto auto auto;gap:1px;background:var(--line)}
 .ov-grid .p-mech-strip{grid-column:1;grid-row:1}
 .ov-grid .p-map{grid-column:1;grid-row:2}
 .ov-grid .p-time{grid-column:1;grid-row:3}
-.ov-grid .p-top-countries{grid-column:1;grid-row:4}
-.ov-grid .p-top-themes{grid-column:1;grid-row:5}
-.ov-grid .p-sankey{grid-column:1;grid-row:6}
-.ov-grid .p-top-bodies{grid-column:1;grid-row:7}
-.ov-grid .p-top-sdgs{grid-column:1;grid-row:8}
+.ov-grid .p-breakdown{grid-column:1;grid-row:4}
+/* Breakdown switch (FIG.03) */
+.bd-tabs{display:inline-flex;margin-right:6px}
+.bd-tabs button{font:10px var(--mono);letter-spacing:.04em;padding:2px 8px;border:1px solid var(--line);margin-left:-1px;background:var(--paper);color:var(--dim);cursor:pointer}
+.bd-tabs button:hover{color:var(--ink)}
+.bd-tabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media(max-width:700px){.p-breakdown .panel-head{flex-wrap:wrap}.bd-tabs{flex-wrap:wrap}}
 .panel{background:var(--paper);padding:var(--density-panel-pad-y) var(--density-panel-pad-x);min-height:0;overflow:hidden;position:relative}
 .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .panel-title{display:flex;gap:10px;align-items:baseline}
@@ -1232,12 +1222,6 @@ body[data-view="compare"] .facet[data-facet="country"] .fh-toggle{display:none}
 .rd-foot{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap}
 
 /* ---------- COMMAND PALETTE ---------- */
-.cmd-palette{position:fixed;inset:0;background:rgba(15,15,16,.6);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:14vh 20px 20px;backdrop-filter:blur(4px)}
-.cmd-card{background:var(--paper);width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.cmd-input-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.cmd-prompt{color:var(--accent);font-weight:700}
-.cmd-input-row input{flex:1;border:0;background:transparent;font-size:14px;outline:none;font-family:var(--mono);color:var(--ink)}
-.cmd-esc{font-size:10px;padding:2px 6px;border:1px solid var(--line);color:var(--dim);letter-spacing:.06em}
 .cmd-results{max-height:50vh;overflow-y:auto}
 .cmd-result{display:grid;grid-template-columns:80px 1fr auto;gap:10px;padding:8px 16px;font-size:12px;cursor:pointer;border-bottom:1px dotted var(--line)}
 .cmd-result:hover,.cmd-result.focus{background:var(--paper-2)}
@@ -2084,10 +2068,10 @@ body.uploaded-mode .offline-btn:hover{background:#a16207;color:#fff;border-color
 @media(max-width:1100px){
   .meta > a[data-nav="methodology"]{display:none}
   .meta{gap:8px}
-  .cmdk{max-width:220px}
+  .cmdk{max-width:380px}
 }
 @media(max-width:1060px){
-  .cmdk{max-width:160px}
+  .cmdk{max-width:320px}
 }
 @media(max-width:960px){
   .app{grid-template-columns:1fr!important}
@@ -2102,7 +2086,6 @@ body.uploaded-mode .offline-btn:hover{background:#a16207;color:#fff;border-color
   .drawer{display:none}
   .drawer.mobile-open{display:block;position:fixed;top:var(--top-h);right:0;bottom:0;width:min(340px,90vw);z-index:28;background:var(--paper);border-left:1px solid var(--line);box-shadow:-4px 0 20px rgba(0,0,0,.15)}
   .drawer-resize-handle{display:none}
-  .cmdk-hint{display:none}
   .cmdk{max-width:none}
   .mobile-menu-btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;font-size:16px;min-width:44px;min-height:44px}
   /* On mobile: keep the status chip (dot + size) visible, hide the rest
@@ -2123,8 +2106,10 @@ body.uploaded-mode .offline-btn:hover{background:#a16207;color:#fff;border-color
      grid so the row doesn't feel dispersed. Keep auto/1fr/auto grid
      structure (changing it to auto/auto/1fr introduced horizontal
      overflow that shifted the whole viewport right). */
-  .topbar{gap:10px;padding:0 10px}
-  .cmdk{max-width:220px;padding:8px 10px}
+  .topbar{gap:10px;padding:0 10px;grid-template-columns:auto minmax(0,1fr) auto}
+  .cmdk{max-width:none;padding:6px 8px}
+  .cmdk .ms-input{font-size:16px} /* iOS zooms into inputs under 16px */
+  .cmdk .ms-suggest,.cmdk .ms-help-pop{position:fixed;left:8px;right:8px;top:calc(var(--top-h) + 4px);min-width:0}
 
   /* FIG.00 mech-tiles on mobile — three columns at 375px gave each
      tile ~120px which forced heavy wrapping ("Universal Periodic
@@ -2163,7 +2148,6 @@ body.uploaded-mode .offline-btn:hover{background:#a16207;color:#fff;border-color
   /* H3: touch targets — checkboxes, chips, list rows at least 44px hit area */
   .opt{padding:10px 8px;min-height:44px;font-size:13px}
   .opt .box{width:18px;height:18px}
-  .bc{padding:8px 12px;min-height:40px;font-size:12px}
   .facet-head{padding:14px 12px;min-height:44px}
   .sdg-cell{min-width:44px;min-height:44px}
 
@@ -2190,9 +2174,6 @@ body.uploaded-mode .offline-btn:hover{background:#a16207;color:#fff;border-color
     margin:0!important;border-radius:10px 10px 0 0;box-sizing:border-box;
     flex-wrap:wrap;z-index:190
   }
-  /* Command palette modal — fill viewport instead of centered card */
-  .cmd-palette{padding:0!important}
-  .cmd-card{max-height:82vh}
 
   /* Reader modal on mobile — full-screen-ish, less padding */
   .reader{padding:0}
@@ -2213,10 +2194,6 @@ body.uploaded-mode .offline-btn:hover{background:#a16207;color:#fff;border-color
   /* Mobile backdrop visible when rail or drawer is open */
   .mobile-backdrop{z-index:27}
 
-  /* Footer on mobile: hide the "RE:CONSTITUTION" decorative links
-     that eat space — user only needs Methodology. */
-  .dash-footer .df-right a:not([href="#methodology"]),
-  .dash-footer .df-right .df-sep{display:none}
   .dash-footer{font-size:10px}
 
   /* Upload + Instant Mode are desktop-only workflows (see inline HTML
@@ -2355,11 +2332,54 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
     <a href="./index.html" class="b-name" style="cursor:pointer;color:inherit;text-decoration:none" title="Back to landing">UHRI+</a>
     <span class="b-sub">/ analytics</span>
   </div>
-  <button class="cmdk" id="cmdkBtn" aria-label="Open command palette">
-    <span class="k cmdk-k-mac">⌘</span><span class="k cmdk-k-mac">K</span>
-    <span class="cmdk-k-mobile" aria-hidden="true">🔍</span>
-    <span class="cmdk-hint">⌘K · jump to a country, theme, body, or view…</span>
-  </button>
+  <!-- One search field (UI audit 2026-12). Replaces three ways to search
+       that did the same thing: the ⌘K palette, the "Search all…" band under
+       the tabs and the rail KEYWORD box. Typing lists suggestions under the
+       field (full-text search first, then views, countries, themes, bodies);
+       Enter runs the selected one. #kwInput stays the single source of truth
+       for the keyword filter — a hidden input now — so the existing keyword
+       pipeline is untouched. Syntax help sits behind the "?" button. -->
+  <form class="cmdk" id="mainSearch" role="search" aria-label="Search recommendations">
+    <span class="ms-ico" aria-hidden="true">⌕</span>
+    <label class="sr-only" for="mainSearchInput">Search recommendations by keyword, or jump to a country, theme, body or view</label>
+    <input id="mainSearchInput" class="ms-input" type="search" autocomplete="off" enterkeyhint="search" spellcheck="false"
+           role="combobox" aria-expanded="false" aria-controls="msSuggest" aria-autocomplete="list"
+           placeholder="Search recommendations, or jump to a country, theme, body…"
+           aria-describedby="mainSearchHint"/>
+    <input type="hidden" id="kwInput"/>
+    <button type="button" class="ms-clear" id="mainSearchClear" aria-label="Clear search" hidden>×</button>
+    <button type="button" class="ms-help" id="msHelp" aria-label="How search works" aria-expanded="false" aria-controls="msHelpPop" title="How search works">?</button>
+    <span class="k cmdk-k-mac" aria-hidden="true" title="⌘K or / puts the cursor here">⌘K</span>
+    <span id="mainSearchHint" class="sr-only">Suggestions appear as you type. Enter searches the full text. Supports quotes, * prefix, and AND/OR/NOT.</span>
+    <div class="ms-suggest cmd-results" id="msSuggest" role="listbox" aria-label="Search suggestions" hidden></div>
+    <div class="ms-help-pop" id="msHelpPop" hidden>
+      <div class="ms-help-title">How search works</div>
+        <div class="kw-hint" id="kwHint">
+          Plain words match all (implicit AND). Use
+          <code>"exact phrase"</code>,
+          <code>term*</code> for prefix match, or
+          <code>AND</code> / <code>OR</code> / <code>NOT</code> (uppercase)
+          for boolean.
+          <a href="#" id="kwHintMore" title="Show examples">examples ▾</a>
+        </div>
+        <div class="kw-examples" id="kwExamples" style="display:none">
+          <div><code>torture</code> &nbsp; → all records mentioning torture (Porter stemming catches tortured, tortures, torturing)</div>
+          <div><code>forced labour</code> &nbsp; → records containing BOTH "forced" and "labour" (stemming: forced matches force/forcibly)</div>
+          <div><code>"forced labour"</code> &nbsp; → records with the exact phrase</div>
+          <div><code>LGBT*</code> &nbsp; → trailing-<code>*</code> = prefix match: catches LGBTQ, LGBTI, LGBT+ (Porter stemming won't help with acronyms — use <code>*</code> explicitly)</div>
+          <div><code>democra*</code> &nbsp; → matches democracy, democracies, democratic, democratisation</div>
+          <div><code>torture OR abuse</code> &nbsp; → union — records with either word</div>
+          <div><code>torture NOT detention</code> &nbsp; → torture records that don't mention detention</div>
+          <div><code>torture AND NOT detention</code> &nbsp; → the same thing — <code>AND NOT</code> is accepted and read as <code>NOT</code></div>
+          <div><code>(child OR woman) AND trafficking</code> &nbsp; → grouped booleans</div>
+          <div style="color:var(--dim);margin-top:6px">Note: operators are case-sensitive — <code>and</code> / <code>or</code> lowercased become plain words.</div>
+          <div style="color:var(--dim);margin-top:4px"><strong>When to use <code>*</code></strong> — for acronyms and uncommon variants that the Porter stemmer can't collapse (LGBT*, SDG*, UNHCR*, pre-1990*, non-discriminat*). For regular English verbs and nouns you usually don't need <code>*</code>: the default stemmer already catches the common inflections.</div>
+          <div style="color:var(--dim);margin-top:4px"><strong>Quotes vs bare</strong> — <code>NOT "green"</code> matches only the word "green" (keeps records with <em>greenhouse</em>); <code>NOT green</code> (no quotes) excludes any word starting with "green".</div>
+          <div style="color:var(--dim);margin-top:4px"><strong>Irregular plurals auto-expand</strong> — typing <code>woman</code> also matches <code>women</code> (and vice versa). Same for <code>man/men</code>, <code>child/children</code>, <code>person/people</code>, <code>crisis/crises</code>, <code>criterion/criteria</code>, and 5 more. A small chip appears under the input showing what's being expanded. Use <code>"woman"</code> (in quotes) if you want the exact word only.</div>
+          <div style="color:#854d0e;background:color-mix(in oklab,#eab308 12%, var(--paper));border-left:2px solid #b88400;padding:5px 8px;margin-top:6px;font-size:11px">⚠ <strong>NOT clauses are best-effort.</strong> SQLite FTS5's NOT operator can leak records that contain the negated term in some sentence positions. For research where exclusion must be airtight (e.g. citing in a brief), spot-check the result list manually before relying on the count.</div>
+        </div>
+    </div>
+  </form>
   <div class="meta">
     <!-- Unified live-status pill: pulsing dot + dataset size in a single
          compact unit. Replaces the old "● LIVE · VM · 280,489 records"
@@ -2370,7 +2390,7 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
          reach screen readers via aria-live. -->
     <span class="status-chip" id="statusChip" title="Live VM connection">
       <span class="dot" id="statusDot"></span>
-      <span id="datasetSize">—</span>
+      <span id="datasetSize" class="sr-only">—</span>
     </span>
     <span id="statusLbl" class="sr-only" aria-live="polite">LIVE</span>
     <span class="sep">·</span>
@@ -2439,7 +2459,7 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
       <div class="fr-lbl">matching recommendations</div>
       <div class="fr-bar"><span id="hitBar" style="width:100%"></span></div>
       <div class="fr-sub"><span id="hitPct">100%</span> of full dataset</div>
-      <div class="fr-src" id="hitSrc" hidden></div>
+      <div class="fr-src" id="hitSrcRow" hidden><span id="hitSrc"></span> <button type="button" class="linkbtn src-toggle" id="srcToggle" aria-expanded="false" aria-controls="srcPick">source ▾</button></div>
       <div class="fr-srcpick" id="srcPick" role="group" aria-label="Source of the records" hidden>
         <button type="button" data-src="" class="on">All sources</button>
         <button type="button" data-src="ohchr">OHCHR UHRI</button>
@@ -2447,64 +2467,13 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
       </div>
     </div>
 
-    <!-- Collapsed at rest (2026-07): #kwInput and the prominent
-         #mainSearchInput are the SAME state — bindMainSearch mirrors one
-         onto the other — so showing both left the user picking between
-         two identical boxes. The rail keeps the field (keyword is a
-         filter, and the syntax help lives here), but only one input is
-         visible until you ask for it. syncFacetAutoExpand re-opens this
-         facet whenever a keyword is active, so a running query still
-         reads as part of the filter stack. -->
-    <div class="facet collapsed" data-facet="kw">
-      <div class="facet-head"><span class="fh-idx">01</span><span>KEYWORD</span><span class="fh-toggle">▾</span></div>
-      <div class="facet-body">
-        <input id="kwInput" class="kwinput" aria-label="Search recommendations by keyword" placeholder='e.g. forced labour, "death penalty", torture OR abuse'/>
-        <!-- Dynamic synonym-expansion chip row. Populated from the records
-             response `search_expansions` field after each search. Hidden
-             when empty; each chip reads "woman → women". Tells the user
-             which irregular plurals the backend is auto-expanding for
-             them so the hit count is 58x what they might have expected. -->
-        <div class="kw-syns" id="kwSyns" aria-live="polite"></div>
-        <div class="kw-hint" id="kwHint">
-          Plain words match all (implicit AND). Use
-          <code>"exact phrase"</code>,
-          <code>term*</code> for prefix match, or
-          <code>AND</code> / <code>OR</code> / <code>NOT</code> (uppercase)
-          for boolean.
-          <a href="#" id="kwHintMore" title="Show examples">examples ▾</a>
-        </div>
-        <div class="kw-examples" id="kwExamples" style="display:none">
-          <div><code>torture</code> &nbsp; → all records mentioning torture (Porter stemming catches tortured, tortures, torturing)</div>
-          <div><code>forced labour</code> &nbsp; → records containing BOTH "forced" and "labour" (stemming: forced matches force/forcibly)</div>
-          <div><code>"forced labour"</code> &nbsp; → records with the exact phrase</div>
-          <div><code>LGBT*</code> &nbsp; → trailing-<code>*</code> = prefix match: catches LGBTQ, LGBTI, LGBT+ (Porter stemming won't help with acronyms — use <code>*</code> explicitly)</div>
-          <div><code>democra*</code> &nbsp; → matches democracy, democracies, democratic, democratisation</div>
-          <div><code>torture OR abuse</code> &nbsp; → union — records with either word</div>
-          <div><code>torture NOT detention</code> &nbsp; → torture records that don't mention detention</div>
-          <div><code>torture AND NOT detention</code> &nbsp; → the same thing — <code>AND NOT</code> is accepted and read as <code>NOT</code></div>
-          <div><code>(child OR woman) AND trafficking</code> &nbsp; → grouped booleans</div>
-          <div style="color:var(--dim);margin-top:6px">Note: operators are case-sensitive — <code>and</code> / <code>or</code> lowercased become plain words.</div>
-          <div style="color:var(--dim);margin-top:4px"><strong>When to use <code>*</code></strong> — for acronyms and uncommon variants that the Porter stemmer can't collapse (LGBT*, SDG*, UNHCR*, pre-1990*, non-discriminat*). For regular English verbs and nouns you usually don't need <code>*</code>: the default stemmer already catches the common inflections.</div>
-          <div style="color:var(--dim);margin-top:4px"><strong>Quotes vs bare</strong> — <code>NOT "green"</code> matches only the word "green" (keeps records with <em>greenhouse</em>); <code>NOT green</code> (no quotes) excludes any word starting with "green".</div>
-          <div style="color:var(--dim);margin-top:4px"><strong>Irregular plurals auto-expand</strong> — typing <code>woman</code> also matches <code>women</code> (and vice versa). Same for <code>man/men</code>, <code>child/children</code>, <code>person/people</code>, <code>crisis/crises</code>, <code>criterion/criteria</code>, and 5 more. A small chip appears under the input showing what's being expanded. Use <code>"woman"</code> (in quotes) if you want the exact word only.</div>
-          <div style="color:#854d0e;background:color-mix(in oklab,#eab308 12%, var(--paper));border-left:2px solid #b88400;padding:5px 8px;margin-top:6px;font-size:11px">⚠ <strong>NOT clauses are best-effort.</strong> SQLite FTS5's NOT operator can leak records that contain the negated term in some sentence positions. For research where exclusion must be airtight (e.g. citing in a brief), spot-check the result list manually before relying on the count.</div>
-        </div>
-      </div>
-    </div>
-    <div class="facet collapsed" data-facet="country"><div class="facet-head"><span class="fh-idx">02</span><span>COUNTRY</span><span class="fh-n" id="n-country">—</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-country"></div><div class="facet-context-note">Use the <b>country picker above</b> for this view — it replaces the rail filter.</div></div>
-    <div class="facet" data-facet="body"><div class="facet-head"><span class="fh-idx">03</span><span>RECOMMENDING BODY</span><span class="fh-n" id="n-body">—</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-body"></div></div>
-    <div class="facet" data-facet="theme"><div class="facet-head"><span class="fh-idx">04</span><span>THEME</span><span class="fh-n" id="n-theme">—</span><span class="fh-toggle">▾</span></div>
+    <div class="facet collapsed" data-facet="country"><div class="facet-head"><span>COUNTRY</span><span class="fh-n" id="n-country">—</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-country"></div><div class="facet-context-note">Use the <b>country picker above</b> for this view — it replaces the rail filter.</div></div>
+    <div class="facet collapsed" data-facet="body"><div class="facet-head"><span>RECOMMENDING BODY</span><span class="fh-n" id="n-body">—</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-body"></div></div>
+    <div class="facet collapsed" data-facet="theme"><div class="facet-head"><span>THEME</span><span class="fh-n" id="n-theme">—</span><span class="fh-toggle">▾</span></div>
       <div class="match-mode" id="themeMatch"><span style="margin-right:auto">match:</span><button data-m="any" class="on">ANY</button><button data-m="all">ALL</button></div>
       <div class="facet-body" id="f-theme"></div>
     </div>
-    <div class="facet collapsed" data-facet="group"><div class="facet-head"><span class="fh-idx">05</span><span>CONCERNED GROUPS</span><span class="fh-n" id="n-group">—</span><span class="fh-toggle">▾</span></div>
-      <div class="match-mode" id="groupMatch"><span style="margin-right:auto">match:</span><button data-m="any" class="on">ANY</button><button data-m="all">ALL</button></div>
-      <div class="facet-body" id="f-group"></div>
-    </div>
-    <div class="facet collapsed" data-facet="region"><div class="facet-head"><span class="fh-idx">06</span><span>REGION</span><span class="fh-n" id="n-region">—</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-region"></div></div>
-    <div class="facet collapsed" data-facet="sdg"><div class="facet-head"><span class="fh-idx">07</span><span>SDG</span><span class="fh-toggle">▾</span></div><div class="facet-body sdg-grid" id="f-sdg"></div></div>
-    <div class="facet collapsed" data-facet="type"><div class="facet-head"><span class="fh-idx">08</span><span>TYPE</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-type"></div></div>
-    <div class="facet" data-facet="year"><div class="facet-head"><span class="fh-idx">09</span><span>YEAR</span><span class="fh-n"><span id="yrAL">—</span>–<span id="yrBL">—</span></span><span class="fh-toggle">▾</span></div>
+    <div class="facet collapsed" data-facet="year"><div class="facet-head"><span>YEAR</span><span class="fh-n"><span id="yrAL">—</span>–<span id="yrBL">—</span></span><span class="fh-toggle">▾</span></div>
       <div class="facet-body">
         <div class="year-slider" id="yearSlider">
           <div class="ys-hist" id="ysHist"></div>
@@ -2516,6 +2485,20 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
         </div>
         <div class="year-labels"><span id="yrA">—</span><span id="yrB">—</span></div>
       </div>
+    </div>
+
+    <!-- Less-used facets behind one button (UI audit 2026-12, Hick's law):
+         four facets at rest instead of nine. Opens by itself when one of
+         these holds a selection (syncFacetAutoExpand). -->
+    <button type="button" class="more-filters-btn" id="moreFiltersBtn" aria-expanded="false" aria-controls="moreFilters">+ More filters <span class="mf-n">(groups, region, SDG, type)</span></button>
+    <div class="more-filters" id="moreFilters" hidden>
+    <div class="facet collapsed" data-facet="group"><div class="facet-head"><span>CONCERNED GROUPS</span><span class="fh-n" id="n-group">—</span><span class="fh-toggle">▾</span></div>
+      <div class="match-mode" id="groupMatch"><span style="margin-right:auto">match:</span><button data-m="any" class="on">ANY</button><button data-m="all">ALL</button></div>
+      <div class="facet-body" id="f-group"></div>
+    </div>
+    <div class="facet collapsed" data-facet="region"><div class="facet-head"><span>REGION</span><span class="fh-n" id="n-region">—</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-region"></div></div>
+    <div class="facet collapsed" data-facet="sdg"><div class="facet-head"><span>SDG</span><span class="fh-toggle">▾</span></div><div class="facet-body sdg-grid" id="f-sdg"></div></div>
+    <div class="facet collapsed" data-facet="type"><div class="facet-head"><span>TYPE</span><span class="fh-toggle">▾</span></div><div class="facet-body" id="f-type"></div></div>
     </div>
 
     <div class="rail-foot">
@@ -2530,7 +2513,6 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
       </div>
       <button class="linkbtn" id="btnSaveView">☆ save view</button>
       <button class="linkbtn" id="btnShare">↗ share</button>
-      <button class="linkbtn" id="btnReset">↺ reset</button>
     </div>
   </aside>
 
@@ -2569,7 +2551,6 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
          live here now so _syncRouteTabLabels and the profile renderers
          keep writing to the same targets they always did. -->
     <div class="profile-switch" id="profileSwitch" hidden role="tablist" aria-label="Profile type">
-      <span class="ps-lbl">Profile</span>
       <a class="ps-opt" data-nav="country" role="tab" aria-selected="false" tabindex="-1" title="Country profile">Country<span class="ps-ctx" id="tabCountry"></span></a>
       <a class="ps-opt" data-nav="compare" role="tab" aria-selected="false" tabindex="-1" title="Compare two countries">Compare</a>
       <a class="ps-opt" data-nav="group" role="tab" aria-selected="false" tabindex="-1" title="Concerned-group profile">Group<span class="ps-ctx" id="tabGroup"></span></a>
@@ -2579,16 +2560,9 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
       <span class="ps-ctx" id="tabLabels" hidden></span>
     </div>
 
-    <form class="main-search" id="mainSearch" role="search" aria-label="Search recommendations">
-      <span class="ms-ico" aria-hidden="true">⌕</span>
-      <label class="sr-only" for="mainSearchInput">Search all 280,489 recommendations by keyword</label>
-      <input id="mainSearchInput" class="ms-input" type="search" autocomplete="off" enterkeyhint="search"
-             placeholder='Search all 280,489 recommendations — e.g. "forced labour", torture OR abuse'
-             aria-describedby="mainSearchHint"/>
-      <button type="button" class="ms-clear" id="mainSearchClear" aria-label="Clear search" hidden>×</button>
-      <button type="submit" class="ms-go">Search</button>
-      <span id="mainSearchHint" class="sr-only">Press Enter to open full search results. Supports quotes, * prefix, and AND/OR/NOT.</span>
-    </form>
+    <!-- Synonym expansion for the active keyword ("woman → women"); was
+         under the rail KEYWORD box, which is gone (UI audit 2026-12). -->
+    <div class="kw-syns" id="kwSyns" aria-live="polite"></div>
 
     <div class="scope-banner" id="scopeBanner" role="status" aria-live="polite" hidden></div>
     <div class="active-filters" id="activeFilters"></div>
@@ -2640,22 +2614,6 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
   <div class="reader-inner" id="readerBody"></div>
 </div>
 
-<!-- COMMAND PALETTE -->
-<div class="cmd-palette hidden" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Command palette">
-  <div class="cmd-card">
-    <div class="cmd-input-row">
-      <span class="cmd-prompt">$</span>
-      <!-- Combobox pattern: the input keeps focus and drives the list below
-           through aria-activedescendant, which is what lets ↑/↓ move the
-           selection without the results themselves needing to be tab stops
-           (they are not — Tab is trapped on this input on purpose). -->
-      <input id="cmdInput" role="combobox" aria-expanded="true" aria-controls="cmdResults" aria-autocomplete="list" aria-label="Command palette — search full text, or jump to a country, theme, body, or view" placeholder="Search full text, or jump to a country, theme, body…"/>
-      <span class="cmd-esc">esc</span>
-    </div>
-    <div class="cmd-results" id="cmdResults" role="listbox" aria-label="Command palette results"></div>
-  </div>
-</div>
-
 <!-- Screen-reader live region for announcing filter/nav changes -->
 <div class="sr-only" id="srLive" role="status" aria-live="polite" aria-atomic="true"></div>
 <a class="sr-only sr-skip" href="#main" id="skipMain">Skip to main content</a>
@@ -2667,21 +2625,15 @@ body.ga-consent-open .main::after{content:"";display:block;height:var(--ga-conse
      list below is limited to the institutions actually funding / hosting
      / providing research infrastructure for this work. -->
 <footer class="dash-footer" role="contentinfo">
+  <!-- One line (UI audit 2026-12): the old row held 1,147 px of content in
+       869 px at 1440 px wide, so the DOI and "about" were clipped. Author,
+       supporters and the DOI live on the About page. -->
   <div class="df-left">
-    <span id="dfData">Built on <b style="color:var(--ink);font-weight:500">OHCHR UHRI</b> data · 280,489 records</span>
+    <span id="dfData">Data: <b style="color:var(--ink);font-weight:500">OHCHR UHRI</b> · 280,489 records</span>
     <span class="df-sep">·</span>
-    <span>Developed by <b style="color:var(--ink);font-weight:500">L. Szoszkiewicz</b></span>
+    <a class="disclaimer" data-nav="about" title="Independence, citation, DOI, acknowledgements, supporters">About &amp; cite</a>
     <span class="df-sep">·</span>
-    <a href="https://doi.org/10.5281/zenodo.21319464" target="_blank" rel="noopener" title="Persistent identifier — always resolves to the latest release">DOI 10.5281/zenodo.21319464</a>
-    <span class="df-sep">·</span>
-    <a class="disclaimer" data-nav="about" title="Independence, citation, acknowledgements, feedback">about this project</a>
-  </div>
-  <div class="df-right">
-    <span style="font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;margin-right:4px">Supported by</span>
-    <span class="sup" title="Adam Mickiewicz University, Poznań — research host">Adam Mickiewicz University</span>
-    <span class="sup" title="re:constitution fellowship — funding">re:constitution</span>
-    <span class="sup" title="HURIDOCS — documentation expertise">HURIDOCS</span>
-    <a data-nav="methodology">Methodology ↗</a>
+    <a data-nav="methodology">Methodology</a>
   </div>
 </footer>
 
@@ -2917,14 +2869,17 @@ async function doExport(format) {
     if (format === 'json') {
       downloadBlob(JSON.stringify(rows, null, 2), 'application/json', `uhri-export-${ts}.json`);
       toast(`Exported ${n} records (JSON)`, false, 3000);
+      window.whoAfterAction?.();
     } else if (format === 'csv') {
       downloadBlob(toCSV(rows), 'text/csv', `uhri-export-${ts}.csv`);
       toast(`Exported ${n} records (CSV)`, false, 3000);
+      window.whoAfterAction?.();
     } else if (format === 'xlsx') {
       _exportProgress(`Building XLSX for ${n} records…`);
       try {
         await exportXLSXFromRows(rows, `uhri-export-${ts}.xlsx`);
         toast(`Exported ${n} records (XLSX)`, false, 3000);
+        window.whoAfterAction?.();
       } catch (err) {
         toast('XLSX export failed: ' + err.message, true, 6000);
       }
@@ -3160,6 +3115,7 @@ function exportFigureSvg(btn) {
   if (!doc) return;
   downloadBlob(doc.svgText, 'image/svg+xml', `${doc.base}.svg`);
   toast(`Exported “${doc.figTitle}” as SVG`, false, 2500);
+  window.whoAfterAction?.();
 }
 
 /* PNG — the same document rasterised at 2× through an <img> and a canvas.
@@ -3230,13 +3186,13 @@ function copyRowListCsv(btn) {
   });
   if (!rows.length) { toast('Nothing to copy yet', true); return; }
   const panel = btn.closest('.panel');
-  const figTitle = (panel?.querySelector('.panel-title .t')?.textContent || which).replace(/\s+/g, ' ').trim();
+  const figTitle = (btn.dataset.figTitle || panel?.querySelector('.panel-title .t')?.textContent || which).replace(/\s+/g, ' ').trim();
   const csv = 'rank,label,value\n' + rows.map(r => `${r.rank},"${r.label.replace(/"/g, '""')}",${r.value}`).join('\n');
   const date = new Date().toISOString().slice(0, 10);
   const file = `uhri-${_exportSlug(figTitle)}-${_exportSlug(_exportScopeLine().split(' · ')[0])}-${date}.csv`;
   const write = navigator.clipboard?.writeText ? navigator.clipboard.writeText(csv) : Promise.reject(new Error('no clipboard'));
   write
-    .then(() => toast(`Copied ${rows.length} rows as CSV — ${figTitle}`, false, 2500))
+    .then(() => { toast(`Copied ${rows.length} rows as CSV — ${figTitle}`, false, 2500); window.whoAfterAction?.(); })
     .catch(() => { downloadBlob(csv, 'text/csv', file); toast('Downloaded as CSV', false, 2500); });
 }
 
@@ -3648,7 +3604,7 @@ function buildOverviewShell() {
       <div class="panel p-mech-strip">
         <div class="panel-head">
           <div class="panel-title"><span class="idx">FIG.00</span><span class="t">Three UN mechanisms</span></div>
-          <div class="panel-actions"><span style="color:var(--dim);font-size:10px">click = filter · click again = clear</span></div>
+          <div class="panel-actions"><span style="color:var(--dim);font-size:10px">click a tile to filter</span></div>
         </div>
         <div id="ovMechTiles">${_skelRowList(3)}</div>
       </div>
@@ -3666,36 +3622,86 @@ function buildOverviewShell() {
         </div>
         <div class="map-wrap" id="mapWrap">${_skelMap()}</div>
       </div>
-      <div class="panel p-top-countries">
-        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.02</span><span class="t">Top countries</span></div><div class="panel-actions"><span style="color:var(--dim);font-size:10px">click = open records · shift = filter</span><button class="chart-export small" data-export="topCountries" title="Copy as CSV">📋 CSV</button></div></div>
-        <div class="row-list" id="topCountries">${_skelRowList(10)}</div>
-      </div>
-      <div class="panel p-top-themes">
-        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.03</span><span class="t">Top themes</span></div><div class="panel-actions"><span style="color:var(--dim);font-size:10px">click = filter · shift = preview list</span><button class="chart-export small" data-export="topThemes" title="Copy as CSV">📋 CSV</button></div></div>
-        <div class="row-list" id="topThemes">${_skelRowList(8)}</div>
-      </div>
       <div class="panel p-time">
-        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.04</span><span class="t">Volume over time</span></div>
+        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.02</span><span class="t">Volume over time</span></div>
           <div class="panel-actions">
             <button class="chart-export small" id="tlExport" data-export-svg="tlWrap" title="Export chart as SVG">⬇ SVG</button><button class="chart-export small" id="tlExportPng" data-export-png="tlWrap" title="Export chart as PNG">⬇ PNG</button>
             <span id="tlLegend" style="margin-left:8px"></span>
           </div></div>
         <div class="tl-wrap" id="tlWrap">${_skelTimeline()}</div>
       </div>
-      <div class="panel p-sankey">
-        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.05</span><span class="t">Concerned groups</span></div><div class="panel-actions"><span style="color:var(--dim);font-size:10px">click = open records · shift = filter</span><button class="chart-export small" data-export="topGroups" title="Copy as CSV">📋 CSV</button></div></div>
-        <div class="row-list" id="topGroups">${_skelRowList(8)}</div>
-      </div>
-      <div class="panel p-top-bodies">
-        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.06</span><span class="t">Top bodies</span></div><div class="panel-actions"><span style="color:var(--dim);font-size:10px">click = open records · ⌘ = profile</span><button class="chart-export small" data-export="topBodies" title="Copy as CSV">📋 CSV</button></div></div>
-        <div class="row-list" id="topBodies">${_skelRowList(8)}</div>
-      </div>
-      <div class="panel p-top-sdgs">
-        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.07</span><span class="t">Top SDGs</span></div><div class="panel-actions"><span style="color:var(--dim);font-size:10px">click = open records · ⌘ = profile</span><button class="chart-export small" data-export="topSdgs" title="Copy as CSV">📋 CSV</button></div></div>
-        <div class="row-list" id="topSdgs">${_skelRowList(8)}</div>
+      <!-- FIG.03 Breakdown (UI audit 2026-12): the five ranked lists
+           (countries, themes, groups, bodies, SDGs) were five panels in a
+           row with a different hint each; one panel shows one list at a
+           time. Each pane keeps its old class and list id, so renderers,
+           CSV export and the pending / stale markers still find them;
+           _syncBreakdownState lifts a pane's marker onto the panel. -->
+      <div class="panel p-breakdown" id="ovBreakdown">
+        <div class="panel-head"><div class="panel-title"><span class="idx">FIG.03</span><span class="t">Breakdown</span></div>
+          <div class="panel-actions">
+            <div class="bd-tabs" role="tablist" aria-label="Break the recommendations down by">
+              <button type="button" role="tab" id="bdTab-countries" data-bd="countries" aria-selected="true" class="on">Countries</button><button type="button" role="tab" id="bdTab-themes" data-bd="themes" aria-selected="false" tabindex="-1">Themes</button><button type="button" role="tab" id="bdTab-groups" data-bd="groups" aria-selected="false" tabindex="-1">Groups</button><button type="button" role="tab" id="bdTab-bodies" data-bd="bodies" aria-selected="false" tabindex="-1">Bodies</button><button type="button" role="tab" id="bdTab-sdgs" data-bd="sdgs" aria-selected="false" tabindex="-1">SDGs</button>
+            </div>
+            <button class="chart-export small" id="bdExport" data-export="topCountries" data-fig-title="Top countries" title="Copy this list as CSV">📋 CSV</button>
+          </div></div>
+        <div class="bd-pane p-top-countries" data-bd="countries" role="tabpanel" aria-labelledby="bdTab-countries"><div class="row-list" id="topCountries">${_skelRowList(10)}</div></div>
+        <div class="bd-pane p-top-themes" data-bd="themes" role="tabpanel" aria-labelledby="bdTab-themes" hidden><div class="row-list" id="topThemes">${_skelRowList(8)}</div></div>
+        <div class="bd-pane p-sankey" data-bd="groups" role="tabpanel" aria-labelledby="bdTab-groups" hidden><div class="row-list" id="topGroups">${_skelRowList(8)}</div></div>
+        <div class="bd-pane p-top-bodies" data-bd="bodies" role="tabpanel" aria-labelledby="bdTab-bodies" hidden><div class="row-list" id="topBodies">${_skelRowList(8)}</div></div>
+        <div class="bd-pane p-top-sdgs" data-bd="sdgs" role="tabpanel" aria-labelledby="bdTab-sdgs" hidden><div class="row-list" id="topSdgs">${_skelRowList(8)}</div></div>
       </div>
     </div>`;
   root.dataset.built = '1';
+  _wireBreakdown(root);
+}
+
+const _BD_PANES = {
+  countries: { list: 'topCountries', title: 'Top countries' },
+  themes:    { list: 'topThemes',    title: 'Top themes' },
+  groups:    { list: 'topGroups',    title: 'Concerned groups' },
+  bodies:    { list: 'topBodies',    title: 'Top bodies' },
+  sdgs:      { list: 'topSdgs',      title: 'Top SDGs' },
+};
+function _showBreakdown(root, key) {
+  if (!_BD_PANES[key]) key = 'countries';
+  state.ovBreakdown = key;
+  root.querySelectorAll('.bd-tabs [data-bd]').forEach(b => {
+    const on = b.dataset.bd === key;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  root.querySelectorAll('.bd-pane').forEach(p => { p.hidden = p.dataset.bd !== key; });
+  const exp = root.querySelector('#bdExport');
+  if (exp) { exp.dataset.export = _BD_PANES[key].list; exp.dataset.figTitle = _BD_PANES[key].title; }
+  _syncBreakdownState(root);
+}
+/* The pending / stale markers are set per pane (see renderOverview); the
+   badge is drawn by the .panel rules, so mirror the visible pane's state. */
+function _syncBreakdownState(root) {
+  const panel = root?.querySelector('.p-breakdown');
+  if (!panel) return;
+  const active = panel.querySelector('.bd-pane:not([hidden])');
+  ['pending', 'stale-failed'].forEach(c => panel.classList.toggle(c, !!active?.classList.contains(c)));
+}
+function _wireBreakdown(root) {
+  const tabs = root.querySelector('.bd-tabs');
+  if (!tabs) return;
+  tabs.addEventListener('click', e => {
+    const b = e.target.closest('[data-bd]');
+    if (b) _showBreakdown(root, b.dataset.bd);
+  });
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern).
+  tabs.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const keys = Object.keys(_BD_PANES);
+    const i = keys.indexOf(state.ovBreakdown || 'countries');
+    const next = keys[(i + (e.key === 'ArrowRight' ? 1 : -1) + keys.length) % keys.length];
+    _showBreakdown(root, next);
+    tabs.querySelector(`[data-bd="${next}"]`)?.focus();
+    e.preventDefault();
+  });
+  _showBreakdown(root, state.ovBreakdown || 'countries');
 }
 
 function renderOverviewMapOnly(mapD) {
@@ -3866,6 +3872,7 @@ async function renderOverview(opts = {}) {
       const el = root.querySelector(sel);
       if (el) { el.classList.add('pending'); el.classList.remove('stale-failed'); }
     });
+    _syncBreakdownState(root);
   }
 
   // Parallel: map is fast (~1s, cached per-filter-key), analytics is slow (~10s)
@@ -3885,6 +3892,7 @@ async function renderOverview(opts = {}) {
       const el = root.querySelector(sel);
       if (el) el.classList.remove('pending', 'stale-failed');
     });
+    _syncBreakdownState(root);
     return d;
   }).catch(err => {
     if (err.name === 'AbortError') return null;
@@ -3898,6 +3906,7 @@ async function renderOverview(opts = {}) {
       const el = root.querySelector(sel);
       if (el) { el.classList.remove('pending'); el.classList.add('stale-failed'); }
     });
+    _syncBreakdownState(root);
     toast('Analytics didn\'t update (' + err.message + ') — themes, groups and timeline still show the previous filter.', true, 7000);
     return null;
   });
@@ -3917,39 +3926,67 @@ const _VALID_VIEWS = new Set([
   'overview','country','compare','group','theme','sdg','mechanism',
   'search','bookmarks','labels','methodology','about',
 ]);
-/* Prominent main-column search bar: a thin bidirectional mirror over the
-   rail #kwInput (the single source of truth). Typing pushes the value THROUGH
-   #kwInput so bindKwInput's own listener owns state.filters.kw, label-drop,
-   #tabSearch and the debounced refresh — no new state, no duplicate path. */
+/* The one search field in the top bar (UI audit 2026-12). #kwInput (now a
+   hidden input) stays the single source of truth for the keyword filter:
+   committing a query pushes the value THROUGH #kwInput so bindKwInput's own
+   listener owns state.filters.kw, label-drop, #tabSearch and the debounced
+   refresh. Typing alone only lists suggestions (renderPalette in
+   dashboard-ui.js); nothing is filtered until Enter or a click on
+   "Search full text for …". */
 function bindMainSearch() {
   const form = $('#mainSearch'), inp = $('#mainSearchInput'),
-        clr = $('#mainSearchClear'), kw = $('#kwInput');
+        clr = $('#mainSearchClear'), kw = $('#kwInput'),
+        help = $('#msHelp'), helpPop = $('#msHelpPop');
   if (!form || !inp || !kw) return;
   const sync = () => {
     const v = kw.value;
-    if (inp.value !== v) inp.value = v;
+    // Never overwrite what the user is typing right now.
+    if (inp.value !== v && !(document.activeElement === inp && paletteIsOpen())) inp.value = v;
     const has = !!v.trim();
-    clr.hidden = !has;
+    clr.hidden = !has && !inp.value;
     form.classList.toggle('has-kw', has);
   };
   inp.addEventListener('input', () => {
-    if (kw.value === inp.value) return;
-    kw.value = inp.value;
-    kw.dispatchEvent(new Event('input', { bubbles: true }));
+    clr.hidden = !inp.value && !kw.value.trim();
+    renderPalette(inp.value);
   });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    // Empty (not "—") so the `.t-ctx:empty` rule hides the slot; the
-    // em dash here re-introduced the placeholder removed in the declutter.
-    $('#tabSearch').textContent = (state.filters.kw || '').trim();
-    navigate('search');
-    inp.blur();
+  inp.addEventListener('focus', () => { if (inp.value.trim() && inp.value !== kw.value) renderPalette(inp.value); });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!paletteIsOpen()) { if (inp.value.trim()) renderPalette(inp.value); return; }
+      e.preventDefault();
+      movePaletteSelection(e.key === 'ArrowDown' ? 1 : -1);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (paletteIsOpen()) runPaletteSelection();
+      else commitSearchQuery(inp.value.trim());
+    } else if (e.key === 'Escape') {
+      if (paletteIsOpen()) { e.preventDefault(); e.stopPropagation(); closePalette(); }
+      else inp.blur();
+    }
   });
+  // Leaving the field: close the list and show the query that is actually
+  // running, so a half-typed jump target never reads as the active search.
+  inp.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (document.activeElement === inp) return;
+      closePalette();
+      inp.value = kw.value;
+      clr.hidden = !kw.value.trim();
+    }, 0);
+  });
+  form.addEventListener('submit', (e) => { e.preventDefault(); commitSearchQuery(inp.value.trim()); });
   clr.addEventListener('click', () => {
-    kw.value = '';
-    kw.dispatchEvent(new Event('input', { bubbles: true }));
+    inp.value = '';
+    closePalette();
+    if (kw.value) { kw.value = ''; kw.dispatchEvent(new Event('input', { bubbles: true })); }
     sync(); inp.focus();
   });
+  // "?" — search syntax help, out of sight until asked for.
+  const setHelp = (open) => { helpPop.hidden = !open; help.setAttribute('aria-expanded', String(open)); };
+  help.addEventListener('click', (e) => { e.stopPropagation(); closePalette(); setHelp(helpPop.hidden); });
+  document.addEventListener('click', (e) => { if (!helpPop.hidden && !form.contains(e.target)) setHelp(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !helpPop.hidden) setHelp(false); });
   kw.addEventListener('input', sync);
   window._syncMainSearch = sync;
   sync(); // seed from any URL-restored kw on boot
@@ -4285,7 +4322,6 @@ async function boot() {
     } catch (e) { /* ignore */ }
   }
 
-  $('#cmdkBtn').addEventListener('click', openPalette);
 
   // M3 · H6: Tabs overflow chevron. Shows a right-floating button when
   // tabs overflow their container; scrolls by one "page" on click.
@@ -4338,8 +4374,6 @@ async function boot() {
       moreBtn?.setAttribute('aria-expanded', 'false');
     }
   });
-  $('#cmdInput').addEventListener('input', e => renderPalette(e.target.value));
-  $('#cmdPalette').addEventListener('click', e => { if (e.target.id === 'cmdPalette') closePalette(); });
   $('#reader').addEventListener('click', e => { if (e.target.id === 'reader') closeReader(); });
   $('#drawerClear').addEventListener('click', closeDrawerPanelSafe);
   $('#drawerReadingMode')?.addEventListener('click', toggleReadingMode);
@@ -4414,7 +4448,6 @@ async function boot() {
       toast('Filters restored', false, 1600);
     } } : null);
   });
-  $('#btnReset')?.addEventListener('click', () => $('#clearFilters').click());
   $('#btnShare').addEventListener('click', openShareModal);
   $('#btnSaveView').addEventListener('click', openSavedViewsModal);
 
@@ -4601,7 +4634,7 @@ async function boot() {
 
     if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
     else if (e.key === 'Escape') {
-      const paletteOpen = !$('#cmdPalette').classList.contains('hidden');
+      const paletteOpen = paletteIsOpen();
       const readerOpen = !$('#reader').classList.contains('hidden');
       if (paletteOpen) closePalette();
       else if (readerOpen) closeReader();
@@ -4613,7 +4646,7 @@ async function boot() {
        which row is selected; keeping this branch too would have run the
        action twice, since keydown bubbles from the input up to document. */
     else if (e.key === '/' && !inInput) {
-      e.preventDefault(); $('#kwInput').focus();
+      e.preventDefault(); openPalette();
     }
     // j/k — navigate between records in the drawer (Gmail-style)
     else if ((e.key === 'j' || e.key === 'k') && !inInput) {
@@ -4708,13 +4741,11 @@ async function boot() {
       $('#datasetSize').innerHTML = fmt(n) + ' records' + (split ? ` <span class="ds-split">· ${sanitize(split)}</span>` : '');
       const df = $('#dfData');
       if (df) df.innerHTML = split
-        ? `Built on <b style="color:var(--ink);font-weight:500">OHCHR UHRI</b> data and <b style="color:var(--ink);font-weight:500">bayefsky.com</b> · ${sanitize(split)} records`
-        : `Built on <b style="color:var(--ink);font-weight:500">OHCHR UHRI</b> data · ${fmt(n)} records`;
+        ? `Data: <b style="color:var(--ink);font-weight:500">OHCHR UHRI</b> + <b style="color:var(--ink);font-weight:500">bayefsky.com</b> · ${fmt(n)} records`
+        : `Data: <b style="color:var(--ink);font-weight:500">OHCHR UHRI</b> · ${fmt(n)} records`;
       if (typeof initSourcePicker === 'function') initSourcePicker();
-      const msi = $('#mainSearchInput');
-      if (msi) msi.placeholder = `Search all ${fmt(n)} recommendations — e.g. "forced labour", torture OR abuse`;
       const msl = document.querySelector('label[for="mainSearchInput"]');
-      if (msl) msl.textContent = `Search all ${fmt(n)} recommendations by keyword`;
+      if (msl) msl.textContent = `Search ${fmt(n)} recommendations by keyword, or jump to a country, theme, body or view`;
     }
     else {
       api.health()

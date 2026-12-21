@@ -291,19 +291,12 @@ test.describe('UHRI Dashboard smoke', () => {
     const expected = counts.cleaned.toLocaleString('en-US');   // e.g. "267,671"
 
     await page.goto('/dashboard.html', { waitUntil: 'commit' });
-    // Footer and the prominent main-search placeholder are both in static HTML
-    // — always present regardless of data load. They're the canonical surfaces
-    // where the dataset number is visible to users on every view. (The ⌘K hint
-    // intentionally no longer repeats the count; the main search bar carries it
-    // so the two affordances don't compete with duplicate "Search all N" text.)
+    // The footer is in static HTML — always present regardless of data load —
+    // and is the one canonical surface for the dataset number on every view.
+    // (Since the UI audit of 2026-12 the search placeholder no longer repeats
+    // it: the rail's hit counter already shows the same figure.)
     const footer = page.locator('.dash-footer');
     await expect(footer).toContainText(expected);
-
-    const mainSearch = page.locator('#mainSearchInput');
-    await expect(mainSearch).toHaveAttribute(
-      'placeholder',
-      new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
-    );
   });
 
   test('6. searchView — search shell renders and the sort dropdown matches what was fetched', async ({ page }) => {
@@ -596,16 +589,15 @@ test.describe('UHRI Dashboard smoke', () => {
     await page.goto('/dashboard.html');
     await page.waitForFunction(() => typeof (globalThis as any).navigate === 'function', null, { timeout: 5000 });
 
-    // Palette starts hidden.
-    const palette = page.locator('#cmdPalette');
-    await expect(palette).toHaveClass(/hidden/);
+    // Suggestions start hidden.
+    const palette = page.locator('#msSuggest');
+    await expect(palette).toBeHidden();
 
     // ⌘K / Ctrl+K — inline boot wires this keydown listener on document.
     // Use Meta+K (macOS convention used by the app; Control+K also works but
     // we want to exercise the primary binding).
     await page.keyboard.press('Meta+K');
-    await expect(palette).not.toHaveClass(/hidden/, { timeout: 2000 });
-    await expect(page.locator('#cmdInput')).toBeFocused();
+    await expect(page.locator('#mainSearchInput')).toBeFocused();
 
     // Typing filters results. With empty facets state, VIEW + ACTION rows
     // are still populated — typing 'methodology' should match the
@@ -614,18 +606,19 @@ test.describe('UHRI Dashboard smoke', () => {
     // The palette now always offers a full-text "Search…" action as the top
     // result (so ⌘K can search the corpus, not just jump), plus the matching
     // Methodology view tile — two results with empty facets.
-    await expect(page.locator('#cmdResults .cmd-result')).toHaveCount(2, { timeout: 2000 });
-    await expect(page.locator('#cmdResults .cmd-result .kind').first()).toHaveText('SEARCH');
+    await expect(palette).toBeVisible({ timeout: 2000 });
+    await expect(page.locator('#msSuggest .cmd-result')).toHaveCount(2, { timeout: 2000 });
+    await expect(page.locator('#msSuggest .cmd-result .kind').first()).toHaveText('SEARCH');
 
     // Click the Methodology *view* result specifically (not the search action).
     // Clicking keeps this test on the mouse path; Enter no longer hardcodes
     // result [0] and is covered end to end in tests/palette-keyboard.spec.ts.
-    await page.locator('#cmdResults .cmd-result')
+    await page.locator('#msSuggest .cmd-result')
       .filter({ has: page.locator('.kind', { hasText: 'VIEW' }) })
       .filter({ hasText: 'Methodology' })
       .click();
 
-    await expect(palette).toHaveClass(/hidden/, { timeout: 2000 });
+    await expect(palette).toBeHidden({ timeout: 2000 });
     // 2026-07 nav consolidation: Methodology has no tab of its own — the
     // view becoming visible plus the lit ⋯ trigger is the navigation proof.
     await expect(page.locator('#view-methodology')).toBeVisible({ timeout: 2000 });

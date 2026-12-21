@@ -234,11 +234,8 @@ async function _insertGaConsentBanner() {
   host.innerHTML = `
     <div class="ga-consent-body">
       <div class="ga-consent-text">
-        We'd like to use <strong>Google Analytics</strong> to see which features get used —
-        page views and a few discrete actions only.  <strong>Your search queries, the
-        specific records you open, and your IP address in clear are never sent.</strong>
-        Separately — whatever you choose here — <strong>GoatCounter</strong>, a cookieless
-        visit counter, records which page or tab you open. It stores no cookies and no IP address.
+        May we use <strong>Google Analytics</strong> to see which features get used? Your
+        searches and the records you open are never sent.
         <a href="#view=about" data-nav="about" class="ga-consent-more">Privacy details</a>
       </div>
       <div class="ga-consent-actions">
@@ -247,6 +244,9 @@ async function _insertGaConsentBanner() {
       </div>
     </div>`;
   document.body.appendChild(host);
+  // who.js stays quiet for the rest of a session that asked this question:
+  // two requests about tracking in one visit is one too many (UI audit 2026-12).
+  try { sessionStorage.setItem('who-quiet', '1'); } catch (_) {}
 
   /* The banner is bottom-anchored and so is the bug-report button, and the
      banner is wider AND later in the DOM at the same z-index — so until the
