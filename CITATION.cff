@@ -12,11 +12,13 @@ authors:
     affiliation: "Adam Mickiewicz University, Poznań"
     orcid: "https://orcid.org/0000-0001-6671-2893"
 abstract: >-
-  UHRI+ is a public research dashboard for searching and analysing more than
-  270,000 cleaned country-specific observations and recommendations from UN Treaty
-  Bodies, the Universal Periodic Review, and Special Procedures. It provides
-  faceted full-text search, comparative country and mechanism profiles,
-  timelines, maps, SDG analysis, exports, and transparent methodology.
+  UHRI+ is a public research dashboard for searching and analysing 321,232
+  country-specific observations and recommendations from UN Treaty Bodies, the
+  Universal Periodic Review, and Special Procedures, from 1986 to 2026: 280,489
+  from the OHCHR Universal Human Rights Index (2006–2026) and 40,743 paragraphs
+  of treaty-body concluding observations of 1986–2006 from bayefsky.com. It
+  provides faceted full-text search, comparative country and mechanism
+  profiles, timelines, maps, SDG analysis, exports, and transparent methodology.
 keywords:
   - "human rights"
   - "United Nations"
@@ -25,10 +27,11 @@ keywords:
   - "Universal Periodic Review"
   - "Special Procedures"
   - "recommendations"
+  - "concluding observations"
   - "legal data"
 license: "PolyForm-Noncommercial-1.0.0"
 repository-code: "https://github.com/lszoszk/UnitedNations_recommendations"
 url: "https://lszoszk.github.io/UnitedNations_recommendations/"
 doi: "10.5281/zenodo.21319464"
-version: "1.0.0"
-date-released: "2026-07-12"
+version: "1.1.0"
+date-released: "2026-12-21"
