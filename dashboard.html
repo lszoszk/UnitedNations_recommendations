@@ -785,8 +785,6 @@ body[data-view="compare"] .facet[data-facet="country"] .fh-toggle{display:none}
 .dr-list-card .tg{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .dr-list-card .tg span{font:9px var(--mono);padding:2px 6px;border:1px solid var(--line);color:var(--dim);letter-spacing:.04em;background:var(--paper-2)}
 /* Row-list 3-action hint under every panel (click/shift/cmd) */
-.rl-hint{padding:8px 4px 4px;font:9px var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase;border-top:1px dotted var(--line-2);margin-top:6px}
-.rl-hint strong{color:var(--ink);font-weight:600}
 .dr-list-sentinel{padding:14px;text-align:center;font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .dr-list-sentinel .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:8px;vertical-align:middle;animation:pulse 1.4s infinite}
 
@@ -1009,6 +1007,11 @@ body[data-view="compare"] .facet[data-facet="country"] .fh-toggle{display:none}
 .rl-row[data-family="upr"] .bar{background:var(--mech-upr-soft);border-left-color:var(--mech-upr)}
 .rl-row[data-family="treaty"] .bar{background:var(--mech-tb-soft);border-left-color:var(--mech-tb)}
 .rl-row[data-family="sp"] .bar{background:var(--mech-sp-soft);border-left-color:var(--mech-sp)}
+.rl-row .rl-acts{position:absolute;right:2px;top:50%;transform:translateY(-50%);z-index:2;display:none;gap:3px}
+@media(hover:hover){.rl-row:hover .rl-acts{display:flex}}
+.rl-act{display:grid;place-items:center;width:20px;height:18px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:11px/1 var(--mono);cursor:pointer}
+.rl-act:hover{border-color:var(--ink);background:var(--paper-2)}
+.rl-act.on{color:var(--accent);border-color:var(--accent)}
 .rl-row .txt{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rl-row .v{font-variant-numeric:tabular-nums;color:var(--ink)}
 .rl-row .spark{display:flex;align-items:center;justify-content:flex-end;opacity:.85}
@@ -2214,8 +2217,6 @@ body.uploaded-mode .offline-btn:hover{background:#a16207;color:#fff;border-color
 .row-action-sheet .ras-close{width:100%;padding:10px;margin-top:4px;background:transparent;border:1px solid var(--line);color:var(--dim);font-family:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .row-action-sheet .ras-close:hover{border-color:var(--ink);color:var(--ink)}
 /* Desktop hint hides the touch-only long-press callout */
-.rl-hint-touch{display:none}
-@media(hover:none){.rl-hint-touch{display:inline;color:var(--dim)}}
 @media(max-width:960px){
   .row-action-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;transform:translateY(20px);max-width:none;border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0}
   .row-action-sheet.on{transform:translateY(0)}
@@ -3417,6 +3418,49 @@ function _openRowActionSheet(row, opts) {
   setTimeout(() => sheet.classList.add('on'), 10);  // trigger CSS transition
 }
 
+/* Row actions behind the one click rule (W3). Facets with a profile tab
+   get two hover icons on each row: filter (toggle the rail filter) and
+   profile (open the entity's tab). Mouse only: the icons are aria-hidden
+   and not focusable, because the row itself is a button and controls must
+   not nest; keyboard and touch users reach both actions as real buttons
+   in the drawer list the row opens. */
+const _ROW_ACT_FACETS = ['country', 'theme', 'group', 'body', 'sdg'];
+const _ROW_PROFILE_NAME = { country: 'country', theme: 'theme', group: 'group', body: 'mechanism', sdg: 'SDG' };
+function _rowActsHtml(facet, r) {
+  const label = sanitize(String(r.label ?? r.key ?? ''));
+  const on = facet === 'sdg'
+    ? state.filters.sdg?.has?.(_sdgToFilterValue(r.key))
+    : state.filters[facet]?.has?.(r.key);
+  const fTitle = on ? `Remove the filter on ${label}` : `Filter the dashboard by ${label}`;
+  return `<span class="rl-acts" aria-hidden="true">` +
+    `<span class="rl-act${on ? ' on' : ''}" data-act="filter" title="${fTitle}"><svg viewBox="0 0 12 12" width="11" height="11"><path d="M1.5 2h9L7 6.4V10L5 11V6.4Z" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg></span>` +
+    `<span class="rl-act" data-act="profile" title="Open the ${_ROW_PROFILE_NAME[facet]} profile of ${label}">→</span>` +
+    `</span>`;
+}
+function _rowOpenProfile(facet, k) {
+  if (facet === 'country') {
+    state.focusCountry = NAME_TO_ISO[k] || k; $('#tabCountry').textContent = k; navigate('country');
+  } else if (facet === 'theme') {
+    state.focusTheme = k; $('#tabTheme').textContent = k; navigate('theme');
+  } else if (facet === 'group') {
+    state.focusGroup = k; $('#tabGroup').textContent = k; navigate('group');
+  } else if (facet === 'body') {
+    state.focusMechanism = k; $('#tabMechanism').textContent = k; navigate('mechanism');
+  } else if (facet === 'sdg') {
+    state.focusSdg = k; const t = $('#tabSdg'); if (t) t.textContent = k; navigate('sdg');
+  }
+}
+function _rowToggleFilter(facet, k) {
+  if (facet === 'sdg') {
+    _sdgToggleFilter(k);
+  } else {
+    const s = state.filters[facet];
+    if (s && k != null) { if (s.has(k)) s.delete(k); else s.add(k); }
+  }
+  refreshFacetUI(facet);
+  onFiltersChanged();
+}
+
 function renderRowList(el, rows, opts = {}) {
   const top = Math.max(...rows.map(r => r.v), 1);
   const sparkSource = opts.sparklines;  // dict key → {year→count}
@@ -3429,6 +3473,7 @@ function renderRowList(el, rows, opts = {}) {
      columns of Mechanism → compare all 3) the curve would describe all
      mechanisms, not that column's family. Wrong and expensive. */
   const showSpark = !opts.noSparklines && (!!sparkSource || opts.facet === 'country');
+  const showActs = _ROW_ACT_FACETS.includes(opts.facet);
   el.innerHTML = rows.map((r, i) => {
     let sparkHtml = '';
     if (showSpark) {
@@ -3446,7 +3491,7 @@ function renderRowList(el, rows, opts = {}) {
     return `
     <div class="rl-row ${showSpark?'has-spark':''}" tabindex="0" role="button" data-key="${sanitize(r.key||'')}" data-facet="${opts.facet||''}"${opts.facet === 'body' ? ` data-family="${classifyBody(r.key || '')}"` : ''}>
       <div class="rnk">${String(i+1).padStart(2,'0')}</div>
-      <div class="nm"><span class="bar" style="width:${(r.v/top)*100}%"></span><span class="txt" title="${sanitize(r.label)}">${highlightKeyword(r.label, (state.filters.kw||'').trim())}</span></div>
+      <div class="nm"><span class="bar" style="width:${(r.v/top)*100}%"></span><span class="txt" title="${sanitize(r.label)}">${highlightKeyword(r.label, (state.filters.kw||'').trim())}</span>${showActs ? _rowActsHtml(opts.facet, r) : ''}</div>
       ${showSpark ? `<div class="spark" title="2006–2026 evolution">${sparkHtml}</div>` : ''}
       <div class="v">${fmt(r.v)}</div>
     </div>`;
@@ -3478,39 +3523,18 @@ function renderRowList(el, rows, opts = {}) {
     el.querySelectorAll('.rl-row').forEach(row => {
       row.addEventListener('click', (e) => {
         const k = row.dataset.key; if (!k) return;
-        // UNIFIED CLICK CONTRACT (recommendations-first UX):
-        //   plain click        → read: open drawer list of the recommendations
-        //                        that compose this bar
-        //   Shift+click        → narrow: toggle the rail filter
-        //   Cmd / Ctrl + click → zoom: open the entity's profile tab
-        // The ⓘ hint under every list panel reminds the user of all three.
-        if (e.metaKey || e.ctrlKey) {
-          if (opts.facet === 'country') {
-            state.focusCountry = NAME_TO_ISO[k] || k;
-            $('#tabCountry').textContent = k;
-            navigate('country');
-          } else if (opts.facet === 'theme') {
-            state.focusTheme = k; $('#tabTheme').textContent = k; navigate('theme');
-          } else if (opts.facet === 'group') {
-            state.focusGroup = k; $('#tabGroup').textContent = k; navigate('group');
-          } else if (opts.facet === 'body') {
-            state.focusMechanism = k; $('#tabMechanism').textContent = k; navigate('mechanism');
-          } else if (opts.facet === 'sdg') {
-            state.focusSdg = k; const t = $('#tabSdg'); if (t) t.textContent = k; navigate('sdg');
-          }
+        // ONE CLICK RULE (UI audit 2026-12, W3): a click on a row reads
+        // the records behind it (drawer list). Filter and profile are the
+        // two icons shown on hover; the drawer list repeats both as
+        // buttons, which is the keyboard and touch route. Shift / ⌘ stay
+        // as unlabelled shortcuts for people who already use them.
+        const act = e.target.closest('.rl-act')?.dataset.act;
+        if (act === 'profile' || (!act && (e.metaKey || e.ctrlKey))) {
+          _rowOpenProfile(opts.facet, k);
           return;
         }
-        if (e.shiftKey) {
-          if (opts.facet === 'sdg') {
-            _sdgToggleFilter(k);
-          } else {
-            const s = state.filters[opts.facet];
-            if (k != null) {
-              if (s.has(k)) s.delete(k); else s.add(k);
-            }
-          }
-          refreshFacetUI(opts.facet);
-          onFiltersChanged();
+        if (act === 'filter' || (!act && e.shiftKey)) {
+          _rowToggleFilter(opts.facet, k);
           return;
         }
         // Primary action — read the records behind this data point.
@@ -3531,14 +3555,6 @@ function renderRowList(el, rows, opts = {}) {
         _attachLongPress(row, () => _openRowActionSheet(row, opts));
       }
     });
-    // Add the 3-action hint under every interactive panel list, once per
-    // render. Scoped to facets that actually support all three actions.
-    if (['country','theme','group','body','sdg'].includes(opts.facet) && !el.querySelector('.rl-hint')) {
-      const hint = document.createElement('div');
-      hint.className = 'rl-hint';
-      hint.innerHTML = 'click = <strong>read</strong> · Shift = filter · ⌘ = profile · <span class="rl-hint-touch">long-press = menu</span>';
-      el.appendChild(hint);
-    }
   }
   if (opts.onClick) {
     el.querySelectorAll('.rl-row').forEach(row => row.addEventListener('click', e => opts.onClick(row.dataset.key, e)));
@@ -3604,7 +3620,6 @@ function buildOverviewShell() {
       <div class="panel p-mech-strip">
         <div class="panel-head">
           <div class="panel-title"><span class="idx">FIG.00</span><span class="t">Three UN mechanisms</span></div>
-          <div class="panel-actions"><span style="color:var(--dim);font-size:10px">click a tile to filter</span></div>
         </div>
         <div id="ovMechTiles">${_skelRowList(3)}</div>
       </div>

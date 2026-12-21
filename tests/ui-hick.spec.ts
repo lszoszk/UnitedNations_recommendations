@@ -9,7 +9,9 @@ import { test, expect } from '@playwright/test';
  *  - the five ranked lists on Overview are one "Breakdown" panel, and its one
  *    CSV button follows the visible list;
  *  - the one search field lists suggestions as you type and runs nothing
- *    until Enter; leaving it shows the query that is actually running.
+ *    until Enter; leaving it shows the query that is actually running;
+ *  - one click rule (W3): a click on a list row reads its records; filter
+ *    and profile are two hover icons; no gesture captions under the lists.
  */
 
 test.beforeEach(async ({ page }) => {
@@ -88,4 +90,44 @@ test('the search field suggests while typing and filters only on Enter', async (
   await expect(page.locator('#view-search')).toBeVisible();
   expect(await page.evaluate('state.filters.kw')).toBe('forced labour');
   await expect(field).toHaveValue('forced labour');
+});
+
+test('one click rule: a row click reads, the hover icons filter and open the profile', async ({ page }) => {
+  test.skip(!!(await page.evaluate(() => matchMedia('(hover: none)').matches)), 'hover icons are for mouse users');
+  await page.goto('/dashboard.html#view=overview');
+  await page.waitForFunction(() => typeof (globalThis as any).buildOverviewShell === 'function', null, { timeout: 10_000 });
+  const ROWS = "[{key:'Children',label:'Children',v:20},{key:'Women',label:'Women',v:10}]";
+  const render = `const v = document.getElementById('view-overview'); v.classList.remove('hidden');
+    if (!v.dataset.built) buildOverviewShell();
+    _showBreakdown(document, 'themes');
+    renderRowList(document.getElementById('topThemes'), ${ROWS}, { facet: 'theme', noClip: true });`;
+  await page.evaluate("delete document.getElementById('view-overview').dataset.built;");
+  await page.evaluate(render);
+
+  const list = page.locator('#topThemes');
+  await expect(list.locator('.rl-row')).toHaveCount(2);
+  await expect(list).not.toContainText('Shift');
+  await expect(list.locator('.rl-acts').first()).toBeHidden();
+
+  // Plain click: read the records (drawer list), no filter.
+  await list.locator('.rl-row').nth(1).click();
+  expect(await page.evaluate("state.drawerMode")).toBe('list');
+  expect(await page.evaluate("state.filters.theme.size")).toBe(0);
+
+  // Hover shows the two icons; the funnel toggles the filter, nothing else.
+  await page.evaluate("state.drawerMode = null;");
+  await page.evaluate(render);
+  const row = list.locator('.rl-row').first();
+  await row.hover();
+  await expect(row.locator('.rl-act')).toHaveCount(2);
+  await row.locator('.rl-act[data-act="filter"]').click();
+  expect(await page.evaluate("state.filters.theme.has('Children')")).toBe(true);
+  expect(await page.evaluate("state.drawerMode")).toBe(null);
+
+  // The arrow opens the profile.
+  await page.evaluate(render);
+  await list.locator('.rl-row').first().hover();
+  await list.locator('.rl-row').first().locator('.rl-act[data-act="profile"]').click();
+  expect(await page.evaluate("state.focusTheme")).toBe('Children');
+  await expect(page.locator('#view-theme')).toBeVisible();
 });

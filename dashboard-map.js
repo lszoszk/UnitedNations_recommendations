@@ -225,7 +225,7 @@ async function renderChoroplethMap(container, countryCounts) {
         `<span class="s" style="background:color-mix(in oklab, var(--accent) ${Math.round(v*90)}%, var(--paper-2))"></span>`
       ).join('')}
       <span>${fmt(maxCount)}</span>
-      <span style="margin-left:auto;color:var(--dim);font-size:10px" title="drag to pan · scroll to zoom · click = filter · dblclick = profile">drag to pan · scroll to zoom · click = filter · dblclick = profile</span>
+      <span style="margin-left:auto;color:var(--dim);font-size:10px" title="drag to pan · scroll to zoom">drag to pan · scroll to zoom</span>
     </div>`;
 
   const tip = $('#mapTip', container);
@@ -243,6 +243,14 @@ async function renderChoroplethMap(container, countryCounts) {
     p.addEventListener('click', (e) => {
       const apiName = p.dataset.api;
       if (!apiName) return;
+      // One click rule (W3): click = read the records; the drawer list
+      // carries "Narrow view" and "Open profile". Shift / ⌘ / double-click
+      // stay as unlabelled shortcuts.
+      if (e.metaKey || e.ctrlKey) {
+        const iso = getHexNameToIso()[apiName];
+        if (iso) { state.focusCountry = iso; $('#tabCountry').textContent = apiName; navigate('country'); }
+        return;
+      }
       // Shift-click: toggle rail filter (classic cross-filter)
       if (e.shiftKey) {
         const s = state.filters.country;
@@ -482,8 +490,9 @@ async function renderChoroplethMap(container, countryCounts) {
    Hand-placed pointy-top hexes in continental clusters. Luxembourg gets
    the same cell as China — geographic literacy trades for visual fairness.
    Data layer: countryCounts from /api/data/map, keyed by ISO3 via
-   NAME_TO_ISO. Click = spotlight (drawer shows country summary), shift-
-   click = toggle filter, dblclick = open Country profile. */
+   NAME_TO_ISO. Click = drawer list of the country's records (with
+   "Narrow view" and "Open profile" buttons); shift-click = toggle filter,
+   ⌘/Ctrl-click or dblclick = open Country profile. */
 const HEX_LAYOUT = [
   /* africa / easternAfrica */
   [14, 14,'BDI','Burundi','africa','easternAfrica'],
@@ -1007,7 +1016,7 @@ function renderHexMap(container, countryCounts) {
       <span>0</span>
       ${[0.15,0.32,0.52,0.72,0.92].map(v => `<span class="s" style="background:color-mix(in oklab, var(--accent) ${Math.round(v*100)}%, var(--paper-2))"></span>`).join('')}
       <span>${fmt(MAX)}</span>
-      <span style="margin-left:auto;color:var(--dim);font-size:10px" title="${shownHexes.length} ${region === 'world' ? 'states' : 'in region'} · click = filter · dblclick = profile">${shownHexes.length} ${region === 'world' ? 'states' : 'in region'} · click = filter · dblclick = profile</span>
+      <span style="margin-left:auto;color:var(--dim);font-size:10px" >${shownHexes.length} ${region === 'world' ? 'states' : 'in region'}</span>
     </div>`;
 
   // Region zoom buttons — `[data-region]` so we don't also toggle the
@@ -1088,6 +1097,13 @@ function renderHexMap(container, countryCounts) {
     g.addEventListener('mouseleave', () => tip.classList.remove('show'));
     g.addEventListener('click', (e) => {
       const name = g.dataset.name;
+      // One click rule (W3) — see the choropleth handler above.
+      if (e.metaKey || e.ctrlKey) {
+        state.focusCountry = g.dataset.iso;
+        const t = $('#tabCountry'); if (t) t.textContent = name;
+        navigate('country');
+        return;
+      }
       // Shift-click: toggle the rail filter (classic cross-filter behavior)
       if (e.shiftKey) {
         const s = state.filters.country;
