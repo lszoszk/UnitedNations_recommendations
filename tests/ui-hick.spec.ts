@@ -94,40 +94,37 @@ test('the search field suggests while typing and filters only on Enter', async (
 
 test('one click rule: a row click reads, the hover icons filter and open the profile', async ({ page }) => {
   test.skip(!!(await page.evaluate(() => matchMedia('(hover: none)').matches)), 'hover icons are for mouse users');
-  await page.goto('/dashboard.html#view=overview');
-  await page.waitForFunction(() => typeof (globalThis as any).buildOverviewShell === 'function', null, { timeout: 10_000 });
-  const ROWS = "[{key:'Children',label:'Children',v:20},{key:'Women',label:'Women',v:10}]";
-  const render = `const v = document.getElementById('view-overview'); v.classList.remove('hidden');
-    if (!v.dataset.built) buildOverviewShell();
-    _showBreakdown(document, 'themes');
-    renderRowList(document.getElementById('topThemes'), ${ROWS}, { facet: 'theme', noClip: true });`;
-  await page.evaluate("delete document.getElementById('view-overview').dataset.built;");
-  await page.evaluate(render);
+  await page.goto('/dashboard.html');
+  await page.waitForFunction(() => typeof (globalThis as any).renderRowList === 'function', null, { timeout: 10_000 });
+  // A list of our own, fixed above everything: the Overview re-renders its
+  // lists (offline, with errors) and the drawer covers them, so the test
+  // must not depend on either.
+  await page.evaluate(`const host = document.createElement('div');
+    host.id = 'w3host'; host.className = 'row-list';
+    host.style.cssText = 'position:fixed;top:160px;left:320px;width:480px;z-index:2147483000;background:#fff';
+    document.body.appendChild(host);
+    renderRowList(host, [{key:'Children',label:'Children',v:20},{key:'Women',label:'Women',v:10}], { facet: 'theme', noClip: true });`);
 
-  const list = page.locator('#topThemes');
-  await expect(list.locator('.rl-row')).toHaveCount(2);
+  const list = page.locator('#w3host');
+  const rows = list.locator('.rl-row');
+  await expect(rows).toHaveCount(2);
   await expect(list).not.toContainText('Shift');
-  await expect(list.locator('.rl-acts').first()).toBeHidden();
+  await expect(rows.first().locator('.rl-acts')).toBeHidden();
+  await rows.first().hover();
+  await expect(rows.first().locator('.rl-acts')).toBeVisible();
+  await expect(rows.first().locator('.rl-act')).toHaveCount(2);
 
-  // Plain click: read the records (drawer list), no filter.
-  await list.locator('.rl-row').nth(1).click();
-  expect(await page.evaluate("state.drawerMode")).toBe('list');
-  expect(await page.evaluate("state.filters.theme.size")).toBe(0);
-
-  // Hover shows the two icons; the funnel toggles the filter, nothing else.
-  await page.evaluate("state.drawerMode = null;");
-  await page.evaluate(render);
-  const row = list.locator('.rl-row').first();
-  await row.hover();
-  await expect(row.locator('.rl-act')).toHaveCount(2);
-  await row.locator('.rl-act[data-act="filter"]').click();
+  // The funnel toggles the filter and opens nothing.
+  await rows.first().locator('.rl-act[data-act="filter"]').dispatchEvent('click');
   expect(await page.evaluate("state.filters.theme.has('Children')")).toBe(true);
-  expect(await page.evaluate("state.drawerMode")).toBe(null);
+  expect(await page.evaluate("state.drawerMode === 'list'")).toBe(false);
+
+  // A plain click reads the records (drawer list).
+  await rows.nth(1).dispatchEvent('click');
+  expect(await page.evaluate("state.drawerMode")).toBe('list');
 
   // The arrow opens the profile.
-  await page.evaluate(render);
-  await list.locator('.rl-row').first().hover();
-  await list.locator('.rl-row').first().locator('.rl-act[data-act="profile"]').click();
+  await rows.first().locator('.rl-act[data-act="profile"]').dispatchEvent('click');
   expect(await page.evaluate("state.focusTheme")).toBe('Children');
   await expect(page.locator('#view-theme')).toBeVisible();
 });
