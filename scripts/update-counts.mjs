@@ -15,6 +15,10 @@
  *   • cleaned total    (e.g. 267,537) — from /api/data/facets#total_by_source.ohchr
  *                       (falls back to total_records before other sources existed)
  *   • raw total        (e.g. 267,548) — cleaned + artefacts_dropped (sentinel)
+ *   • overall total    (e.g. 321,232) — /api/data/facets#total_records, the
+ *                       OHCHR share plus other sources (bayefsky.com records
+ *                       of 1986–2006); used where the text speaks of the
+ *                       whole dashboard
  *   All format variants: "267,537" · "267537" · "267 548" (space-sep)
  *   • dataset version  (e.g. v2026.09) — set to vYYYY.MM of the day the data
  *                       changed. It is what the site tells people to cite, so
@@ -90,11 +94,13 @@ async function main() {
     throw new Error(`Unexpected total_records value: ${JSON.stringify(NEW_CLEANED)}`);
   }
   const NEW_RAW = NEW_CLEANED + artefacts_dropped;
+  const OLD_TOTAL = sentinel.total ?? OLD_CLEANED;
+  const NEW_TOTAL = Number.isInteger(facets.total_records) ? facets.total_records : NEW_CLEANED;
   const delta   = NEW_CLEANED - OLD_CLEANED;
   const NEW_DATE    = today();
   const NEW_VERSION = 'v' + NEW_DATE.slice(0, 4) + '.' + NEW_DATE.slice(5, 7);
 
-  if (delta === 0 && !DRY) {
+  if (delta === 0 && NEW_TOTAL === OLD_TOTAL && !DRY) {
     console.log(`✓ Already current — ${comma(NEW_CLEANED)} records. Nothing to do.`);
     return;
   }
@@ -108,6 +114,8 @@ async function main() {
   // 3. Build replacement pairs  (longer/more-specific forms first to avoid
   //    partial double-replacement — e.g. patch "267,537" before "267537")
   const pairs = [
+    [comma(OLD_TOTAL),       comma(NEW_TOTAL)],
+    [plain(OLD_TOTAL),       plain(NEW_TOTAL)],
     [comma(OLD_CLEANED),     comma(NEW_CLEANED)],
     [comma(OLD_RAW),         comma(NEW_RAW)],
     [plain(OLD_CLEANED),     plain(NEW_CLEANED)],
@@ -181,7 +189,7 @@ async function main() {
 
   // 5. Write updated sentinel
   if (!DRY) {
-    const updated = { ...sentinel, cleaned: NEW_CLEANED, raw: NEW_RAW, version: NEW_VERSION, last_updated: NEW_DATE };
+    const updated = { ...sentinel, cleaned: NEW_CLEANED, raw: NEW_RAW, total: NEW_TOTAL, version: NEW_VERSION, last_updated: NEW_DATE };
     writeFileSync(SENTINEL, JSON.stringify(updated, null, 2) + '\n', 'utf8');
     console.log(`\nSentinel updated → scripts/counts.json`);
   }

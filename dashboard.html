@@ -11,7 +11,7 @@
      platform, canonical to dedup the hash-routed SPA views, and a
      JSON-LD WebApplication schema for schema.org-aware search engines
      + AI agents.  The curated per-agent summary lives in /llms.txt. -->
-<meta name="description" content="Interactive search and analytics across 280,489 UN human-rights observations and recommendations from Treaty Bodies, Special Procedures, and the Universal Periodic Review (2006–2026). Cleaned dataset built on OHCHR UHRI data, with boolean + wildcard + stemmed search, per-country profiles, and reproducible methodology.">
+<meta name="description" content="Interactive search and analytics across 321,232 UN human-rights observations and recommendations from Treaty Bodies, Special Procedures, and the Universal Periodic Review (1986–2026). Cleaned dataset built on OHCHR UHRI data and the treaty-body concluding observations of 1986–2006 from bayefsky.com, with boolean + wildcard + stemmed search, per-country profiles, and reproducible methodology.">
 <meta name="author" content="L. Szoszkiewicz (Adam Mickiewicz University, Poznań)">
 <meta name="keywords" content="human rights, OHCHR, UHRI, Treaty Bodies, Universal Periodic Review, UPR, Special Procedures, SDG, research dashboard, UN recommendations">
 <link rel="canonical" href="https://lszoszk.github.io/UnitedNations_recommendations/dashboard.html">
@@ -19,8 +19,8 @@
 
 <meta property="og:type"        content="website">
 <meta property="og:site_name"   content="UHRI+">
-<meta property="og:title"       content="UHRI+ — more than 270,000 UN human rights recommendations across Treaty Bodies, Special Procedures, UPR">
-<meta property="og:description" content="Cleaned OHCHR UHRI dataset. Boolean + wildcard + stemmed search. Per-country profiles. Reproducible methodology. Free, open, no login.">
+<meta property="og:title"       content="UHRI+ — more than 320,000 UN human rights recommendations across Treaty Bodies, Special Procedures, UPR">
+<meta property="og:description" content="Cleaned OHCHR UHRI dataset plus treaty-body concluding observations of 1986–2006. Boolean + wildcard + stemmed search. Per-country profiles. Reproducible methodology. Free, open, no login.">
 <meta property="og:url"         content="https://lszoszk.github.io/UnitedNations_recommendations/dashboard.html">
 <meta property="og:image"       content="https://lszoszk.github.io/UnitedNations_recommendations/social-card.png">
 <meta property="og:image:width"  content="1200">
@@ -30,7 +30,7 @@
 
 <meta name="twitter:card"        content="summary_large_image">
 <meta name="twitter:title"       content="UHRI+ — UN Human Rights Recommendations Dashboard">
-<meta name="twitter:description" content="Search more than 270,000 UN human-rights recommendations. Cleaned UHRI data, reproducible methodology.">
+<meta name="twitter:description" content="Search more than 320,000 UN human-rights recommendations, 1986–2026. Cleaned UHRI data plus bayefsky.com, reproducible methodology.">
 <meta name="twitter:image"       content="https://lszoszk.github.io/UnitedNations_recommendations/social-card.png">
 
 <script type="application/ld+json">
@@ -46,7 +46,7 @@
         "UN Human Rights Analytics Dashboard"
       ],
       "url": "https://lszoszk.github.io/UnitedNations_recommendations/dashboard.html",
-      "description": "Interactive analytics and full-text search across 280,489 observations and recommendations from UN Treaty Bodies, Special Procedures, and the Universal Periodic Review (2006–2026).",
+      "description": "Interactive analytics and full-text search across 321,232 observations and recommendations from UN Treaty Bodies, Special Procedures, and the Universal Periodic Review (1986–2026).",
       "applicationCategory": "ResearchApplication",
       "applicationSubCategory": "Human rights data analysis",
       "operatingSystem": "Any (browser)",
@@ -86,7 +86,7 @@
       "@id": "https://lszoszk.github.io/UnitedNations_recommendations/#dataset",
       "name": "UHRI+ cleaned dataset of UN human rights recommendations",
       "alternateName": "OHCHR Universal Human Rights Index — cleaned pipeline v2026.12",
-      "description": "280,489 observations and recommendations (as of dataset version v2026.12; the corpus refreshes monthly) from UN Treaty Bodies, Special Procedures, and the Universal Periodic Review, cleaned via a transparent 5-stage pipeline (OCR & HTML repair, LLM-assisted residue review, AnnotationType normalisation, country backfill from document symbols, artefact drop).",
+      "description": "321,232 observations and recommendations (as of dataset version v2026.12; the OHCHR part refreshes monthly) from UN Treaty Bodies, Special Procedures, and the Universal Periodic Review: 280,489 records of the OHCHR Universal Human Rights Index (2006–2026), cleaned via a transparent 5-stage pipeline (OCR & HTML repair, LLM-assisted residue review, AnnotationType normalisation, country backfill from document symbols, artefact drop), and 40,743 paragraphs of treaty-body concluding observations of 1986–2006 from bayefsky.com, one record per numbered paragraph, with automatic themes, SDGs and groups.",
       "url": "https://lszoszk.github.io/UnitedNations_recommendations/dashboard.html",
       "sameAs": "https://doi.org/10.5281/zenodo.21319464",
       "citation": "Szoszkiewicz, Ł. (2026). UHRI+ — UN Human Rights Recommendations Dashboard [Computer software and dataset, version v2026.12]. Zenodo. https://doi.org/10.5281/zenodo.21319464",
@@ -101,7 +101,7 @@
         "OHCHR",
         "UHRI"
       ],
-      "temporalCoverage": "2006/2026",
+      "temporalCoverage": "1986/2026",
       "spatialCoverage": {
         "@type": "Place",
         "name": "Worldwide — all UN Member States and observer States"

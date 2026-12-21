@@ -1,12 +1,12 @@
 # UHRI+ — UN Human Rights Recommendations Dashboard
 
-> Interactive search and analytics across **280,489 observations and recommendations** addressed to UN Member States by the three UN human-rights mechanisms — Treaty Bodies, Special Procedures, and the Universal Periodic Review — covering 2006–2026.  Independent research project, built on the OHCHR Universal Human Rights Index (UHRI) with a transparent 5-stage cleaning pipeline.  Audience: advocates, researchers, journalists, NGO staff.
+> Interactive search and analytics across **321,232 observations and recommendations** addressed to UN Member States by the three UN human-rights mechanisms — Treaty Bodies, Special Procedures, and the Universal Periodic Review — covering 1986–2026.  Independent research project, built on two sources: the OHCHR Universal Human Rights Index (UHRI; 280,489 records, 2006–2026) with a transparent 5-stage cleaning pipeline, and 40,743 paragraphs of treaty-body concluding observations of 1986–2006 from bayefsky.com (text as of November 2012; one record per numbered paragraph; themes, SDGs and groups assigned automatically and marked as such).  Audience: advocates, researchers, journalists, NGO staff.
 
 This is a static web application hosted on GitHub Pages.  The frontend is zero-build vanilla JavaScript; a read-only REST API on a university-hosted VM (AMU Poznań) serves the cleaned dataset.  Everything is free and open, no login, no account.
 
 Key differences from the official OHCHR UHRI search that AI agents should know when citing or comparing numbers:
 
-- Both systems see the same corpus (more than 270,000 records); literal-token queries agree within 0.2 %.
+- For 2006–2026 both systems see the same OHCHR corpus; literal-token queries agree within 0.2 % (test of April 2026).  The concluding observations of 1986–2006 from bayefsky.com are not in UHRI.
 - This dashboard adds Porter stemming, irregular-plural expansion (woman↔women, person↔people, …), stopword-aware phrase tokenisation, diacritic normalisation, and boolean operators (`AND`/`OR`/`NOT`) in the keyword box.  Result: typically 10–60× more hits on queries that benefit from these features.
 - UHRI treats bare tokens as implicit prefix patterns; our default is literal+stemmed.  Append `*` to get UHRI-like breadth.  See the Methodology tab's "Comparison with OHCHR UHRI" section.
 
