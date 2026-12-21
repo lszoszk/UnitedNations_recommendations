@@ -3,7 +3,7 @@
   "upload_type": "software",
   "access_right": "open",
   "license": "PolyForm-Noncommercial-1.0.0",
-  "description": "Public research dashboard for searching and analysing 267,671 cleaned country-specific observations and recommendations from UN Treaty Bodies, the Universal Periodic Review, and Special Procedures. UHRI+ provides faceted full-text search, comparative country and mechanism profiles, timelines, maps, SDG analysis, exports, and transparent methodology. The cleaned dataset is a separate research object on Hugging Face under CC BY-NC 4.0.",
+  "description": "UHRI+ is a public research dashboard for searching and analysing 321,232 country-specific observations and recommendations addressed to States by UN Treaty Bodies, the Universal Periodic Review and Special Procedures, from 1986 to 2026. The records come from two sources: 280,489 from the OHCHR Universal Human Rights Index (2006–2026, cleaned and refreshed monthly) and 40,743 paragraphs of treaty-body concluding observations of 1986–2006 from bayefsky.com (A. F. Bayefsky, The UN Human Rights Treaty System, text as of November 2012), split into one record per numbered paragraph and labelled automatically. The dashboard marks the source of each record. It provides faceted full-text search, comparative country and mechanism profiles, timelines, maps, SDG analysis, exports and a transparent methodology. The cleaned dataset is a separate research object on Hugging Face under CC BY-NC 4.0.",
   "creators": [
     {
       "name": "Szoszkiewicz, Łukasz",
@@ -20,7 +20,9 @@
     "Special Procedures",
     "recommendations",
     "legal data",
-    "open research software"
+    "open research software",
+    "concluding observations",
+    "bayefsky.com"
   ],
   "related_identifiers": [
     {
