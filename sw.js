@@ -5,7 +5,7 @@
  *   /api/data/records (Tier 4a — filter-change instant on repeat visits)
  * - Network-only for /api/feedback/report, /api/data/full
  */
-const SHELL_CACHE  = 'uhri-v2-shell-v98';  // bump to invalidate stale caches on ship
+const SHELL_CACHE  = 'uhri-v2-shell-v99';  // bump to invalidate stale caches on ship
 const DATA_CACHE   = 'uhri-v2-data-v6';    // moot under cross-origin pass-through
 const FONT_CACHE   = 'uhri-v2-font-v2';
 
@@ -62,6 +62,9 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache — form posts & mega payloads (same-origin only now)
   if (NETWORK_ONLY.some(p => url.pathname.includes(p))) return;
+
+  // Films (22.12.2026): video streams by Range requests; let the browser handle them, never the shell cache
+  if (req.destination === 'video' || /\.mp4$/i.test(url.pathname)) return;
 
   // SWR for data endpoints (same-origin only — unused today because VM is
   // cross-origin, but kept for any future same-origin proxied setup)
