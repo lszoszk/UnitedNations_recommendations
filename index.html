@@ -1099,6 +1099,7 @@
   footer .credit { overflow-wrap: anywhere; }
   footer .credit a:hover { border-bottom-color: var(--ink); color: var(--ink); }
   footer .hr { height: 1px; background: var(--line); margin-bottom: 24px; }
+  @media (max-width: 900px) { footer .wrap { grid-template-columns: 1fr; } }   /* the text had a 70 px column on a phone */
 
   /* -------- tweaks panel -------- */
   .tweaks {
@@ -1776,6 +1777,7 @@
       <div style="display:flex; gap:32px; flex-wrap:wrap;">
         <div class="credit">Built on OHCHR UHRI data and bayefsky.com · Developed by <a href="https://lszoszk.github.io" target="_blank" rel="noopener">L. Szoszkiewicz</a> · Cite: <a href="https://doi.org/10.5281/zenodo.21319464" target="_blank" rel="noopener" title="Persistent identifier — always resolves to the latest release">DOI 10.5281/zenodo.21319464</a></div>
       </div>
+      <div class="credit" style="margin-top:12px;">Part of <a href="https://lszoszk.github.io/humanrights/">Human Rights Law as Data</a>, together with the <a href="https://lszoszk.github.io/generalcomments/">UN Human Rights Database</a>, <a href="https://lszoszk.github.io/hrc-voting/">HRC Voting</a>, <a href="https://lszoszk.github.io/travaux-preparatoires/">UN Travaux Préparatoires</a>, <a href="https://lszoszk.github.io/ECHR-Dashboard/">HUDOC Researcher</a> and <a href="https://lszoszk.github.io/african-charter-researcher/">African Charter Researcher</a>.</div>
       <div style="margin-top:12px; color:var(--dim);">
         This dashboard is an independent project. It reuses publicly-available OHCHR data under its Universal Human Rights Index and, for the treaty-body concluding observations of 1986–2006, the texts published on bayefsky.com — data use does not imply endorsement by OHCHR, the United Nations or A. F. Bayefsky. Supporters listed at right fund, host, or advise the project; they do not speak for it.
       </div>
