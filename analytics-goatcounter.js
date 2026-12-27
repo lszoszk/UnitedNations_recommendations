@@ -69,6 +69,6 @@
   document.head.appendChild(s);
 
   if (script && script.getAttribute('data-path')) {
-    window.uhriCount(script.getAttribute('data-path'), document.title);
+    window.uhriCount(script.getAttribute('data-path'), script.getAttribute('data-title') || document.title);
   }
 })();
