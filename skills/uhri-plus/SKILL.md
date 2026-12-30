@@ -1,6 +1,6 @@
 ---
 name: uhri-plus
-description: Search and quote UN human-rights recommendations addressed to States — Universal Periodic Review, Treaty Bodies (CAT, CCPR, CEDAW, CRC…) and Special Procedures, 2006 onward (UHRI+, 270,000+ items). Use when the user asks what the UN, the UPR, a treaty body or a Special Rapporteur recommended to or observed about a country, theme or group of people, or wants verbatim recommendations with their document symbols. Needs the UHRI+ MCP connector (tool search_recommendations).
+description: Search and quote UN human-rights recommendations addressed to States — Universal Periodic Review, Special Procedures (both from 2006) and Treaty Bodies (CAT, CCPR, CEDAW, CRC…, from 1986) (UHRI+, 320,000+ items). Use when the user asks what the UN, the UPR, a treaty body or a Special Rapporteur recommended to or observed about a country, theme or group of people, or wants verbatim recommendations with their document symbols. Needs the UHRI+ MCP connector (tool search_recommendations).
 ---
 
 # UHRI+ — search and quote UN recommendations
