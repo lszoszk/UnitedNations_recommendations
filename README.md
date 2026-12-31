@@ -14,6 +14,8 @@ November 2012, one record per numbered paragraph, automatic themes, SDGs and
 groups).
 
 **Live:** <https://lszoszk.github.io/UnitedNations_recommendations/>
+**Country pages:** <https://lszoszk.github.io/UnitedNations_recommendations/country/>
+**Search with other human rights systems:** <https://lszoszk.github.io/humanrights/>
 **Dataset (HuggingFace):** <https://huggingface.co/datasets/lszoszk/uhri-recommendations>
 
 **License:** [PolyForm Noncommercial 1.0.0](LICENSE) — research, education,
