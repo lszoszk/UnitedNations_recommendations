@@ -58,6 +58,19 @@ philippines poland portugal qatar republic-of-korea republic-of-moldova romania 
 sao-tome-and-principe saudi-arabia senegal sierra-leone slovakia slovenia somalia south-africa spain sri-lanka sudan
 sweden switzerland syria tanzania thailand togo tunisia turkiye uganda ukraine united-arab-emirates united-kingdom
 united-states uruguay uzbekistan venezuela viet-nam zambia zimbabwe""".split())
+# UNHRDB has a page for every State with a treaty body decision on an individual complaint.
+UNHRDB = "https://lszoszk.github.io/generalcomments/country"
+UNHRDB_PAGES = set("""albania algeria angola argentina armenia australia austria azerbaijan barbados belarus belgium benin
+bolivia bosnia-and-herzegovina brazil bulgaria burkina-faso burundi cabo-verde cambodia cameroon canada
+central-african-republic chad chile colombia costa-rica cote-d-ivoire croatia cyprus czechia
+democratic-republic-of-the-congo denmark djibouti dominican-republic ecuador equatorial-guinea estonia finland france
+georgia germany ghana greece guatemala guinea guyana hungary iceland ireland italy jamaica kazakhstan kyrgyzstan latvia
+libya lithuania luxembourg madagascar maldives malta mauritius mexico monaco mongolia montenegro morocco namibia nepal
+netherlands new-zealand nicaragua north-macedonia norway panama paraguay peru philippines poland portugal
+republic-of-korea republic-of-moldova romania russian-federation saint-vincent-and-the-grenadines saudi-arabia senegal
+serbia seychelles sierra-leone slovakia slovenia south-africa spain sri-lanka state-of-palestine suriname sweden
+switzerland tajikistan timor-leste togo trinidad-and-tobago tunisia turkiye turkmenistan ukraine united-kingdom
+united-republic-of-tanzania uruguay uzbekistan venezuela zambia""".split())
 
 BODY = {
     "UPR": "Universal Periodic Review",
@@ -395,9 +408,13 @@ def country_page(name, records):
     if name == "Kosovo*":
         b.append('<p class="fine">* The asterisk comes from the OHCHR index. References to Kosovo shall be understood in the context of '
                  "Security Council resolution 1244 (1999).</p>")
-    v = HRC_SLUG.get(name, s)
+    v, also = HRC_SLUG.get(name, s), []
+    if s in UNHRDB_PAGES:
+        also.append(f'<a href="{UNHRDB}/{s}/">UN treaty body decisions on complaints against {esc(to)}</a>')
     if v in HRC_PAGES:
-        b.append(f'<p>See also: <a href="{HRC}/{v}/">how {esc(to)} voted in the Commission on Human Rights and the Human Rights Council</a>.</p>')
+        also.append(f'<a href="{HRC}/{v}/">how {esc(to)} voted in the Commission on Human Rights and the Human Rights Council</a>')
+    if also:
+        b.append(f'<p>See also: {" and ".join(also)}.</p>')
     crumb = [("UHRI+", f"{SITE}/"), ("Countries", f"{SITE}/country/"), (label(name), f"{SITE}/country/{s}/")]
     return page(f"country/{s}/", 2, title, desc, crumb, "\n".join(b), {"about": {"@type": "Place", "name": label(name)}})
 
